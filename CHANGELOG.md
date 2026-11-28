@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Updated
+
+- Refresh the Vite+ evaluation against upstream v1.8.0 (2026-11-28):
+  document bundled-tool version gaps, command boundaries, isolated migration,
+  protected CI equivalence, agent instruction preservation, and exit criteria.
+  No canonical dependency, profile, or quality gate changed.
+
 ### Added
 
 - Evaluation protocol
