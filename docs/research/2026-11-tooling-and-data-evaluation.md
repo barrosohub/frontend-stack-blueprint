@@ -1,7 +1,7 @@
 ---
 title: "Tooling and Data Evaluation Protocol"
 version: "2.0.0"
-updated: "2026-11-10"
+updated: "2026-11-28"
 tier: 3
 ---
 
@@ -43,8 +43,9 @@ order instead of as independent tracks:
    since both target the same "replace ESLint + Prettier" decision. Record one
    lint/format decision covering both alternatives.
 3. **Vite+** — evaluate only after the Oxlint and Oxfmt result is recorded,
-   because Vite+ bundles Oxlint, Oxfmt and tsgolint; its lint and format
-   behavior cannot be judged before that baseline exists.
+   because Vite+ bundles Oxlint, Oxfmt and a type-checking backend; its
+   lint and format behavior cannot be judged before that baseline exists.
+   See the dated Vite+ follow-up below for the current backend.
 4. **fate** and **Void** — evaluate only when a consuming project presents a
    concrete use case (normalized server-state needs beyond TanStack Query, or a
    full-stack requirement). Without one, they stay in watching status.
@@ -108,6 +109,87 @@ correct. GraphQL is not a prerequisite in the product's design, but compatibilit
 with a specific existing REST backend must be proven, including any server-side
 integration or adapter required.
 
+## Vite+ follow-up — 2026-11-28
+
+**Status: under evaluation, not approved for installation or default adoption.**
+The upstream [Vite+ v1.8.0 release](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.8.0)
+was the latest stable release observed on this date. It is a MIT-licensed
+developer toolchain, not an application framework or a deployment requirement.
+This is a source review, not a measured performance or migration result.
+
+### Bundled toolchain and version gaps
+
+| Component | Upstream release snapshot (Vite+ 1.8.0) | Evaluation concern                                                                       |
+| --------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Vite      | 8.3.8                                   | Test plugins, aliases, assets and build output                                           |
+| Rolldown  | 1.2.19                                  | Test production-bundle and sourcemap behavior                                            |
+| Vitest    | 5.1.1                                   | Major version above the blueprint's Vitest 4 baseline; prove existing tests and coverage |
+| Oxlint    | 1.94.0                                  | Rule, plugin and accessibility parity                                                    |
+| Oxfmt     | 0.79.0                                  | Pre-1.0; compare formatting, editor integration and churn                                |
+| tsrs      | 7.1.0-beta.tsrs4                        | Beta compiler backend, different TypeScript version from pinned 7.0.2                    |
+| tsdown    | 0.23.4                                  | Only relevant to library/package builds; pre-1.0                                         |
+| oxc-node  | 1.0.2                                   | Test TS script execution and Node behavior if required                                   |
+
+The upstream release says the legacy oxlint-tsgolint backend is no longer
+tracked by Vite+; the current [check guide](https://viteplus.dev/guide/check)
+describes the tsrs/tsrs-lint type-checking path. A green single-command check
+does not establish parity with the pinned independent TypeScript checker.
+Keep authoritative existing checks until the independent evaluation passes.
+
+### Command boundaries
+
+| Existing tool or workflow                  | Vite+ command            | Boundary                                                              |
+| ------------------------------------------ | ------------------------ | --------------------------------------------------------------------- |
+| Node and package-manager selection         | `vp env`                 | Optional; keep the project-pinned Node and pnpm versions              |
+| Local dependency binary / transient binary | `vp exec` / `vpx`        | Transient calls require explicit package/version and Impact Preflight |
+| TypeScript script                          | `vp node`                | Verify script semantics, loader behavior and exit codes               |
+| Vite development/build                     | `vp dev` / `vp build`    | Not a universal Webpack replacement                                   |
+| ESLint / Prettier                          | `vp lint` / `vp fmt`     | Prove rules and formatting parity, not just a faster run              |
+| Typecheck + lint + format                  | `vp check`               | Keep independent pinned `tsc` until diagnostics match                 |
+| Vitest/Jest migration                      | `vp test`                | Do not assume Jest compatibility or Vitest-major parity               |
+| Library bundling                           | `vp pack`                | Only for applicable library targets                                   |
+| Workspace scripts and caching              | `vp run`                 | Compare dependency scheduling, cache keys and invalidation            |
+| Local commit feedback                      | `vp hooks` / `vp staged` | Optional; protected CI remains authoritative                          |
+
+### Isolated adoption experiment
+
+1. Start from a clean, authorized temporary branch or disposable fixture with a
+   recorded baseline SHA. Use a representative existing React/Vite project and a
+   monorepo fixture. Do not migrate production projects or install global Node
+   shims just to evaluate the candidate.
+2. Record exact Vite+, Node, pnpm and bundled tool versions; use a frozen
+   project lockfile and the project-local CLI where possible. The upstream
+   [migration rules](https://viteplus.dev/guide/migrate-rules) rewrite
+   manifests, imports, package scripts, package-manager configuration, and
+   potentially CI/agent files. Review the official rules and expected changes
+   before running the CLI; inspect the full diff afterward. Keep existing
+   human-authored instructions, profiles and secrets outside migration input.
+3. Run `vp check`, `vp test`, and `vp build` as additional experimental
+   checks. Compare their result with pinned TypeScript, ESLint, Prettier,
+   Vitest, production build and complete blueprint CI from the same fixture.
+   Deliberately include ordinary invalid types, lint, and formatting cases
+   to confirm both checks detect expected diagnostics. Do not weaken any
+   gate to obtain a green experiment. Never use unsafe autofix by default.
+4. Benchmark repeated equivalent cold and warm commands; report median,
+   spread, peak memory, cache state and machine/runtime context. Include
+   workspace filters, task invalidation, editor/debug integration, Windows,
+   macOS and Linux support. Verify exact local and CI entry points; the
+   upstream [CI guide](https://viteplus.dev/guide/ci) calls for a pinned
+   setup action, not the moving v1 tag.
+5. Exercise existing browser E2E and WCAG/accessibility gates, network-contract
+   tests, public-source-map policy and applicable deployment builds (including
+   Workers, when required). Vite+ does not substitute for Playwright, axe,
+   MSW, supply-chain scanning, or a deployment/rollback gate.
+6. Verify independent exit: restore the original manifests, configuration
+   and lockfile from the baseline, reinstall with pnpm, and prove the
+   canonical checks still pass. A successful experiment may justify an
+   opt-in profile only through the blueprint's normal decision process.
+   No automatic promotion on release announcements or vendor benchmarks.
+
+Prioritize this experiment after the independent typechecker and lint/format
+evidence. The reason to revisit is a simpler developer and agent feedback loop,
+not an automatic change of the stack.
+
 ## Agent feedback-loop evaluation
 
 Using the same set of tasks, prompts, repository snapshot, agent settings and
@@ -120,7 +202,8 @@ for faster feedback.
 
 ## Sources
 
-All sources consulted on 2026-11-10.
+Initial sources consulted on 2026-11-10. Vite+ follow-up sources consulted on
+2026-11-28 and linked in the dated section above.
 
 - [Oxc: tsrs type checker](https://oxc.rs/docs/guide/usage/typechecker.html)
 - [VoidZero: Tales from the Void, October 2026 Recap (2026-11-05)](https://voidzero.dev/posts/whats-new-oct-2026)
