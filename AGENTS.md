@@ -15,7 +15,7 @@ DESIGN.md Design Contract (provisional, optional): root DESIGN.md → generated 
 React Hook Form + Zod · date-fns ≥4.1 (+@date-fns/tz)
 Data Access (optional): Prisma ≥7
 Authentication (optional): Better Auth ≥1
-Managed Services (optional): Neon Postgres | Cloudflare D1 | Cloudflare R2 | Cloudflare KV | Resend
+Managed Services (optional): Neon Postgres | Cloudflare D1/R2/KV/Hyperdrive/Turnstile/Images/Stream/AI Gateway | Resend
 Zustand · TanStack Query ≥5.60 (TanStack Store remains under evaluation)
 Lexical (primary) · ProseMirror (fallback) · Shiki
 Advanced Capabilities (optional): Markdown · TanStack Table · Recharts · Mermaid · CodeMirror · xterm/node-pty · Yjs · PDF.js
@@ -62,7 +62,7 @@ Production operation: preview smoke · immutable release ID · privacy policy ·
 - ALWAYS use the selected Base UI/Radix/React Aria/shadcn primitives before building custom
 - ALWAYS use Prisma ≥7 when the project needs ORM-backed server-side or edge relational data access
 - ALWAYS use Better Auth ≥1 when the project needs authentication
-- ALWAYS use the managed-service defaults when the project needs them: Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, Resend
+- ALWAYS use the managed-service defaults when the project needs them: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images/Stream, AI Gateway), Resend
 - ALWAYS use pnpm as the default package manager unless the developer explicitly overrides it
 - ALWAYS treat Bun as an alternative runtime only; it does not replace pnpm as package manager default
 - ALWAYS prefer official docs-recommended CLI over manual scaffolding
@@ -86,6 +86,7 @@ formik · yup · product UI class components (Error Boundaries excepted) · CSS-
 ## Targets (optional)
 
 Browser → default · Cloudflare Workers Static Assets → targets/cloudflare-workers-static-assets.md
+Cloudflare Platform Capabilities (Workers-only GA) → targets/cloudflare-platform-capabilities.md
 Cloudflare Pages (existing/explicit) → targets/cloudflare-pages.md
 Vercel → targets/vercel.md · Electron → targets/electron.md
 Tauri → targets/tauri.md · PWA → targets/pwa.md
@@ -111,7 +112,7 @@ Tauri → targets/tauri.md · PWA → targets/pwa.md
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.0.0`. Canonical machine sources:
+Blueprint `3.1.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -125,7 +126,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

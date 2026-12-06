@@ -1,6 +1,6 @@
 ---
 title: "Agent-Native Consumption"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 2
 ---
@@ -35,8 +35,8 @@ cp <blueprint>/blueprint.config.example.json <project>/blueprint.config.json
 
 Select only profiles supported by product requirements or repository evidence
 (`core` is inherited automatically; optional profiles include `browser-app`,
-`networked-app`, `production-service`, `component-platform`, `electron-app`, `pwa`,
-`tauri-app`, and `design-system`). Then run:
+`networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
+`electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
 node <blueprint>/scripts/check-project-conformance.mjs \

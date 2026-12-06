@@ -1,0 +1,79 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "cloudflare-worker-app",
+  "title": "Cloudflare Worker application",
+  "description": "Cloudflare Workers Static Assets frontend or Workers-backed edge runtime with explicit Wrangler configuration, deployment scripts, and capability-gated bindings.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "capability-gated",
+    "when": "The product deploys static assets or an edge BFF/runtime to Cloudflare Workers."
+  },
+  "capabilities": [
+    "cloudflare-workers",
+    "static-assets",
+    "worker-previews",
+    "edge-bindings"
+  ],
+  "requirements": {
+    "files": [
+      {
+        "id": "cf.wrangler-config",
+        "description": "Wrangler configuration exists with an explicit compatibility_date.",
+        "any_of": ["wrangler.jsonc", "wrangler.json", "wrangler.toml"],
+        "content_any_of": ["compatibility_date"],
+        "severity": "error"
+      }
+    ],
+    "packages": [
+      {
+        "id": "cf.wrangler",
+        "description": "Wrangler CLI is installed locally as a pinned project devDependency.",
+        "any_of": ["wrangler"],
+        "min_version": ">=4.0.0 <5.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "cf.vite-plugin",
+        "description": "Cloudflare Vite plugin is installed when running Vite alongside a Worker entry point.",
+        "any_of": ["@cloudflare/vite-plugin"],
+        "min_version": ">=1.0.0 <2.0.0",
+        "severity": "warning"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "cf.script-deploy",
+        "description": "Package scripts define a reproducible Cloudflare deploy command.",
+        "name": "deploy",
+        "severity": "error"
+      },
+      {
+        "id": "cf.script-preview",
+        "description": "Package scripts define a Worker preview command.",
+        "name": "preview",
+        "severity": "warning"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "cf.assets-or-entry",
+        "description": "Wrangler configuration explicitly declares static assets or a Worker main entry point.",
+        "any_of": ["wrangler.jsonc", "wrangler.json", "wrangler.toml"],
+        "content_any_of": ["assets", "main"],
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": [
+    "cloudflare:preview",
+    "cloudflare:deploy-dry-run",
+    "cloudflare:bindings-boundary"
+  ],
+  "references": [
+    "targets/cloudflare-workers-static-assets.md",
+    "targets/cloudflare-platform-capabilities.md",
+    "templates/wrangler.jsonc.md",
+    "stack/security.md"
+  ]
+}

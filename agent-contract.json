@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
   "schema_version": "1.0",
-  "blueprint_version": "3.0.0",
+  "blueprint_version": "3.1.0",
   "source": "stack.yaml",
   "foundations": [
     {
@@ -32,7 +32,7 @@
     },
     {
       "id": "activation.optional",
-      "rule": "Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated."
+      "rule": "Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated."
     },
     {
       "id": "activation.design",

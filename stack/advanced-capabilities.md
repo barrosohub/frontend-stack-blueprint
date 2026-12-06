@@ -1,6 +1,6 @@
 ---
 title: "Advanced Capabilities (optional)"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 1
 scope: "optional-capability-gated"
@@ -143,6 +143,8 @@ Rules:
   release gate on every supported OS and architecture.
 
 See [Electron Target](../targets/electron.md) for the process and security model.
+For cloud-hosted Worker applications requiring isolated remote execution, see
+[Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md#6-containers--sandboxes).
 
 ## Collaborative State
 
@@ -152,7 +154,9 @@ the chosen editor.
 
 Rules:
 
-- Choose and document the transport/provider separately.
+- Choose and document the transport/provider separately (in Cloudflare Workers
+  ecosystems, **Durable Objects with SQLite + WebSocket Hibernation** provide
+  strongly consistent room persistence).
 - Treat awareness/presence as ephemeral; do not persist it as document state.
 - Define authorization, document identity, retention, schema evolution, and
   reconnect behavior before shipping.

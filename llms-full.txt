@@ -1,4 +1,4 @@
-FRONTEND STACK BLUEPRINT v3.0.0 (2026-12-06)
+FRONTEND STACK BLUEPRINT v3.1.0 (2026-12-06)
 Agnostic — applies to ANY frontend project.
 Repository: https://github.com/barrosohub/frontend-stack-blueprint
 Audience: external coding agents consuming this repo as stack reference.
@@ -103,7 +103,8 @@ AUTHENTICATION (OPTIONAL):
 MANAGED SERVICES (OPTIONAL):
   Neon Postgres (recommended when the project needs managed Postgres)
   → Use Neon as the default managed Postgres provider
-  → `@neondatabase/serverless` is the preferred JS/edge integration only when direct JS access is required
+  → Use **Cloudflare Hyperdrive** whenever Cloudflare Workers connect to Neon/PostgreSQL for global connection pooling and caching
+  → `@neondatabase/serverless` is the preferred direct JS/edge integration outside Hyperdrive
   Cloudflare D1 (recommended when the project needs Cloudflare-native serverless SQL)
   → SQLite semantics; not a replacement for Postgres
   → Only use when Cloudflare worker, function, or edge runtime is in scope
@@ -111,11 +112,17 @@ MANAGED SERVICES (OPTIONAL):
   → Use S3-compatible APIs or Cloudflare bindings
   → Do not add storage credentials directly to client-side code
   Cloudflare KV (recommended when the project needs key-value storage)
-  → Read-heavy / eventually consistent workloads only
-  → Not a relational or strongly consistent transactional store
-  Resend (recommended when the project needs transactional or broadcast-style email)
-  → Use from trusted backend/serverless code, not from presentation components
-  → Do not add provider SDKs by default when the project does not need the capability
+  → Includes Workers KV Instant (Quicksilver, sub-2ms p99 reads); eventually consistent workloads only
+  → Not a relational or strongly consistent transactional store (use D1 or Durable Objects SQLite)
+  Cloudflare Turnstile (optional bot protection for public forms/auth)
+  → Privacy-first CAPTCHA replacement; always pair frontend widget with server-side siteverify
+  Cloudflare Images & Stream (optional edge media optimization & adaptive video)
+  → Prefer over raw R2 files when media resizing, AVIF/WebP delivery, or video streaming applies
+  Cloudflare AI Gateway (optional model-agnostic BFF/Worker LLM proxy)
+  → Protects provider API keys, adds Auto Router, caching, rate limits, User Insights, and Web Search API
+  Resend (recommended GA default when the project needs transactional or broadcast email)
+  → Use from trusted backend/serverless code, not from presentation components (Cloudflare Email Service remains Public Beta)
+  → Do not add provider SDKs or Cloudflare bindings by default when the project does not need the capability
 
 DATES & TIME:
   date-fns ≥4.1 (tree-shakable, immutable)
@@ -360,8 +367,10 @@ BROWSER (default):
 
 CLOUDFLARE WORKERS STATIC ASSETS (default Cloudflare target):
   Deploy built frontend output via `wrangler.jsonc` when cloud hosting is needed and provider is unspecified.
-  Typical CLI path: `pnpm exec wrangler deploy`
-  Does not automatically imply D1, KV, or R2 for static frontend hosting.
+  → Static-only: `pnpm build && pnpm exec wrangler deploy`
+  → With Worker runtime/API: add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA), use `wrangler preview` for branch previews protected by Cloudflare Access, and enable Workers Observability/Traces (OTel)
+  → Workers-only GA extensions (DO SQLite, Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers): see targets/cloudflare-platform-capabilities.md
+  Does not automatically imply D1, KV, R2, or Workers runtime bindings unless product capabilities require them.
 
 CLOUDFLARE PAGES (existing/explicit):
   Supported for existing Pages projects or when explicitly requested (`pnpm dlx wrangler@4 pages deploy dist`).
@@ -417,13 +426,13 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 ================================================================================
-VERSION: 3.0.0 | DATE: 2026-12-06 | SCHEMA: stack.yaml
+VERSION: 3.1.0 | DATE: 2026-12-06 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.0.0`. Canonical machine sources:
+Blueprint `3.1.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -437,7 +446,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

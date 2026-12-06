@@ -1,6 +1,6 @@
 ---
 title: "Forms & Validation"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 1
 ---
@@ -117,3 +117,9 @@ const user: User = userSchema.parse(apiResponse);
 ```
 
 See [templates/zod-form-example.md](../templates/zod-form-example.md) for complete examples.
+
+## Bot Protection (Public Forms)
+
+When unauthenticated public forms require automated abuse protection, pair React
+Hook Form + Zod submission with **Cloudflare Turnstile** and validate the widget
+token server-side via `siteverify` ([rationale/why-cloudflare-turnstile.md](../rationale/why-cloudflare-turnstile.md)).

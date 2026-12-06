@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Workers Static Assets Target"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 2
 target: "cloudflare-workers-static-assets"
@@ -18,10 +18,14 @@ target: "cloudflare-workers-static-assets"
 
 ## Stack Addition
 
-| Technology            | Status                                 | Usage                                       |
-| --------------------- | -------------------------------------- | ------------------------------------------- |
-| Workers Static Assets | ⭐ Default for new Cloudflare projects | Serve Vite `dist/` assets                   |
-| Wrangler              | Required deployment CLI (`4.171.0`)    | Build, preview, deploy, and manage bindings |
+| Technology                | Status                                 | Usage                                                                |
+| ------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| Workers Static Assets     | ⭐ Default for new Cloudflare projects | Serve Vite `dist/` assets                                            |
+| Wrangler                  | Required deployment CLI (`4.171.0`)    | Build, preview, deploy, and manage bindings                          |
+| `@cloudflare/vite-plugin` | Optional GA (`^1.72.0`, `1.x` line)    | Run Vite 8 + Worker runtime, bindings, and local OTel traces unified |
+
+> Note: `@cloudflare/vite-plugin@v2` and the new `cf` CLI remain Beta/early as
+> of `2026-12-06` and are tracked in `backlog/under-evaluation.md`.
 
 ## Baseline Configuration
 
@@ -41,14 +45,33 @@ Create `wrangler.jsonc` from [templates/wrangler.jsonc.md](../templates/wrangler
 
 Use `pnpm build`, then `pnpm exec wrangler deploy`. Pin Wrangler (`^4.171.0`)
 in the project's development dependencies; do not depend on an unpinned global install.
+When adding a Worker API/BFF alongside Vite, install `@cloudflare/vite-plugin@^1.72.0`
+and configure it in `vite.config.ts`.
 
-## Rules
+## Previews, Security & Observability (2026 Baseline)
+
+- **Worker Previews & Version URLs:** Use `pnpm exec wrangler preview` for
+  branch-isolated environments (separate URL, config, bindings, and telemetry)
+  or Version URLs for immutable pre-release smoke tests and fast rollback.
+- **Private Preview Protection:** Gate staging or private preview URLs behind
+  **Cloudflare Access** before sharing sensitive pre-release builds.
+- **Protected Quick Tunnels:** For ephemeral local dev sharing without configuring
+  a domain, use Quick Tunnels with email allowlist authentication.
+- **Workers Observability & Traces:** Enable Workers logs/traces (with local OTel
+  capture in `vite dev`/`wrangler dev`) and export to OpenTelemetry collectors
+  when distributed tracing applies (`stack/observability.md`).
+
+## Rules & Conformance
 
 - A static-only project does not need a Worker entry point
 - Add a Worker handler only when request-time behavior is required
 - Validate SPA fallback behavior and cache headers in preview before production
-- D1, KV, R2, and other bindings are optional capabilities, never implicit defaults
+- D1, KV, R2, Hyperdrive, Turnstile, AI Gateway, Durable Objects, Queues,
+  Workflows, Realtime, Browser Run, and Containers are optional capabilities —
+  never implicit defaults; see [Cloudflare Platform Capabilities](cloudflare-platform-capabilities.md)
 - Keep environment-specific names, routes, and bindings out of shared baseline config
+- Enable [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json)
+  in `blueprint.config.json` when deploying to Cloudflare Workers
 
 ## Migration from Pages
 

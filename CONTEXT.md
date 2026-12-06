@@ -2,7 +2,7 @@
 
 ## Current State
 
-Frontend Stack Blueprint 3.0 is a documentation-and-contract repository, not an
+Frontend Stack Blueprint 3.1 is a documentation-and-contract repository, not an
 application starter. `stack.yaml` and `agent-contract.json` are canonical machine
 surfaces; generated blocks in agent entry points must remain synchronized.
 
@@ -19,8 +19,12 @@ surfaces; generated blocks in agent entry points must remain synchronized.
   review rather than an automatic replacement.
 - Prisma 7 (`prisma@^7.10.1`) remains the optional ORM default until Prisma 8 or
   Drizzle 1.0 reach GA.
-- Workers Static Assets is the default for new Cloudflare frontend deployments;
-  existing Cloudflare Pages projects remain supported.
+- Workers Static Assets (`@cloudflare/vite-plugin@^1.72.0` when a Worker runtime
+  applies) is the default for new Cloudflare frontend deployments; Hyperdrive,
+  Turnstile, Images, Stream, AI Gateway, Web Analytics, and Workers-only
+  capabilities (`targets/cloudflare-platform-capabilities.md`) are strictly
+  capability-gated GA extensions. Existing Cloudflare Pages projects remain
+  supported.
 
 ## Constraints
 

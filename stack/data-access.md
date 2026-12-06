@@ -1,6 +1,6 @@
 ---
 title: "Data Access (optional)"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 1
 ---
@@ -44,11 +44,12 @@ of the mandatory frontend stack.
   engine as the default client architecture
 - Keep `prisma.config.ts` responsible for CLI configuration and environment loading
 
-### Cloudflare D1 Caveat
+### Cloudflare D1 & Hyperdrive Caveats
 
-- Prisma officially documents support for Cloudflare D1
+- Prisma officially documents support for Cloudflare D1 (SQLite semantics)
 - If the project uses D1 with Prisma, follow the official Prisma + D1 guide
 - Do NOT document `Prisma Migrate` as the default D1 workflow in this blueprint
+- When connecting Cloudflare Workers to **Neon Postgres** (or external PostgreSQL) via Prisma driver adapters, use **Cloudflare Hyperdrive** ([managed-services.md](managed-services.md#postgres-edge-acceleration-optional-cloudflare-workers-cloudflare-hyperdrive)) for global connection pooling and query caching
 - Treat D1-specific schema and deployment steps as provider-specific setup, not as the generic default Prisma workflow
 
 ### Prisma vs Drizzle ORM

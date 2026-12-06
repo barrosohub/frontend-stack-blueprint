@@ -1,7 +1,7 @@
 ---
 title: "Managed Services (optional)"
-version: "1.5.0"
-updated: "2026-03-09"
+version: "3.1.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -107,9 +107,9 @@ blueprint backend-first.
 
 ### When to Use
 
-- Use Cloudflare KV when the project needs key-value storage for read-heavy, globally distributed, or eventually consistent workloads
+- Use Cloudflare KV when the project needs key-value storage for read-heavy, globally distributed, or eventually consistent workloads (`Workers KV Instant` / Quicksilver delivers sub-2ms p99 reads with the standard KV API)
 - Prefer it for cache-like data, configuration lookups, flags, or other non-relational key-value access patterns
-- Do NOT use it as a relational database, strongly consistent transactional store, or object storage replacement
+- Do NOT use it as a relational database, strongly consistent transactional store (prefer D1 or Durable Objects SQLite), or object storage replacement
 - Do NOT add it to purely static frontend apps with no server-side or edge runtime
 
 ### Boundary
@@ -125,13 +125,59 @@ blueprint backend-first.
 - Apply Impact Preflight before Wrangler commands that create, bind, or modify KV namespaces
 - If impact is non-trivial or uncertain, ask the developer before running the CLI
 
+## Postgres Edge Acceleration (optional, Cloudflare Workers): Cloudflare Hyperdrive
+
+| Attribute | Value                                                          |
+| --------- | -------------------------------------------------------------- |
+| Role      | Global Postgres connection pooling & query caching for Workers |
+| Targets   | Neon Postgres and external PostgreSQL databases                |
+| Status    | ⭐ Recommended optional                                        |
+| Tooling   | `pnpm dlx wrangler@4 <command>`                                |
+
+- Use **Hyperdrive** whenever a Cloudflare Worker connects to **Neon Postgres** (or external PostgreSQL with Prisma 7 driver adapters) to avoid per-isolate connection overhead.
+- Do NOT add Hyperdrive to static-only apps or D1-native workloads; keep bindings (`env.HYPERDRIVE`) strictly on trusted Workers.
+- See [rationale/why-cloudflare-hyperdrive.md](../rationale/why-cloudflare-hyperdrive.md).
+
+## Bot Protection (optional): Cloudflare Turnstile
+
+| Attribute | Value                                                   |
+| --------- | ------------------------------------------------------- |
+| Role      | Privacy-first CAPTCHA replacement for public forms/auth |
+| Status    | ⭐ Recommended optional                                 |
+
+- Use **Turnstile** when public unauthenticated forms, sign-up, or auth endpoints require automated abuse protection without user-hostile image puzzles.
+- Works across any backend (Cloudflare Workers or external APIs). Always validate the token server-side via `siteverify`; client-only widget rendering provides zero security.
+- See [rationale/why-cloudflare-turnstile.md](../rationale/why-cloudflare-turnstile.md).
+
+## Media Optimization & Video Delivery (optional): Cloudflare Images & Stream
+
+| Service           | Role                                                     | When to Use                                                  |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| Cloudflare Images | Edge image transformations (AVIF/WebP, resize) & hosting | Apps serving dynamic or UGC images needing LCP/CLS budgets   |
+| Cloudflare Stream | Managed video encoding & adaptive HLS/DASH playback      | Apps uploading or streaming video (prefer over raw R2 files) |
+
+- Activate only when media transformation or video streaming is an explicit product requirement; preserve explicit `width`/`height` / `aspect-ratio` in UI components to prevent CLS.
+
+## AI Gateway Proxy (optional): Cloudflare AI Gateway
+
+| Attribute | Value                                                                        |
+| --------- | ---------------------------------------------------------------------------- |
+| Role      | Model-agnostic AI gateway (caching, rate limits, Auto Router, observability) |
+| Status    | ⭐ Recommended optional when the frontend consumes LLMs                      |
+
+- Place LLM calls behind **AI Gateway** on a trusted BFF/Worker (paired with Workers AI or external providers) so API keys never ship to the browser and cost, caching, _User Insights_, and _Web Search API_ remain centrally controlled.
+
 ## Email (optional): Resend
 
 | Attribute   | Value                                                    |
 | ----------- | -------------------------------------------------------- |
 | Role        | Transactional email and audience/broadcast workflows     |
 | Integration | API-first; `resend` SDK is the usual backend integration |
-| Status      | ⭐ Recommended optional                                  |
+| Status      | ⭐ Recommended optional (GA portable default)            |
+
+> Note: Cloudflare Email Service (_Email Sending_) remains in Public Beta as of
+> `2026-12-06` and requires Cloudflare DNS; Resend remains the approved GA
+> default and is tracked against Email Service in [backlog/under-evaluation.md](../backlog/under-evaluation.md).
 
 ### When to Use
 
@@ -155,7 +201,7 @@ blueprint backend-first.
 - Recommend these providers only when the matching capability is required
 - Do not install provider SDKs by default in every frontend project
 - Keep secrets, service tokens, and privileged operations out of client-side presentation code
-- Cloudflare D1, Cloudflare KV, and Cloudflare R2 should only be added when the project also has worker, function, or other server-side/edge runtime in scope
+- Cloudflare D1, KV, R2, Hyperdrive, AI Gateway, and Workers-only runtime capabilities ([targets/cloudflare-platform-capabilities.md](../targets/cloudflare-platform-capabilities.md)) should only be added when the project has a Worker, function, or server-side/edge runtime in scope
 
 ### References
 
@@ -163,4 +209,8 @@ blueprint backend-first.
 - Cloudflare docs: [D1 get started](https://developers.cloudflare.com/d1/get-started/)
 - Cloudflare docs: [R2 S3 API](https://developers.cloudflare.com/r2/get-started/s3/)
 - Cloudflare docs: [Workers KV](https://developers.cloudflare.com/kv/)
+- Cloudflare docs: [Hyperdrive](https://developers.cloudflare.com/hyperdrive/)
+- Cloudflare docs: [Turnstile](https://developers.cloudflare.com/turnstile/)
+- Cloudflare docs: [Images](https://developers.cloudflare.com/images/) and [Stream](https://developers.cloudflare.com/stream/)
+- Cloudflare docs: [AI Gateway](https://developers.cloudflare.com/ai-gateway/)
 - Resend docs: [Introduction](https://resend.com/docs/introduction)

@@ -3,7 +3,7 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.2"
-blueprint_version: "3.0.0"
+blueprint_version: "3.1.0"
 updated: "2026-12-06"
 
 core:
@@ -296,9 +296,40 @@ managed_services:
     provider: "Cloudflare KV"
     role: "key-value-storage"
     status: "recommended-optional"
-    evaluated: "2026-03-09"
+    evaluated: "2026-12-06"
     tooling: "wrangler"
-    note: "Recommended when a project needs key-value storage for read-heavy or eventually consistent workloads in the Cloudflare ecosystem. It is not a relational or strongly consistent transactional store."
+    note: "Recommended for read-heavy, eventually consistent key-value workloads. Includes Workers KV Instant (Quicksilver, sub-2ms p99 reads via the existing KV API); do not use as a relational DB or strongly consistent store (prefer D1 or Durable Objects SQLite)."
+  cloudflare_hyperdrive:
+    provider: "Cloudflare Hyperdrive"
+    role: "postgres-connection-pooling-and-cache"
+    status: "recommended-optional"
+    evaluated: "2026-12-06"
+    tooling: "wrangler"
+    note: "Recommended bridge for connecting Cloudflare Workers (with Prisma driver adapters or Postgres clients) to Neon Postgres or external PostgreSQL databases using global connection pooling and query caching."
+  cloudflare_turnstile:
+    provider: "Cloudflare Turnstile"
+    role: "bot-protection-captcha-alternative"
+    status: "recommended-optional"
+    evaluated: "2026-12-06"
+    note: "Privacy-first invisible CAPTCHA replacement for public forms and authentication endpoints. Portable across any backend; always pair the frontend widget with mandatory server-side siteverify validation."
+  cloudflare_images:
+    provider: "Cloudflare Images"
+    role: "image-storage-and-edge-transformations"
+    status: "recommended-optional"
+    evaluated: "2026-12-06"
+    note: "Edge image resizing, format negotiation (AVIF/WebP), and optional hosted image delivery to protect Core Web Vitals (LCP/CLS) when applications serve dynamic or user-uploaded imagery."
+  cloudflare_stream:
+    provider: "Cloudflare Stream"
+    role: "video-encoding-and-adaptive-delivery"
+    status: "recommended-optional"
+    evaluated: "2026-12-06"
+    note: "Managed video encoding, adaptive HLS/DASH delivery, and Queues event subscriptions for video uploads/playback. Prefer over serving raw video files directly from R2."
+  cloudflare_ai_gateway:
+    provider: "Cloudflare AI Gateway"
+    role: "ai-proxy-caching-routing-and-cost-control"
+    status: "recommended-optional"
+    evaluated: "2026-12-06"
+    note: "Model-agnostic AI proxy at the BFF/Worker boundary providing Auto Router, caching, rate limits, User Insights, Web Search API, and unified Workers AI/external model observability without exposing provider API keys to the browser."
   resend:
     provider: "Resend"
     role: "transactional-and-marketing-email"
@@ -421,12 +452,16 @@ observability:
     status: "capability-gated"
     current: "api 1.9.1; sdk-trace-web 2.12.0"
     install: "@opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0"
-    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pin @opentelemetry/api <1.10.0 because @opentelemetry/sdk-trace-web 2.12.0 declares peer @opentelemetry/api >=1.0.0 <1.10.0."
+    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pairs with Cloudflare Workers Observability / Traces OTel export (including local wrangler/vite dev traces). Pin @opentelemetry/api <1.10.0 because @opentelemetry/sdk-trace-web 2.12.0 declares peer @opentelemetry/api >=1.0.0 <1.10.0."
   statsig:
     status: "capability-gated"
     current: "3.33.8"
     install: "@statsig/react-bindings"
     note: "Activate for staged rollouts, experimentation, or dynamic configuration."
+  cloudflare_web_analytics:
+    status: "capability-gated"
+    evaluated: "2026-12-06"
+    note: "Free, cookie-less RUM for field Core Web Vitals (LCP, INP, CLS) when full Sentry/OTel RUM is not required."
 
 icons:
   default: "lucide"
@@ -451,7 +486,9 @@ targets:
     evaluated: "2026-12-06"
     tooling: "wrangler"
     tooling_current: "4.171.0"
-    note: "Default for new Cloudflare frontend projects. Static-only projects do not need a Worker entry point; add runtime code and bindings only when required."
+    vite_plugin: "@cloudflare/vite-plugin"
+    vite_plugin_current: "1.72.0"
+    note: "Default for new Cloudflare frontend projects. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
   cloudflare_pages:
     status: "supported-existing-or-explicit"
     type: "cloud-frontend-hosting"
@@ -459,6 +496,73 @@ targets:
     tooling: "wrangler"
     tooling_current: "4.171.0"
     note: "Keep existing Pages projects or select Pages explicitly for its Git-integrated static workflow. Do not migrate automatically."
+  cloudflare_platform_capabilities:
+    status: "optional-capability-gated"
+    evaluated: "2026-12-06"
+    note: "GA Cloudflare Workers runtime extensions. Activate strictly by explicit product capability only when the project runs on Cloudflare Workers; never add to static-only or non-Cloudflare projects."
+    durable_objects_sqlite:
+      provider: "Cloudflare Durable Objects (SQLite)"
+      role: "strongly-consistent-state-and-websockets"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Up to 10 GB SQLite storage per object plus WebSocket Hibernation for real-time Yjs collaboration, presence, chat, and strongly consistent coordination."
+    queues:
+      provider: "Cloudflare Queues"
+      role: "async-message-queues-and-event-subscriptions"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Durable background job queues and R2/Stream event subscriptions decoupled from request-time UI latency."
+    workflows:
+      provider: "Cloudflare Workflows"
+      role: "durable-multi-step-execution"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Durable multi-step orchestration with automatic retries, sleep, and human-in-the-loop approvals."
+    workers_ai:
+      provider: "Cloudflare Workers AI"
+      role: "serverless-edge-ai-inference"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Serverless edge AI inference bound inside Workers; call via AI Gateway for caching, routing, and observability."
+    vectorize:
+      provider: "Cloudflare Vectorize"
+      role: "edge-vector-database"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Edge vector index for semantic search and custom RAG pipelines inside Workers."
+    ai_search:
+      provider: "Cloudflare AI Search"
+      role: "managed-rag-indexing-and-retrieval"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Managed RAG indexing and retrieval (GA Oct 2026) combining R2, Browser Run, Vectorize, and Workers AI."
+    realtime:
+      provider: "Cloudflare Realtime"
+      role: "webrtc-turn-sfu-and-realtimekit"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Managed WebRTC TURN (GA), Realtime SFU, and RealtimeKit for embedded audio/video communication with server-minted participant tokens."
+    browser_run:
+      provider: "Cloudflare Browser Run"
+      role: "serverless-playwright-browser-automation"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Managed Playwright/Chromium rendering on Workers for runtime PDFs, screenshots, and OpenGraph images. Does not replace CI Playwright E2E gates."
+    containers_sandboxes:
+      provider: "Cloudflare Containers & Sandboxes"
+      role: "serverless-containers-and-isolated-sandboxes"
+      status: "capability-gated"
+      evaluated: "2026-12-06"
+      tooling: "wrangler"
+      note: "Serverless Linux containers and isolated sandboxes (GA Apr 2026; snapshots Beta) orchestrated from Workers/Durable Objects for heavy non-JS work or remote terminal/code execution."
   vercel:
     status: "secondary-optional"
     type: "cloud-frontend-hosting"

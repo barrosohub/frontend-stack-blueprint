@@ -1,4 +1,4 @@
-# Frontend Stack Blueprint v3.0.0
+# Frontend Stack Blueprint v3.1.0
 
 This repository defines the canonical frontend stack for any new
 frontend project. It is platform-agnostic — the same stack applies
@@ -21,7 +21,7 @@ whether the project targets browser, desktop, or anything else.
 - **Forms:** React Hook Form + Zod
 - **Data Access (optional):** Prisma ≥7
 - **Authentication (optional):** Better Auth ≥1
-- **Managed Services (optional):** Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, Resend
+- **Managed Services (optional):** Neon Postgres, Cloudflare D1/R2/KV/Hyperdrive/Turnstile/Images/Stream/AI Gateway, Resend
 - **Dates:** date-fns ≥4.1 (+@date-fns/tz for timezones)
 - **State:** Zustand (no Redux, MobX) — TanStack Store remains under evaluation
 - **Server State:** TanStack Query ≥5.60
@@ -75,7 +75,7 @@ whether the project targets browser, desktop, or anything else.
 - ALWAYS use the selected Base UI/Radix/React Aria/shadcn primitives before building custom
 - ALWAYS use Prisma ≥7 when the project needs ORM-backed server-side or edge relational data access
 - ALWAYS use Better Auth ≥1 when the project needs authentication
-- ALWAYS use the managed-service defaults when the project needs them: Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, Resend
+- ALWAYS use the managed-service defaults when the project needs them: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images/Stream, AI Gateway), Resend
 - ALWAYS use pnpm as the default package manager unless the developer explicitly overrides it
 - ALWAYS treat Bun as an alternative runtime only; it does not replace pnpm as package manager default
 - ALWAYS prefer official docs-recommended CLI over manual scaffolding
@@ -103,6 +103,7 @@ The stack above works as-is for browser projects.
 - Desktop (Electron): @targets/electron.md
 - Desktop (Tauri): @targets/tauri.md
 - Cloud frontend (new Cloudflare default, Workers Static Assets): @targets/cloudflare-workers-static-assets.md
+- Cloudflare Platform Capabilities (Workers-only GA): @targets/cloudflare-platform-capabilities.md
 - Cloudflare Pages (existing/explicit): @targets/cloudflare-pages.md
 - Cloud frontend (secondary): @targets/vercel.md
 - PWA: @targets/pwa.md
@@ -140,7 +141,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.0.0`. Canonical machine sources:
+Blueprint `3.1.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -154,7 +155,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

@@ -256,6 +256,11 @@
         "cloudflare_d1",
         "cloudflare_r2",
         "cloudflare_kv",
+        "cloudflare_hyperdrive",
+        "cloudflare_turnstile",
+        "cloudflare_images",
+        "cloudflare_stream",
+        "cloudflare_ai_gateway",
         "resend"
       ],
       "properties": {
@@ -263,6 +268,11 @@
         "cloudflare_d1": { "$ref": "#/$defs/managedServiceSpec" },
         "cloudflare_r2": { "$ref": "#/$defs/managedServiceSpec" },
         "cloudflare_kv": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_hyperdrive": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_turnstile": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_images": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_stream": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_ai_gateway": { "$ref": "#/$defs/managedServiceSpec" },
         "resend": { "$ref": "#/$defs/managedServiceSpec" }
       }
     },
@@ -395,11 +405,17 @@
     "observability": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sentry", "opentelemetry", "statsig"],
+      "required": [
+        "sentry",
+        "opentelemetry",
+        "statsig",
+        "cloudflare_web_analytics"
+      ],
       "properties": {
         "sentry": { "$ref": "#/$defs/packageSpec" },
         "opentelemetry": { "$ref": "#/$defs/packageSpec" },
-        "statsig": { "$ref": "#/$defs/packageSpec" }
+        "statsig": { "$ref": "#/$defs/packageSpec" },
+        "cloudflare_web_analytics": { "$ref": "#/$defs/packageSpec" }
       }
     },
     "icons": {
@@ -420,6 +436,7 @@
         "browser",
         "cloudflare_workers_static_assets",
         "cloudflare_pages",
+        "cloudflare_platform_capabilities",
         "vercel",
         "electron",
         "tauri",
@@ -429,6 +446,38 @@
         "browser": { "$ref": "#/$defs/section" },
         "cloudflare_workers_static_assets": { "$ref": "#/$defs/targetSpec" },
         "cloudflare_pages": { "$ref": "#/$defs/targetSpec" },
+        "cloudflare_platform_capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evaluated",
+            "note",
+            "durable_objects_sqlite",
+            "queues",
+            "workflows",
+            "workers_ai",
+            "vectorize",
+            "ai_search",
+            "realtime",
+            "browser_run",
+            "containers_sandboxes"
+          ],
+          "properties": {
+            "status": { "$ref": "#/$defs/nonEmptyString" },
+            "evaluated": { "type": "string", "format": "date" },
+            "note": { "$ref": "#/$defs/nonEmptyString" },
+            "durable_objects_sqlite": { "$ref": "#/$defs/managedServiceSpec" },
+            "queues": { "$ref": "#/$defs/managedServiceSpec" },
+            "workflows": { "$ref": "#/$defs/managedServiceSpec" },
+            "workers_ai": { "$ref": "#/$defs/managedServiceSpec" },
+            "vectorize": { "$ref": "#/$defs/managedServiceSpec" },
+            "ai_search": { "$ref": "#/$defs/managedServiceSpec" },
+            "realtime": { "$ref": "#/$defs/managedServiceSpec" },
+            "browser_run": { "$ref": "#/$defs/managedServiceSpec" },
+            "containers_sandboxes": { "$ref": "#/$defs/managedServiceSpec" }
+          }
+        },
         "vercel": { "$ref": "#/$defs/targetSpec" },
         "electron": { "$ref": "#/$defs/packageSpec" },
         "tauri": { "$ref": "#/$defs/packageSpec" },
@@ -530,6 +579,8 @@
         "evaluated": { "type": "string", "format": "date" },
         "tooling": { "$ref": "#/$defs/nonEmptyString" },
         "tooling_current": { "$ref": "#/$defs/nonEmptyString" },
+        "vite_plugin": { "$ref": "#/$defs/nonEmptyString" },
+        "vite_plugin_current": { "$ref": "#/$defs/nonEmptyString" },
         "note": { "$ref": "#/$defs/nonEmptyString" }
       }
     }
