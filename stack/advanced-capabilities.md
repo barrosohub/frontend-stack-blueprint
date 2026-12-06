@@ -1,7 +1,7 @@
 ---
 title: "Advanced Capabilities (optional)"
-version: "1.6.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 scope: "optional-capability-gated"
 ---
@@ -64,9 +64,9 @@ Rules:
 
 ### TanStack Table
 
-Use `@tanstack/react-table` for interactive data tables. It is headless, so
-The selected Base UI, Radix, React Aria, or shadcn primitives and Tailwind
-remain responsible for markup and styling.
+Use `@tanstack/react-table` (≥9.0, current `9.3.1`) for interactive data
+tables. It is headless, so the selected Base UI, Radix, React Aria, or shadcn
+primitives and Tailwind remain responsible for markup and styling.
 
 Rules:
 
@@ -91,8 +91,11 @@ Rules:
 
 ## Mermaid Diagrams
 
-Use Mermaid when a diagram is naturally represented as text and benefits from
-being version-controlled.
+Use Mermaid (≥12.0, current `12.4.1`) when a diagram is naturally represented
+as text and benefits from being version-controlled. Mermaid 12 defaults to ES2024
+(Safari 17.4+) and enables the ELK layout engine and `redux-color` / `neo` theme
+by default; existing v11 projects may configure `{ layout: "dagre", theme: "default", look: "classic" }`
+to preserve legacy visuals.
 
 Rules:
 

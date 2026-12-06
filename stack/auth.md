@@ -1,7 +1,7 @@
 ---
 title: "Authentication (optional)"
-version: "1.4.0"
-updated: "2026-03-09"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -13,7 +13,7 @@ tier: 1
 | ----------- | ---------------------------------------------------------------- |
 | Role        | Authentication and session management when a project needs login |
 | Min Version | ≥1.0                                                             |
-| Current     | 1.6.25                                                           |
+| Current     | `1.7.29`                                                         |
 | Status      | ⭐ Recommended optional                                          |
 | Install     | `pnpm add better-auth`                                           |
 | Tooling     | `pnpm dlx @better-auth/cli@1.4.21 <command>`                     |

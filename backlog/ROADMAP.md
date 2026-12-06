@@ -1,13 +1,19 @@
 ---
 title: "Roadmap"
-version: "2.0.0"
-updated: "2026-11-10"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v2.0.0 (2026-07-30)
+## Current: v3.0.0 (2026-12-06)
+
+- [x] **Runtime & toolchain GA refresh** (`Node.js 26 LTS`, `pnpm ≥12`, `Vitest ≥5.0.5`, `MSW ≥3`, `Motion ≥15`, `Storybook ≥11`, `React ≥19.2.9` security floor)
+- [x] **Template & DX fixes** (Zod 4 schemas, ESLint `defineConfig`, Vitest 5 `tsconfigPaths`, `React.JSX.Element` return types, `templates/wrangler.jsonc.md`)
+- [x] **Hardened conformance & schemas** (glob matching, `min_version` checks, `stack.yaml`-driven banned-package detection, `tauri-app` & `design-system` profiles)
+
+## Previous: v2.0.0 (2026-07-30)
 
 The blueprint baseline now targets TypeScript 7, React 19.2.8, Vite 8,
 Vitest 4, Node.js 24 LTS, pnpm 11, React Router 8, Prisma 7, ESLint 10,
@@ -44,7 +50,7 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v2.1.0 — Extended Targets
+### v3.1.0 — Extended Targets
 
 - [ ] Mobile WebView target documentation
 - [ ] React Native / Expo evaluation
@@ -53,7 +59,7 @@ rather than executable application boilerplate.
 ### Continuous Maintenance
 
 - [ ] Add field evidence and migration guidance as browser/runtime support changes
-- [ ] Re-verify pinned GitHub Actions and reliability package versions quarterly
+- [x] Re-verify pinned GitHub Actions and reliability package versions quarterly (`2026-12-06`; next check Q1 2027)
 - [ ] Expand provider-specific preview, rollout, and rollback examples
 
 ### Future evidence gates

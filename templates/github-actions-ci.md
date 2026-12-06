@@ -1,10 +1,17 @@
+---
+title: "Template: GitHub Actions Production CI"
+version: "3.0.0"
+updated: "2026-12-06"
+tier: 2
+---
+
 # GitHub Actions Production CI Template
 
 Use this baseline for user-facing applications. Remove a capability-specific
 step only when the project documents why that reliability profile does not apply.
 
 The action references below are pinned to full commit SHAs verified on
-2026-07-30. Dependabot must keep GitHub Actions references current.
+2026-12-06. Dependabot must keep GitHub Actions references current.
 
 ```yaml
 # .github/workflows/ci.yml
@@ -30,16 +37,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.18.0
+          version: 12.26.0
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -67,7 +74,7 @@ jobs:
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           path: playwright-report/
@@ -83,10 +90,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Reject vulnerable dependency changes
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 ```
 
 Expected `package.json` scripts:
@@ -99,7 +106,7 @@ Expected `package.json` scripts:
     "test:unit": "vitest run",
     "build": "vite build",
     "test:e2e": "playwright test",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test:unit && pnpm build && pnpm test:e2e"
+    "ci": "pnpm typecheck && pnpm lint && pnpm test:unit && pnpm build && pnpm test:e2e"
   }
 }
 ```

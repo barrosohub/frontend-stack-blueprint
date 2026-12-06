@@ -1,6 +1,6 @@
 ---
 title: "Why TanStack"
-updated: "2026-02-28"
+updated: "2026-12-06"
 tier: 3
 ---
 
@@ -21,19 +21,19 @@ Zustand for client state. TanStack Query ≥5.60 for server state.
 
 ## Alternatives Considered
 
-| Alternative       | Why Not                                                        |
-| ----------------- | -------------------------------------------------------------- |
-| TanStack Store    | Designated successor — alpha (v0.x), becomes priority at v1 GA |
-| Redux + RTK Query | Excessive boilerplate, over-engineered for most apps           |
-| MobX              | Magic-heavy, harder to debug                                   |
-| Jotai/Recoil      | Atomic model adds complexity without clear benefit             |
-| SWR               | TanStack Query has more features and better TypeScript         |
+| Alternative       | Why Not                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| TanStack Store    | Pre-1.0 (`0.11.3`); triggers evidence-based evaluation at v1 GA rather than auto-swap |
+| Redux + RTK Query | Excessive boilerplate, over-engineered for most apps                                  |
+| MobX              | Magic-heavy, harder to debug                                                          |
+| Jotai/Recoil      | Atomic model adds complexity without clear benefit                                    |
+| SWR               | TanStack Query has more features and better TypeScript                                |
 
 ## Status
 
 ✅ Core — Zustand for client state, TanStack Query for server state.
 Redux and MobX are explicitly banned.
 
-**Succession plan:** TanStack Store is the designated priority successor
-to Zustand. When TanStack Store reaches v1 GA, it will replace Zustand
-as the default client state manager. Tracked in `backlog/under-evaluation.md`.
+**Candidate tracking:** TanStack Store (`0.11.3`, pre-1.0) is tracked in
+`backlog/under-evaluation.md`. Reaching v1 GA triggers an evidence-based review
+rather than automatic replacement of Zustand.

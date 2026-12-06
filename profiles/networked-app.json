@@ -22,6 +22,8 @@
         "id": "networked.api-client",
         "description": "A shared API boundary exists.",
         "any_of": [
+          "src/shared/api/request.ts",
+          "src/shared/api/client.ts",
           "src/lib/api-client.ts",
           "src/api/client.ts",
           "src/lib/http.ts"
@@ -40,18 +42,21 @@
         "id": "networked.zod",
         "description": "External data is validated with Zod.",
         "any_of": ["zod"],
+        "min_version": ">=4.0.0 <5.0.0",
         "severity": "error"
       },
       {
         "id": "networked.query",
         "description": "Remote server state is owned by TanStack Query.",
         "any_of": ["@tanstack/react-query"],
+        "min_version": ">=5.60.0 <6.0.0",
         "severity": "error"
       },
       {
         "id": "networked.msw",
         "description": "Network scenarios use shared MSW handlers.",
         "any_of": ["msw"],
+        "min_version": ">=3.0.0 <4.0.0",
         "severity": "error"
       }
     ],

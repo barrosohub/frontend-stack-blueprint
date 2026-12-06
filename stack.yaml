@@ -2,9 +2,9 @@
 # Machine-readable stack manifest for LLMs and tooling
 # This file is the single source of truth for versions.
 
-schema_version: "1.1"
-blueprint_version: "2.0.0"
-updated: "2026-07-30"
+schema_version: "1.2"
+blueprint_version: "3.0.0"
+updated: "2026-12-06"
 
 core:
   typescript:
@@ -12,30 +12,31 @@ core:
     current: "7.0.2"
     install: "typescript"
   react:
-    min: ">=19.2.7 <20.0.0"
-    current: "19.2.8"
+    min: ">=19.2.9 <20.0.0"
+    current: "19.3.1"
     install: "react react-dom"
     types: "@types/react @types/react-dom"
+    note: "19.3.1 is the current GA release; 19.2.9 is the minimum patched 19.2 line addressing the October 2026 RSC advisories (CVE-2026-126187 / GHSA-xqc2-xf4c-x3h3 and GHSA-h3gv-c5rc-p453)."
   routing:
     default: "tanstack-router"
     alternative: "react-router"
     tanstack_router:
       min: ">=1.0.0 <2.0.0"
-      current: "1.170.18"
+      current: "1.171.0"
       install: "@tanstack/react-router @tanstack/router-devtools"
     react_router:
       min: ">=8.0.0 <9.0.0"
-      current: "8.3.0"
+      current: "8.5.3"
       install: "react-router"
       note: "React Router 8 is ESM-only and requires React >=19.2.7 and Node.js >=22.22.0."
 
 build:
   vite:
     min: ">=8.0.0 <9.0.0"
-    current: "8.2.0"
+    current: "8.4.1"
     install: "vite"
     plugins: "@vitejs/plugin-react"
-    plugin_react_current: "6.0.5"
+    plugin_react_current: "6.3.1"
     bundler: "Rolldown"
     transformer: "Oxc"
     node_requires: ">=22.22.0"
@@ -44,21 +45,23 @@ tooling:
   package_manager:
     default: "pnpm"
     alternative: "npm"
-    current: "11.18.0"
-    package_manifest: "packageManager: pnpm@11.18.0"
-    note: "pnpm is the priority package manager. Pin it in package.json. Corepack is bundled only with Node.js versions below 25; install Corepack explicitly or use pnpm's official installer when it is absent."
+    min: ">=12.0.0 <13.0.0"
+    current: "12.26.0"
+    package_manifest: "packageManager: pnpm@12.26.0"
+    note: "pnpm 12 is the priority package manager. Pin it in package.json. Corepack is bundled only with Node.js versions below 25; install Corepack explicitly or use pnpm's official installer when it is absent."
   runtime:
     default: "node"
     alternative: "bun"
-    default_line: "24 LTS"
+    default_line: "26 LTS"
     default_requires: ">=22.22.0"
-    supported_lines: "Maintained Node.js 22, 24, and 26 releases"
-    note: "Node.js 24 LTS is the default. Node.js 22.22+ and 26 Current are supported while maintained. Node.js 20 is EOL and prohibited for new projects."
+    supported_lines: "Maintained Node.js 22, 24, and 26 LTS releases"
+    note: "Node.js 26 entered Active LTS on 2026-10-28 and is the new-project default. Maintained Node.js 24 LTS and 22.22+ LTS lines remain supported while maintained. Node.js 20 is EOL and prohibited for new projects."
   pnpm:
     status: "priority"
-    current: "11.18.0"
-    provision_bundled_corepack: "corepack use pnpm@11.18.0"
-    provision_without_corepack: "npm install --global pnpm@11.18.0"
+    min: ">=12.0.0 <13.0.0"
+    current: "12.26.0"
+    provision_bundled_corepack: "corepack use pnpm@12.26.0"
+    provision_without_corepack: "npm install --global pnpm@12.26.0"
     add: "pnpm add <package>"
     add_dev: "pnpm add -D <package>"
     dlx: "pnpm dlx <package>@<validated-major> <command>"
@@ -70,31 +73,34 @@ tooling:
 
 test:
   vitest:
-    min: ">=4.0.0 <5.0.0"
-    current: "4.1.10"
-    install: "vitest @testing-library/react @testing-library/jest-dom"
+    min: ">=5.0.5 <6.0.0"
+    current: "5.1.2"
+    install: "vitest @testing-library/react @testing-library/dom @testing-library/jest-dom"
+    note: "Vitest 5 requires Vite >=6.4.0 and Node.js >=22.12.0; minimum 5.0.5 excludes CVE-2026-112948. @testing-library/jest-dom 8 requires Vitest 5 and @testing-library/dom >=10."
   playwright:
     status: "required-for-user-facing-deployed-apps"
     min: ">=1.61.0 <2.0.0"
-    current: "1.62.1"
+    current: "1.65.2"
     install: "@playwright/test"
     note: "Run critical journeys against the production build. Match projects to the declared browser/runtime matrix and retain traces on first retry in CI."
   accessibility:
     target: "WCAG 2.2 Level AA"
     axe_playwright:
-      current: "4.12.1"
+      current: "4.14.1"
       install: "@axe-core/playwright"
       note: "Automated checks are required for representative routes and states but never establish conformance without manual evaluation."
   network_mocking:
     msw:
       status: "capability-gated"
-      current: "2.15.0"
+      min: ">=3.0.0 <4.0.0"
+      current: "3.0.9"
       install: "msw"
-      note: "Activate when the project consumes HTTP or GraphQL APIs. Reuse canonical handlers across integration and browser scenarios."
+      note: "MSW 3 is ESM-only and requires Node.js >=22.12.0 and TypeScript >=5.9. Activate when the project consumes HTTP or GraphQL APIs and reuse canonical handlers across integration and browser scenarios."
   component_platform:
     storybook:
       status: "optional-capability-gated"
-      current: "10.5.5"
+      min: ">=11.0.0 <12.0.0"
+      current: "11.0.2"
       install: "storybook @storybook/react-vite @storybook/addon-a11y"
       note: "Activate for shared design systems, reusable component platforms, or complex state matrices; not a base dependency."
 
@@ -104,16 +110,18 @@ quality:
     install: "husky"
     init: "pnpm exec husky init"
   lint_staged:
-    current: "17.2.0"
+    current: "17.7.0"
     install: "lint-staged"
   eslint:
-    current: "10.8.0"
-    typescript_eslint_current: "8.65.0"
+    min: ">=10.0.0 <11.0.0"
+    current: "10.16.0"
+    eslint_js_current: "10.0.1"
+    typescript_eslint_current: "8.74.0"
     react_hooks_current: "7.1.1"
-    react_refresh_current: "0.5.3"
+    react_refresh_current: "0.5.8"
     install: "eslint @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-react-refresh"
   prettier:
-    current: "3.9.6"
+    current: "3.10.2"
     install: "prettier"
   ci:
     status: "mandatory"
@@ -133,11 +141,11 @@ reliability:
   tooling:
     web_vitals:
       status: "optional-when-provider-does-not-collect"
-      current: "6.0.1"
+      current: "6.2.3"
       install: "web-vitals"
     lighthouse_ci:
       status: "optional-budget-implementation"
-      current: "0.15.1"
+      current: "0.16.1"
       install: "@lhci/cli"
   release:
     requirements: "immutable release identifier, preview smoke test, rollout plan, rollback runbook, owner"
@@ -168,23 +176,24 @@ ui:
   default_primitive_base: "base-ui"
   base_ui:
     status: "default"
-    current: "1.6.0"
+    current: "1.9.0"
     install: "@base-ui/react"
     note: "Default primitive base for new shadcn/ui projects. Use the official shadcn CLI rather than installing this package manually when shadcn owns setup."
   radix:
     status: "supported-alternative"
+    current: "1.3.2"
     install: "@radix-ui/react-dialog @radix-ui/react-popover @radix-ui/react-select @radix-ui/react-tabs"
     note: "Mature supported alternative. Pin shadcn initialization with --base radix when selected."
   react_aria:
     status: "supported-accessibility-alternative"
-    current: "1.19.0"
+    current: "1.23.0"
     install: "react-aria-components"
     note: "First-class shadcn/ui base for teams that choose React Aria's interaction and accessibility model."
   shadcn_ui:
     status: "recommended"
-    current: "4.16.0"
-    init: "pnpm dlx shadcn@4.16.0 init --base base"
-    alternatives: "pnpm dlx shadcn@4.16.0 init --base radix | pnpm dlx shadcn@4.16.0 init --base aria"
+    current: "4.24.1"
+    init: "pnpm dlx shadcn@4.24.1 init --base base"
+    alternatives: "pnpm dlx shadcn@4.24.1 init --base radix | pnpm dlx shadcn@4.24.1 init --base aria"
     note: "Copy-paste component distribution, not a runtime npm dependency. Always declare the primitive base explicitly."
   floating_ui:
     current: "0.27.20"
@@ -199,27 +208,28 @@ ui:
 styling:
   tailwind:
     min: ">=4.0.0 <5.0.0"
-    current: "4.3.3"
+    current: "4.3.5"
     install: "tailwindcss @tailwindcss/vite"
   clsx:
     current: "2.1.1"
     install: "clsx"
     note: "Always used with tailwind-merge via cn() helper"
   tailwind_merge:
-    current: "3.6.0"
+    current: "3.7.3"
     install: "tailwind-merge"
     note: "Resolves Tailwind class conflicts"
   motion:
-    current: "12.43.0"
+    min: ">=15.0.0 <16.0.0"
+    current: "15.0.1"
     install: "motion"
-    note: "Successor to framer-motion. Import from 'motion/react'"
+    note: "Successor to framer-motion. Import from 'motion/react' (or 'motion/react-sync' for single-file bundles; call preloadFeatures() in tests exercising drag/layout)."
 
 design_system:
   design_md:
     status: "provisional-optional"
     spec_version: "pre-1.0"
     current: "0.4.0"
-    evaluated: "2026-07-30"
+    evaluated: "2026-12-06"
     file: "DESIGN.md"
     install: "@google/design.md@0.4.0"
     binary: "designmd"
@@ -228,30 +238,34 @@ design_system:
 
 forms:
   react_hook_form:
-    current: "7.83.0"
+    min: ">=7.55.0 <8.0.0"
+    current: "7.93.0"
     install: "react-hook-form"
   zod:
-    current: "4.4.3"
+    min: ">=4.0.0 <5.0.0"
+    current: "4.6.7"
+    resolvers_current: "7.0.12"
     install: "zod @hookform/resolvers"
 
 data_access:
   default: "prisma"
-  note: "Prisma 7 is the approved ORM default when server-side or edge data access is needed. Drizzle ORM remains under evaluation until it reaches v1 GA."
+  note: "Prisma 7 is the approved ORM default when server-side or edge data access is needed. Prisma 8 and Drizzle ORM 1.0 remain release candidates until they reach GA."
   prisma:
     status: "recommended-optional"
     min: ">=7.0.0 <8.0.0"
-    current: "7.9.1"
-    install: "prisma @prisma/client"
+    current: "7.10.1"
+    install: "prisma@^7.10.1 @prisma/client@^7.10.1"
     tooling: "prisma"
-    note: "Recommended only when a project has backend, server-side, or edge runtime and needs ORM-backed relational data access. Use the Prisma 7 ESM-first prisma-client generator and a driver adapter. Do not install for purely static frontend apps. Cloudflare D1 is supported via the official guide, but Prisma Migrate is not the default D1 workflow."
+    note: "Recommended only when a project has backend, server-side, or edge runtime and needs ORM-backed relational data access. Pin major 7 explicitly because npm prisma@latest tracks 8.0.0-rc.40. Use the Prisma 7 ESM-first prisma-client generator and a driver adapter; do not install for purely static frontend apps."
 
 auth:
   better_auth:
     status: "recommended-optional"
     min: ">=1.0.0 <2.0.0"
-    current: "1.6.25"
+    current: "1.7.29"
     install: "better-auth"
     tooling: "@better-auth/cli"
+    tooling_current: "1.4.21"
     note: "Recommended when a project needs authentication. Requires a server-side runtime/auth handler and is not mandatory for public or static apps without login."
 
 managed_services:
@@ -262,7 +276,7 @@ managed_services:
     status: "recommended-optional"
     evaluated: "2026-03-09"
     tooling: "neonctl"
-    note: "Recommended when a project needs managed Postgres. `@neondatabase/serverless` is the preferred JS/edge integration only when the project actually needs direct JavaScript, serverless, or edge access."
+    note: "Recommended when a project needs managed Postgres. `@neondatabase/serverless` is the preferred JS/edge integration only when the project actually needs direct JS, serverless, or edge access."
   cloudflare_d1:
     provider: "Cloudflare D1"
     role: "database"
@@ -294,7 +308,7 @@ managed_services:
 
 dates:
   date_fns:
-    min: ">=4.1.0"
+    min: ">=4.1.0 <5.0.0"
     current: "4.4.0"
     install: "date-fns"
   date_fns_tz:
@@ -305,39 +319,40 @@ dates:
 state:
   zustand:
     status: "core"
-    current: "5.0.14"
+    min: ">=5.0.0 <6.0.0"
+    current: "5.1.0"
     install: "zustand"
     note: "Primary client state manager. Lightweight, minimal boilerplate."
   tanstack_store:
     status: "under-evaluation"
     install: "@tanstack/store @tanstack/react-store"
-    current: "0.11.0"
-    note: "Alpha (v0.x). Not GA yet. Re-evaluate against Zustand when v1 ships; no automatic replacement is pre-decided."
+    current: "0.11.3"
+    note: "Pre-1.0 (v0.x). Not GA yet. Re-evaluate against Zustand when v1 ships; no automatic replacement is pre-decided."
   tanstack_query:
-    min: ">=5.60.0"
-    current: "5.101.4"
+    min: ">=5.60.0 <6.0.0"
+    current: "5.108.6"
     install: "@tanstack/react-query @tanstack/react-query-devtools"
 
 content:
   lexical:
     status: "primary"
-    current: "0.49.0"
+    current: "0.54.0"
     install: "lexical @lexical/react"
   prosemirror:
     status: "fallback"
-    current: "state 1.4.4; view 1.42.2; model 1.25.11"
+    current: "state 1.4.4; view 1.44.1; model 1.25.13"
     install: "prosemirror-state prosemirror-view prosemirror-model"
   shiki:
-    current: "4.3.1"
+    current: "4.6.0"
     install: "shiki"
 
 advanced_capabilities:
   policy: "optional-capability-gated"
-  evaluated: "2026-07-13"
+  evaluated: "2026-12-06"
   note: "Install only the packages required by an explicit product capability. These packages are not part of the base stack."
   markdown:
     react_markdown:
-      min: ">=10.0.0"
+      min: ">=10.0.0 <11.0.0"
       current: "10.1.0"
       install: "react-markdown"
     remark_gfm:
@@ -345,32 +360,32 @@ advanced_capabilities:
       current: "4.0.1"
       install: "remark-gfm"
     rehype_sanitize:
-      min: ">=6.0.0"
+      min: ">=6.0.0 <7.0.0"
       current: "6.0.0"
       install: "rehype-sanitize"
   data_table:
     tanstack_table:
-      min: ">=8.0.0 <9.0.0"
-      current: "8.21.3"
+      min: ">=9.0.0 <10.0.0"
+      current: "9.3.1"
       install: "@tanstack/react-table"
   charts:
     recharts:
-      min: ">=3.0.0"
-      current: "3.10.1"
+      min: ">=3.0.0 <4.0.0"
+      current: "3.11.3"
       install: "recharts"
   diagrams:
     mermaid:
-      min: ">=11.0.0"
-      current: "11.16.0"
+      min: ">=12.0.0 <13.0.0"
+      current: "12.4.1"
       install: "mermaid"
   code_editor:
     codemirror:
-      min: ">=6.0.0"
-      current_view: "6.43.7"
+      min: ">=6.0.0 <7.0.0"
+      current_view: "6.44.2"
       install: "@codemirror/state @codemirror/view @codemirror/commands @codemirror/language"
   terminal:
     xterm:
-      min: ">=6.0.0"
+      min: ">=6.0.0 <7.0.0"
       current: "6.0.0"
       install: "@xterm/xterm"
     node_pty:
@@ -380,47 +395,49 @@ advanced_capabilities:
       note: "Trusted desktop/server host only. Validate native ABI compatibility for every target."
   collaboration:
     yjs:
-      min: ">=13.0.0"
-      current: "13.6.31"
+      min: ">=13.0.0 <14.0.0"
+      current: "13.6.33"
       install: "yjs"
   pdf:
     pdfjs:
-      min: ">=6.0.0"
-      current: "6.2.108"
+      min: ">=6.0.0 <7.0.0"
+      current: "6.5.438"
       install: "pdfjs-dist"
 
 i18n:
   formatjs:
-    current: "react-intl 10.1.18"
+    min: ">=12.0.0 <13.0.0"
+    current: "react-intl 12.2.3"
     install: "react-intl"
 
 observability:
   sentry:
     status: "recommended-optional"
-    current: "10.69.0"
+    min: ">=11.0.0 <12.0.0"
+    current: "11.23.0"
     install: "@sentry/react"
     note: "Activate when a deployed application needs error operations and release correlation."
   opentelemetry:
     status: "capability-gated"
-    current: "api 1.9.1; sdk-trace-web 2.10.0"
-    install: "@opentelemetry/api @opentelemetry/sdk-trace-web"
-    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces."
+    current: "api 1.9.1; sdk-trace-web 2.12.0"
+    install: "@opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0"
+    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pin @opentelemetry/api <1.10.0 because @opentelemetry/sdk-trace-web 2.12.0 declares peer @opentelemetry/api >=1.0.0 <1.10.0."
   statsig:
     status: "capability-gated"
-    current: "3.33.3"
+    current: "3.33.8"
     install: "@statsig/react-bindings"
     note: "Activate for staged rollouts, experimentation, or dynamic configuration."
 
 icons:
   default: "lucide"
   lucide:
-    current: "1.28.0"
+    current: "1.88.0"
     install: "lucide-react"
   phosphor:
     current: "2.1.10"
     install: "@phosphor-icons/react"
   tabler:
-    current: "3.46.0"
+    current: "3.55.0"
     install: "@tabler/icons-react"
 
 targets:
@@ -431,35 +448,38 @@ targets:
   cloudflare_workers_static_assets:
     status: "default-cloudflare-target"
     type: "cloud-frontend-hosting"
-    evaluated: "2026-07-30"
+    evaluated: "2026-12-06"
     tooling: "wrangler"
-    tooling_current: "4.116.0"
+    tooling_current: "4.171.0"
     note: "Default for new Cloudflare frontend projects. Static-only projects do not need a Worker entry point; add runtime code and bindings only when required."
   cloudflare_pages:
     status: "supported-existing-or-explicit"
     type: "cloud-frontend-hosting"
-    evaluated: "2026-07-30"
+    evaluated: "2026-12-06"
     tooling: "wrangler"
-    tooling_current: "4.116.0"
+    tooling_current: "4.171.0"
     note: "Keep existing Pages projects or select Pages explicitly for its Git-integrated static workflow. Do not migrate automatically."
   vercel:
     status: "secondary-optional"
     type: "cloud-frontend-hosting"
-    evaluated: "2026-03-09"
+    evaluated: "2026-12-06"
     tooling: "vercel"
-    tooling_current: "58.4.0"
+    tooling_current: "68.6.0"
     note: "Alternative cloud frontend deployment target when explicitly requested or when Cloudflare is not a fit."
   electron:
-    min: ">=43.0.0 <44.0.0"
-    current: "43.2.0"
+    min: ">=45.0.0 <46.0.0"
+    current: "45.6.1"
+    forge_current: "8.0.1"
+    updater_current: "6.8.11"
     install: "electron"
     tooling: "@electron-forge/cli"
   tauri:
     min: ">=2.10.0 <3.0.0"
-    current: "2.11.4"
+    current: "2.13.0"
     note: "Requires Rust toolchain"
   pwa:
-    current: "1.3.0"
+    min: ">=2.0.0 <3.0.0"
+    current: "2.0.0"
     install: "vite-plugin-pwa"
 
 agent_contracts:
@@ -473,16 +493,36 @@ agent_contracts:
 
 banned:
   - { name: "any (type)", reason: "Use unknown + type guards" }
-  - { name: "redux", reason: "Use Zustand" }
-  - { name: "mobx", reason: "Use Zustand" }
-  - { name: "styled-components", reason: "Use Tailwind CSS" }
-  - { name: "emotion", reason: "Use Tailwind CSS" }
+  - {
+      name: "redux",
+      reason: "Use Zustand",
+      packages: ["redux", "@reduxjs/toolkit", "react-redux"],
+    }
+  - {
+      name: "mobx",
+      reason: "Use Zustand",
+      packages: ["mobx", "mobx-react", "mobx-react-lite"],
+    }
+  - {
+      name: "styled-components",
+      reason: "Use Tailwind CSS",
+      packages: ["styled-components"],
+    }
+  - {
+      name: "emotion",
+      reason: "Use Tailwind CSS",
+      packages: ["@emotion/react", "@emotion/styled"],
+    }
   - { name: "css-in-js (any)", reason: "Use Tailwind CSS" }
-  - { name: "jest", reason: "Use Vitest" }
-  - { name: "moment", reason: "Use date-fns" }
-  - { name: "dayjs", reason: "Use date-fns" }
-  - { name: "formik", reason: "Use React Hook Form + Zod" }
-  - { name: "yup", reason: "Use Zod" }
+  - { name: "jest", reason: "Use Vitest", packages: ["jest"] }
+  - { name: "moment", reason: "Use date-fns", packages: ["moment"] }
+  - { name: "dayjs", reason: "Use date-fns", packages: ["dayjs"] }
+  - {
+      name: "formik",
+      reason: "Use React Hook Form + Zod",
+      packages: ["formik"],
+    }
+  - { name: "yup", reason: "Use Zod", packages: ["yup"] }
   - {
       name: "product UI class components",
       reason: "Use functional components; class-based Error Boundaries are the explicit infrastructure exception",

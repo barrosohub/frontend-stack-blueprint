@@ -1,7 +1,7 @@
 ---
 title: "Icons"
-version: "1.4.0"
-updated: "2026-03-09"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -12,6 +12,7 @@ tier: 1
 | Attribute | Value                               |
 | --------- | ----------------------------------- |
 | Role      | Icon library — clean, minimal style |
+| Current   | `1.88.0`                            |
 | Status    | ⭐ Default                          |
 | Install   | `pnpm add lucide-react`             |
 | Best for  | Professional apps, dashboards, SaaS |
@@ -19,9 +20,9 @@ tier: 1
 ### Usage
 
 ```typescript
-import { Search, Settings, User, ChevronRight } from 'lucide-react';
+import { Search, Settings, User, ChevronRight } from "lucide-react";
 
-function Sidebar(): JSX.Element {
+function Sidebar(): React.JSX.Element {
   return (
     <nav>
       <Search size={20} />
@@ -42,6 +43,7 @@ use Lucide. It's the default for all projects.
 | Attribute | Value                                      |
 | --------- | ------------------------------------------ |
 | Role      | Flexible icon library — 6 weight variants  |
+| Current   | `2.1.10`                                   |
 | Status    | ✅ Alternative                             |
 | Install   | `pnpm add @phosphor-icons/react`           |
 | Best for  | Design systems with weight variation needs |
@@ -59,6 +61,7 @@ use Lucide. It's the default for all projects.
 | Attribute | Value                                         |
 | --------- | --------------------------------------------- |
 | Role      | Large icon catalog — 5400+ stroke-based icons |
+| Current   | `3.55.0`                                      |
 | Status    | ✅ Alternative                                |
 | Install   | `pnpm add @tabler/icons-react`                |
 | Best for  | Projects needing maximum icon variety         |

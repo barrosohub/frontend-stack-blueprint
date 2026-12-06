@@ -1,7 +1,7 @@
 ---
 title: "Template: cn() Utility"
-version: "1.1.0"
-updated: "2026-02-28"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -10,7 +10,7 @@ tier: 2
 ## Install
 
 ```bash
-npm install clsx tailwind-merge
+pnpm add clsx tailwind-merge
 ```
 
 ## Implementation
@@ -35,36 +35,43 @@ export function cn(...inputs: ClassValue[]): string {
 ## Usage Examples
 
 ```typescript
-import { cn } from '@/shared/utils/cn';
+import { cn } from "@/shared/utils/cn";
 
 // Conditional classes
-<div className={cn(
-  "rounded-lg border p-4",
-  isActive && "border-blue-500 bg-blue-50",
-  isDisabled && "opacity-50 cursor-not-allowed",
-)} />
+<div
+  className={cn(
+    "rounded-lg border p-4",
+    isActive && "border-blue-500 bg-blue-50",
+    isDisabled && "cursor-not-allowed opacity-50",
+  )}
+/>;
 
 // Component with className prop (conflict resolution)
 interface ButtonProps {
   className?: string;
-  variant?: 'primary' | 'secondary';
+  variant?: "primary" | "secondary";
 }
 
-function Button({ className, variant = 'primary' }: ButtonProps): JSX.Element {
+export function Button({
+  className,
+  variant = "primary",
+}: ButtonProps): React.JSX.Element {
   return (
-    <button className={cn(
-      "px-4 py-2 rounded-md font-medium",
-      variant === 'primary' && "bg-blue-600 text-white",
-      variant === 'secondary' && "bg-gray-200 text-gray-800",
-      className, // Consumer overrides win
-    )} />
+    <button
+      className={cn(
+        "rounded-md px-4 py-2 font-medium",
+        variant === "primary" && "bg-blue-600 text-white",
+        variant === "secondary" && "bg-gray-200 text-gray-800",
+        className, // Consumer overrides win
+      )}
+    />
   );
 }
 
 // Conflict resolution in action:
-<Button className="px-8" />
-// Result: "py-2 rounded-md font-medium bg-blue-600 text-white px-8"
-// Note: px-4 was replaced by px-8 automatically ✅
+<Button className="px-8" />;
+// Result: "rounded-md py-2 font-medium bg-blue-600 text-white px-8"
+// Note: px-4 was replaced by px-8 automatically
 ```
 
 ## Rules

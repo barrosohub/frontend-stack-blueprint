@@ -10,11 +10,11 @@ labels: ["proposal", "upgrade"]
 
 ## Current Minimum Version
 
-<!-- e.g., ≥5.9 -->
+<!-- e.g., ≥7.0 -->
 
 ## Proposed Minimum Version
 
-<!-- e.g., ≥5.10 -->
+<!-- e.g., ≥7.1 -->
 
 ## Reason for Upgrade
 

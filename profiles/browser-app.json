@@ -30,6 +30,7 @@
         "id": "browser.playwright",
         "description": "Playwright test tooling is installed.",
         "any_of": ["@playwright/test"],
+        "min_version": ">=1.61.0 <2.0.0",
         "severity": "error"
       },
       {
@@ -58,9 +59,9 @@
         "id": "browser.e2e-suite",
         "description": "At least one critical-journey suite is present.",
         "any_of": [
-          "e2e/smoke.spec.ts",
-          "tests/e2e/smoke.spec.ts",
-          "playwright/smoke.spec.ts"
+          "e2e/*.spec.ts",
+          "tests/e2e/*.spec.ts",
+          "playwright/*.spec.ts"
         ],
         "content_any_of": ["test(", "test (", "it(", "it ("],
         "severity": "error"

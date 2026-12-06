@@ -47,7 +47,7 @@
       "required": ["files", "packages", "scripts", "evidence"],
       "properties": {
         "files": { "$ref": "#/$defs/pathRequirements" },
-        "packages": { "$ref": "#/$defs/pathRequirements" },
+        "packages": { "$ref": "#/$defs/packageRequirements" },
         "scripts": { "$ref": "#/$defs/scriptRequirements" },
         "evidence": { "$ref": "#/$defs/pathRequirements" }
       }
@@ -89,6 +89,30 @@
             "uniqueItems": true,
             "items": { "type": "string", "minLength": 1 }
           },
+          "match_count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "packageRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "severity", "any_of"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["error", "warning"] },
+          "any_of": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "min_version": { "type": "string", "minLength": 1 },
           "match_count": { "type": "integer", "minimum": 1 }
         }
       }

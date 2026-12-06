@@ -1,7 +1,7 @@
 ---
 title: "Core — TypeScript, React, Routing"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -48,21 +48,25 @@ See [templates/tsconfig.json.md](../templates/tsconfig.json.md) for full config.
 
 ---
 
-## React ≥19.2
+## React ≥19.2.9
 
 | Attribute   | Value                                       |
 | ----------- | ------------------------------------------- |
 | Role        | UI rendering framework                      |
-| Min Version | ≥19.2                                       |
+| Min Version | ≥19.2.9                                     |
+| Current     | `19.3.1`                                    |
 | Status      | ✅ Core                                     |
 | Install     | `pnpm add react react-dom`                  |
 | Types       | `pnpm add -D @types/react @types/react-dom` |
 
-> **⚠️ Security note (React Server Components):** RSC has had critical CVEs
-> in late 2025 ([denial-of-service, source code exposure](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)).
-> If using RSC, use the current patched React 19 line (19.2.8 for this release)
-> (currently pinned at 19.2.8 in `stack.yaml`). Monitor React security
-> advisories regularly.
+> **⚠️ Security note (React Server Components):** RSC Flight transport had
+> critical CVEs in December 2025 and October 2026 (`CVE-2026-126187` /
+> `GHSA-xqc2-xf4c-x3h3` RCE and `GHSA-h3gv-c5rc-p453` DoS in
+> `react-server-dom-*`, affecting releases through `19.2.8` and `19.3.0`).
+> Client-only SPAs without a server or RSC bundler plugin are unaffected,
+> while RSC applications MUST use at least `19.2.9` on the 19.2 branch or
+> `19.3.1` (pinned in `stack.yaml`). Monitor [react.dev](https://react.dev/blog)
+> security advisories regularly.
 
 ### Rules
 
@@ -74,6 +78,8 @@ See [templates/tsconfig.json.md](../templates/tsconfig.json.md) for full config.
 - Error Boundaries for fault tolerance
 - React Compiler 1.x is stable and MAY be enabled incrementally after compatibility
   checks; do not remove measured memoization blindly
+- React 19.3 stabilizes `<ViewTransition>`, Fragment Refs, and Trusted Types
+  support when compatible with the declared browser matrix
 
 ### Patterns
 
@@ -81,10 +87,13 @@ See [templates/tsconfig.json.md](../templates/tsconfig.json.md) for full config.
 // ✅ CORRECT — functional component with typed props
 interface DashboardProps {
   userId: string;
-  variant: 'compact' | 'full';
+  variant: "compact" | "full";
 }
 
-export function Dashboard({ userId, variant }: DashboardProps): JSX.Element {
+export function Dashboard({
+  userId,
+  variant,
+}: DashboardProps): React.JSX.Element {
   const { data } = useUserData(userId);
   return <DashboardView data={data} variant={variant} />;
 }

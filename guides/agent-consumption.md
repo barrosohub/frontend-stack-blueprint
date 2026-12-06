@@ -1,7 +1,7 @@
 ---
 title: "Agent-Native Consumption"
-version: "1.9.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -33,8 +33,10 @@ Copy and customize the example configuration:
 cp <blueprint>/blueprint.config.example.json <project>/blueprint.config.json
 ```
 
-Select only profiles supported by product requirements or repository evidence.
-`core` is inherited automatically. Then run:
+Select only profiles supported by product requirements or repository evidence
+(`core` is inherited automatically; optional profiles include `browser-app`,
+`networked-app`, `production-service`, `component-platform`, `electron-app`, `pwa`,
+`tauri-app`, and `design-system`). Then run:
 
 ```sh
 node <blueprint>/scripts/check-project-conformance.mjs \
@@ -46,9 +48,12 @@ requirements pass or have an active waiver; `1` means conformance failed; `2`
 means the checker could not run.
 
 The checker validates the consuming `blueprint.config.json` against its JSON
-Schema before honoring profiles or waivers. File evidence must be a non-empty
-regular file; individual requirements may also declare content sentinels or an
-exact match count when presence alone would be ambiguous.
+Schema before honoring profiles or waivers, supports same-major backward-compatible
+`blueprint_version` checks (`version_notice` on minor/patch drift), enforces
+`core.no-banned-packages` directly from `stack.yaml`, verifies declared `min_version`
+semver floors across dependencies, and supports `*`/`**` globs, non-empty regular
+file checks, content sentinels, and exact match counts when presence alone would
+be ambiguous.
 
 ## Waivers
 

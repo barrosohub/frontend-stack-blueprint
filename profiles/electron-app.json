@@ -27,7 +27,11 @@
       {
         "id": "electron.preload",
         "description": "A narrow preload boundary exists.",
-        "any_of": ["src/preload.ts", "src/electron/preload.ts"],
+        "any_of": [
+          "src/preload/index.ts",
+          "src/preload.ts",
+          "src/electron/preload.ts"
+        ],
         "severity": "error"
       }
     ],
@@ -36,12 +40,14 @@
         "id": "electron.runtime",
         "description": "Electron is installed.",
         "any_of": ["electron"],
+        "min_version": ">=45.0.0 <46.0.0",
         "severity": "error"
       },
       {
         "id": "electron.forge",
         "description": "Electron Forge tooling is installed.",
         "any_of": ["@electron-forge/cli"],
+        "min_version": ">=8.0.0 <9.0.0",
         "severity": "error"
       }
     ],

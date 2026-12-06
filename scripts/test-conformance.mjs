@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import {
   cpSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -44,9 +46,10 @@ function check(name, mutate, expectedStatus, expectedText) {
 
 try {
   const fixtureLock = readFileSync(resolve(fixture, "pnpm-lock.yaml"), "utf8");
+  assert.match(fixtureLock, /react:\s*\n\s*specifier: 19\.3\.1/);
   assert.match(fixtureLock, /typescript:\s*\n\s*specifier: 7\.0\.2/);
-  assert.match(fixtureLock, /vite:\s*\n\s*specifier: 8\.2\.0/);
-  assert.match(fixtureLock, /vitest:\s*\n\s*specifier: 4\.1\.10/);
+  assert.match(fixtureLock, /vite:\s*\n\s*specifier: 8\.4\.1/);
+  assert.match(fixtureLock, /vitest:\s*\n\s*specifier: 5\.1\.2/);
 
   const fixtureTsconfig = readFileSync(
     resolve(fixture, "tsconfig.json"),
@@ -85,6 +88,25 @@ try {
   );
 
   check(
+    "duplicate-yarn-lock",
+    (project) =>
+      writeFileSync(resolve(project, "yarn.lock"), "# yarn lockfile v1\n"),
+    1,
+    /core\.lockfile/,
+  );
+
+  check(
+    "glob-e2e-pass",
+    (project) =>
+      renameSync(
+        resolve(project, "e2e/smoke.spec.ts"),
+        resolve(project, "e2e/primary-journey.spec.ts"),
+      ),
+    0,
+    /"status": "pass"/,
+  );
+
+  check(
     "placeholder-e2e",
     (project) =>
       writeFileSync(resolve(project, "e2e/smoke.spec.ts"), "export {};\n"),
@@ -109,6 +131,101 @@ try {
       writeFileSync(resolve(project, "docs/browser-support.md"), "\n"),
     1,
     /browser\.support-policy/,
+  );
+
+  check(
+    "banned-package-fail",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.dependencies.redux = "5.0.1";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    },
+    1,
+    /core\.no-banned-packages/,
+  );
+
+  check(
+    "banned-package-waived",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.dependencies.redux = "5.0.1";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.waivers = [
+        {
+          id: "core.no-banned-packages",
+          reason: "Incremental migration off Redux",
+          owner: "frontend-platform",
+          expires: "2099-12-31",
+        },
+      ];
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+    },
+    0,
+    /"status": "pass"/,
+  );
+
+  check(
+    "outdated-major-fail",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.devDependencies.vitest = "4.1.10";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    },
+    1,
+    /vitest@4\.1\.10 \(expected >=5\.0\.5 <6\.0\.0\)/,
+  );
+
+  check(
+    "major-mismatch",
+    (project) => {
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.blueprint_version = "2.0.0";
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+    },
+    2,
+    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.0\.0/,
+  );
+
+  check(
+    "networked-shared-api",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.dependencies.zod = "4.6.7";
+      pkg.dependencies["@tanstack/react-query"] = "5.108.6";
+      pkg.devDependencies.msw = "3.0.9";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.profiles = ["browser-app", "networked-app"];
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+
+      mkdirSync(resolve(project, "src/shared/api"), { recursive: true });
+      mkdirSync(resolve(project, "src/config"), { recursive: true });
+      mkdirSync(resolve(project, "src/test/mocks"), { recursive: true });
+      writeFileSync(
+        resolve(project, "src/shared/api/request.ts"),
+        "export async function request() { return null; }\n",
+      );
+      writeFileSync(
+        resolve(project, "src/config/env.ts"),
+        "export const env = {};\n",
+      );
+      writeFileSync(
+        resolve(project, "src/test/mocks/handlers.ts"),
+        "export const handlers = [];\n",
+      );
+    },
+    0,
+    /"status": "pass"/,
   );
 } finally {
   rmSync(temporaryRoot, { recursive: true, force: true });

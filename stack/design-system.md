@@ -1,7 +1,7 @@
 ---
 title: "DESIGN.md Design Contract"
-version: "1.7.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -35,7 +35,7 @@ agreed visual direction may defer it until product intent exists.
 | Root `DESIGN.md`            | Product-specific visual intent, source token values, and design guardrails |
 | `src/app/design-tokens.css` | Generated Tailwind 4 representation; never hand-edit                       |
 | Tailwind CSS                | Runtime styling implementation                                             |
-| Radix UI / shadcn/ui        | Accessible component structure and behavior                                |
+| Base UI / Radix / shadcn/ui | Accessible component structure and behavior                                |
 | `AGENTS.md` or equivalent   | Engineering and repository rules                                           |
 
 `DESIGN.md` does not replace Tailwind, component documentation, accessibility
@@ -144,7 +144,7 @@ non-zero exit code.
 
 ## Stability Policy
 
-- Current verified CLI: `@google/design.md` `0.4.0` on 2026-07-30.
+- Current verified CLI: `@google/design.md` `0.4.0` on 2026-12-06.
 - Current format version: `alpha`.
 - Pin the exact reviewed CLI in CI and package scripts while the format is pre-1.0.
 - Re-evaluate the schema, exporter, and migration impact before every CLI bump.

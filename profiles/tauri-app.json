@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "tauri-app",
+  "title": "Tauri application",
+  "description": "Lightweight Tauri desktop or mobile delivery with Rust backend, explicit capability allowlists, and WebView verification.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "capability-gated",
+    "when": "The product requires Tauri native desktop or mobile capabilities with a Rust backend."
+  },
+  "capabilities": [
+    "tauri",
+    "rust-backend",
+    "capability-allowlist",
+    "native-packaging"
+  ],
+  "requirements": {
+    "files": [
+      {
+        "id": "tauri.config",
+        "description": "Tauri configuration exists.",
+        "any_of": ["src-tauri/tauri.conf.json", "src-tauri/tauri.conf.json5"],
+        "severity": "error"
+      },
+      {
+        "id": "tauri.cargo",
+        "description": "Rust Cargo manifest exists for the Tauri backend.",
+        "any_of": ["src-tauri/Cargo.toml"],
+        "severity": "error"
+      }
+    ],
+    "packages": [
+      {
+        "id": "tauri.cli",
+        "description": "Tauri CLI is installed.",
+        "any_of": ["@tauri-apps/cli"],
+        "min_version": ">=2.10.0 <3.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "tauri.api",
+        "description": "Tauri JavaScript API package is installed when invoking commands from the frontend.",
+        "any_of": ["@tauri-apps/api"],
+        "min_version": ">=2.10.0 <3.0.0",
+        "severity": "warning"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "tauri.script-tauri",
+        "description": "Tauri CLI has a stable local command.",
+        "name": "tauri",
+        "severity": "error"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "tauri.capabilities",
+        "description": "Tauri v2 capabilities or security boundaries are explicitly defined.",
+        "any_of": [
+          "src-tauri/capabilities/default.json",
+          "src-tauri/capabilities/*.json",
+          "docs/tauri-security.md",
+          "TAURI_SECURITY.md"
+        ],
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": [
+    "tauri:build",
+    "tauri:capabilities",
+    "tauri:webview-smoke"
+  ],
+  "references": [
+    "targets/tauri.md",
+    "rationale/electron-vs-tauri.md",
+    "stack/security.md"
+  ]
+}

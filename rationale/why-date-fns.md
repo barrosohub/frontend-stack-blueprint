@@ -1,6 +1,6 @@
 ---
 title: "Why date-fns"
-updated: "2026-02-28"
+updated: "2026-12-06"
 tier: 3
 ---
 
@@ -28,8 +28,9 @@ date-fns ≥4.1 for all date manipulation. @date-fns/tz for timezones.
 
 ## Future
 
-Temporal API (TC39 Stage 3) will replace date-fns when cross-browser
-support is complete (tracking Safari). See backlog.
+Temporal API (TC39 Stage 4; Safari 27.3 Beta adds support while stable
+Safari/Baseline remains pending) will trigger an evidence-based migration review
+once cross-browser Baseline support is complete. See `backlog/under-evaluation.md`.
 
 ## Status
 

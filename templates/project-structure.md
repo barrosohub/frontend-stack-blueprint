@@ -1,7 +1,7 @@
 ---
 title: "Template: Project Structure"
-version: "1.9.0"
-updated: "2026-11-10"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 

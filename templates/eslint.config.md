@@ -1,7 +1,7 @@
 ---
 title: "Template: ESLint Flat Config"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -9,11 +9,15 @@ tier: 2
 
 ```javascript
 import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
-export default tseslint.config(
+export default defineConfig(
+  {
+    ignores: ["dist/", "node_modules/", "*.config.*"],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -26,27 +30,21 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-  },
-  {
     rules: {
-      "@typescript-eslint/explicit-function-return-type": "warn",
+      "@typescript-eslint/explicit-module-boundary-types": "warn",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
       "@typescript-eslint/consistent-type-imports": "error",
     },
-  },
-  {
-    ignores: ["dist/", "node_modules/", "*.config.*"],
   },
 );
 ```
 
 ## Key Points
 
-- Uses **flat config** format (`eslint.config.js`) — no legacy `.eslintrc`
-- ESLint 10 flat config with `typescript-eslint` type-aware rules
+- Uses ESLint 10 flat config (`eslint.config.js`) with `defineConfig` from `"eslint/config"` (replaces deprecated `tseslint.config()`)
+- Enables `typescript-eslint` type-aware `strictTypeChecked` and `stylisticTypeChecked`
 - React Hooks 7.1 and React Refresh 0.5 recommended Vite rules
-- `strictTypeChecked` — maximum type safety
-- `no-explicit-any: 'error'` — Enforces the "no any" rule
-- `explicit-function-return-type` — Aligns with strong typing principle
-- `ignores` — excludes build output and configuration files
+- `@typescript-eslint/no-explicit-any: "error"` enforces the no-`any` rule
+- `@typescript-eslint/explicit-module-boundary-types` enforces explicit types on exported/public boundaries while allowing clear local inference (aligning with `--max-warnings=0`)
+- `ignores` excludes build output and root config files

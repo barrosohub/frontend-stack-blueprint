@@ -1,3 +1,10 @@
+---
+title: "Template: Performance Budgets"
+version: "3.0.0"
+updated: "2026-12-06"
+tier: 2
+---
+
 # Performance Budget Template
 
 Copy this policy into each production project's documentation and replace every

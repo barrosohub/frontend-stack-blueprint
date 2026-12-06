@@ -1,7 +1,7 @@
 ---
 title: "UI Components"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -15,7 +15,8 @@ tier: 1
 | --------- | ---------------------------------------------------- |
 | Role      | Accessible, unstyled React components                |
 | Status    | ⭐ Default primitive base for new shadcn/ui projects |
-| Install   | Prefer `pnpm dlx shadcn@4.16.0 init --base base`     |
+| Current   | `1.9.0`                                              |
+| Install   | Prefer `pnpm dlx shadcn@4.24.1 init --base base`     |
 
 Use the official shadcn CLI when shadcn owns component setup. Install
 `@base-ui/react` directly only for projects that intentionally use raw primitives.
@@ -24,8 +25,8 @@ Use the official shadcn CLI when shadcn owns component setup. Install
 
 | Base       | Select when                                          | shadcn initialization                      |
 | ---------- | ---------------------------------------------------- | ------------------------------------------ |
-| Radix UI   | Existing Radix codebase or primitive/API preference  | `pnpm dlx shadcn@4.16.0 init --base radix` |
-| React Aria | Team prefers Adobe's interaction/accessibility model | `pnpm dlx shadcn@4.16.0 init --base aria`  |
+| Radix UI   | Existing Radix codebase or primitive/API preference  | `pnpm dlx shadcn@4.24.1 init --base radix` |
+| React Aria | Team prefers Adobe's interaction/accessibility model | `pnpm dlx shadcn@4.24.1 init --base aria`  |
 
 Declare the primitive base explicitly. Do not mix implementations casually
 inside one design system, and test accessible names, focus, keyboard interaction,
@@ -39,7 +40,7 @@ and portal behavior regardless of the library.
 | Status    | ✅ Core                              |
 | Install   | `pnpm add @floating-ui/react`        |
 
-Use for custom positioning logic when Radix primitives don't cover the case.
+Use for custom positioning logic when the selected primitive base does not cover the case.
 
 ### Embla Carousel
 
@@ -61,7 +62,7 @@ horizontal scrolling, card sliders, or image galleries.
 | Install   | `pnpm add cmdk`      |
 
 Use for command palette / search overlay patterns. Accessible, composable,
-and integrates well with Radix.
+and integrates cleanly with shadcn/ui and Base UI or Radix UI overlays.
 
 ---
 
@@ -73,7 +74,8 @@ and integrates well with Radix.
 | --------- | --------------------------------------------------------------- |
 | Role      | Owned component source generated from a declared primitive base |
 | Status    | ⭐ Recommended                                                  |
-| Init      | `pnpm dlx shadcn@4.16.0 init --base base`                       |
+| Current   | CLI `4.24.1`                                                    |
+| Init      | `pnpm dlx shadcn@4.24.1 init --base base`                       |
 
 **Important:** shadcn/ui is NOT an npm dependency — it's a collection of
 copy-paste components that combine the selected primitive base + Tailwind CSS. Components
@@ -90,15 +92,15 @@ out of the box.
 - Follow **Official CLI-First**: use official shadcn CLI for base setup
 - Run **Impact Preflight** before CLI (overwrite + structural compatibility checks)
 - If impact is non-trivial or uncertain, ask developer confirmation before running CLI
-- Never manually recreate shadcn base setup that `pnpm dlx shadcn@4.16.0 init` can generate
+- Never manually recreate shadcn base setup that `pnpm dlx shadcn@4.24.1 init` can generate
 - NEVER install a competing UI library (Material UI, Ant Design, Chakra)
 
 **Setup:**
 
 ```bash
-pnpm dlx shadcn@4.16.0 init --base base
+pnpm dlx shadcn@4.24.1 init --base base
 # Then add components as needed:
-pnpm dlx shadcn@4.16.0 add button
-pnpm dlx shadcn@4.16.0 add dialog
-pnpm dlx shadcn@4.16.0 add input
+pnpm dlx shadcn@4.24.1 add button
+pnpm dlx shadcn@4.24.1 add dialog
+pnpm dlx shadcn@4.24.1 add input
 ```

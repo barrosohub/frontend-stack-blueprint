@@ -1,3 +1,10 @@
+---
+title: "Template: Typed Environment Contract"
+version: "3.0.0"
+updated: "2026-12-06"
+tier: 2
+---
+
 # Typed Environment Contract
 
 In Vite, `VITE_*` values are client-visible configuration, never secrets.
@@ -11,8 +18,8 @@ import { z } from "zod";
 const publicEnvSchema = z.object({
   VITE_APP_ENV: z.enum(["development", "preview", "production"]),
   VITE_APP_RELEASE: z.string().min(1),
-  VITE_API_BASE_URL: z.string().url(),
-  VITE_SENTRY_DSN: z.string().url().optional(),
+  VITE_API_BASE_URL: z.url(),
+  VITE_SENTRY_DSN: z.url().optional(),
 });
 
 const result = publicEnvSchema.safeParse(import.meta.env);
@@ -20,7 +27,7 @@ const result = publicEnvSchema.safeParse(import.meta.env);
 if (!result.success) {
   console.error(
     "Invalid public environment configuration",
-    result.error.flatten(),
+    z.flattenError(result.error).fieldErrors,
   );
   throw new Error("Invalid public environment configuration");
 }

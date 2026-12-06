@@ -54,24 +54,28 @@
         "id": "core.react",
         "description": "React is installed.",
         "any_of": ["react"],
+        "min_version": ">=19.2.9 <20.0.0",
         "severity": "error"
       },
       {
         "id": "core.typescript",
         "description": "TypeScript is installed.",
         "any_of": ["typescript"],
+        "min_version": ">=7.0.0 <8.0.0",
         "severity": "error"
       },
       {
         "id": "core.vite",
         "description": "Vite is installed.",
         "any_of": ["vite"],
+        "min_version": ">=8.0.0 <9.0.0",
         "severity": "error"
       },
       {
         "id": "core.vitest",
         "description": "Vitest is installed.",
         "any_of": ["vitest"],
+        "min_version": ">=5.0.5 <6.0.0",
         "severity": "error"
       }
     ],
@@ -105,7 +109,13 @@
       {
         "id": "core.lockfile",
         "description": "Exactly one committed package-manager lockfile is expected.",
-        "any_of": ["pnpm-lock.yaml", "package-lock.json"],
+        "any_of": [
+          "pnpm-lock.yaml",
+          "package-lock.json",
+          "yarn.lock",
+          "bun.lock",
+          "bun.lockb"
+        ],
         "match_count": 1,
         "severity": "error"
       }

@@ -1,7 +1,7 @@
 ---
 title: "Template: Husky + lint-staged Setup"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -10,7 +10,7 @@ tier: 2
 ## Install
 
 ```bash
-pnpm add -D husky@^9.1.7 lint-staged@^17.2.0
+pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
 ```
 
 ## Initialize Husky

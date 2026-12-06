@@ -1,4 +1,4 @@
-# Frontend Stack Blueprint v2.0.0
+# Frontend Stack Blueprint v3.0.0
 
 This repository defines the canonical frontend stack for any new
 frontend project. It is platform-agnostic — the same stack applies
@@ -7,11 +7,11 @@ whether the project targets browser, desktop, or anything else.
 ## The Stack (use for EVERY project)
 
 - **Language:** TypeScript ≥7 (strict mode, no `any`)
-- **UI:** React ≥19.2.7 (function product components; class Error Boundaries allowed)
+- **UI:** React ≥19.2.9 (function product components; class Error Boundaries allowed)
 - **Routing:** TanStack Router ≥1 (default) or React Router ≥8
-- **Tooling:** pnpm ≥11.18, Node.js 24 LTS (minimum 22.22), Bun ≥1 (alternative runtime)
+- **Tooling:** pnpm ≥12, Node.js 26 LTS (minimum 22.22), Bun ≥1 (alternative runtime)
 - **Build:** Vite ≥8
-- **Test:** Vitest ≥4; Playwright ≥1.61 for user-facing deployed applications
+- **Test:** Vitest ≥5; Playwright ≥1.61 for user-facing deployed applications
 - **Quality:** protected CI merge gate + Husky + lint-staged + ESLint + Prettier
 - **Components:** Base UI default; Radix UI/React Aria alternatives; Floating UI, Embla Carousel, cmdk
 - **Pre-styled UI:** shadcn/ui with an explicit primitive base
@@ -24,7 +24,7 @@ whether the project targets browser, desktop, or anything else.
 - **Managed Services (optional):** Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, Resend
 - **Dates:** date-fns ≥4.1 (+@date-fns/tz for timezones)
 - **State:** Zustand (no Redux, MobX) — TanStack Store remains under evaluation
-- **Server State:** TanStack Query ≥5.60.60
+- **Server State:** TanStack Query ≥5.60
 - **Rich Text:** Lexical (primary), ProseMirror (fallback only)
 - **Syntax:** Shiki
 - **Advanced Capabilities (optional):** secure Markdown, TanStack Table, Recharts, Mermaid, CodeMirror, xterm.js/node-pty, Yjs, PDF.js
@@ -102,7 +102,7 @@ The stack above works as-is for browser projects.
 
 - Desktop (Electron): @targets/electron.md
 - Desktop (Tauri): @targets/tauri.md
-- Cloud frontend (new Cloudflare default): @targets/cloudflare-workers-static-assets.md
+- Cloud frontend (new Cloudflare default, Workers Static Assets): @targets/cloudflare-workers-static-assets.md
 - Cloudflare Pages (existing/explicit): @targets/cloudflare-pages.md
 - Cloud frontend (secondary): @targets/vercel.md
 - PWA: @targets/pwa.md
@@ -140,7 +140,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `2.0.0`. Canonical machine sources:
+Blueprint `3.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -154,7 +154,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, and PWA profiles are capability-gated.
+- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

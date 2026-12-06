@@ -1,7 +1,7 @@
 ---
 title: "Styling & Animation"
-version: "1.7.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -13,6 +13,7 @@ tier: 1
 | ----------- | ------------------------------------------- |
 | Role        | Utility-first CSS framework                 |
 | Min Version | ≥4.0                                        |
+| Current     | `4.3.5`                                     |
 | Status      | ✅ Core                                     |
 | Install     | `pnpm add -D tailwindcss @tailwindcss/vite` |
 
@@ -82,7 +83,7 @@ DESIGN.md -> src/app/design-tokens.css -> Tailwind utilities -> components
 - `DESIGN.md` is the source of truth for product design intent and source token values
 - `src/app/design-tokens.css` is generated and MUST NOT be hand-edited
 - `app.css` imports Tailwind and the generated token file
-- shadcn/ui and Radix remain responsible for component structure and behavior
+- shadcn/ui and the declared primitive base (Base UI, Radix UI, or React Aria) remain responsible for component structure and behavior
 - Agents MUST read root `DESIGN.md` before creating or restyling UI
 
 ```css
@@ -98,16 +99,20 @@ validation, and stability rules.
 
 ## Motion (formerly Framer Motion)
 
-| Attribute | Value                                   |
-| --------- | --------------------------------------- |
-| Role      | Declarative animations and gestures     |
-| Status    | ✅ Core                                 |
-| Package   | `motion` (successor to `framer-motion`) |
-| Install   | `pnpm add motion`                       |
+| Attribute   | Value                                   |
+| ----------- | --------------------------------------- |
+| Role        | Declarative animations and gestures     |
+| Min Version | ≥15.0 (`15.0.1`)                        |
+| Status      | ✅ Core                                 |
+| Package     | `motion` (successor to `framer-motion`) |
+| Install     | `pnpm add motion@^15.0.1`               |
 
 > **Migration note:** The official package was renamed from `framer-motion`
 > to `motion`. New projects should use `motion` with imports from
-> `motion/react`. See [motion.dev/docs/react-upgrade-guide](https://motion.dev/docs/react-upgrade-guide).
+> `motion/react`. In Motion 15, SVG attributes such as `cx`, `r`, and
+> `strokeWidth` are written as CSS styles where supported, and `layout`/`drag`
+> features load on demand (`preloadFeatures()` in tests or `motion/react-sync`
+> for single-file bundles). See [motion.dev/docs/react-upgrade-guide](https://motion.dev/docs/react-upgrade-guide).
 
 ### When to Use
 
@@ -120,9 +125,13 @@ validation, and stability rules.
 ### Pattern
 
 ```typescript
-import { motion } from 'motion/react';
+import { motion } from "motion/react";
 
-export function FadeIn({ children }: { children: React.ReactNode }): JSX.Element {
+export function FadeIn({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.JSX.Element {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

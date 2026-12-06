@@ -1,7 +1,7 @@
 ---
 title: "Tauri Target"
-version: "1.1.0"
-updated: "2026-02-28"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 target: "tauri"
 ---
@@ -20,11 +20,11 @@ target: "tauri"
 
 ## Stack Addition
 
-| Technology    | Version   | Notes                              |
-| ------------- | --------- | ---------------------------------- |
-| Tauri         | ≥2.10     | Core framework                     |
-| Rust          | stable    | Required for Tauri backend (cargo) |
-| Tauri plugins | as needed | File system, shell, dialog, etc.   |
+| Technology    | Version          | Notes                              |
+| ------------- | ---------------- | ---------------------------------- |
+| Tauri         | ≥2.10 (`2.13.0`) | Core framework (`@tauri-apps/cli`) |
+| Rust          | stable           | Required for Tauri backend (cargo) |
+| Tauri plugins | as needed        | File system, shell, dialog, etc.   |
 
 ## Prerequisites
 
@@ -43,6 +43,7 @@ src/                     # Frontend (stack core applies here)
   App.tsx
   main.tsx
 src-tauri/               # Tauri/Rust backend
+  capabilities/          # Explicit Tauri v2 capability allowlists
   src/
     main.rs              # Entry point
     lib.rs               # Commands
@@ -57,10 +58,12 @@ src-tauri/               # Tauri/Rust backend
 - **Tauri commands:** Backend logic in Rust, invoked from frontend via
   `invoke('command_name', { args })`
 - **Security model:** Restrictive by default — explicitly allowlist APIs
-  in `tauri.conf.json`
+  in `src-tauri/capabilities/` and `tauri.conf.json`
 - **Plugin ecosystem:** Plugins for file system, shell, clipboard,
   notifications, deep links, auto-updater
 - **Mobile:** Tauri v2 supports iOS and Android targets
+- **Conformance:** Validate project structure and capability evidence with
+  [profiles/tauri-app.json](../profiles/tauri-app.json)
 
 ## Trade-offs
 

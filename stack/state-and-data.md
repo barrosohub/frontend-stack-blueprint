@@ -1,7 +1,7 @@
 ---
 title: "State & Data"
-version: "2.0.0"
-updated: "2026-11-10"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -9,11 +9,12 @@ tier: 1
 
 ## Zustand (Client State)
 
-| Attribute | Value                   |
-| --------- | ----------------------- |
-| Role      | Client state management |
-| Status    | ✅ Core                 |
-| Install   | `pnpm add zustand`      |
+| Attribute   | Value                   |
+| ----------- | ----------------------- |
+| Role        | Client state management |
+| Min Version | ≥5.0 (`5.1.0`)          |
+| Status      | ✅ Core                 |
+| Install     | `pnpm add zustand`      |
 
 ### Why Zustand
 
@@ -35,30 +36,31 @@ tier: 1
 ### Pattern
 
 ```typescript
-import { create } from 'zustand';
+import { create } from "zustand";
 
 interface ThemeState {
-  mode: 'light' | 'dark';
+  mode: "light" | "dark";
   accentColor: string;
   toggleMode: () => void;
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  mode: 'light',
-  accentColor: '#3b82f6',
-  toggleMode: () => set((s) => ({
-    mode: s.mode === 'light' ? 'dark' : 'light',
-  })),
+  mode: "light",
+  accentColor: "#3b82f6",
+  toggleMode: () =>
+    set((s) => ({
+      mode: s.mode === "light" ? "dark" : "light",
+    })),
 }));
 
 // In component:
-function ThemeToggle(): JSX.Element {
+function ThemeToggle(): React.JSX.Element {
   const { mode, toggleMode } = useThemeStore();
   return <button onClick={toggleMode}>{mode}</button>;
 }
 ```
 
-> TanStack Store remains under evaluation while it is pre-1.0. Reaching v1 is a
+> TanStack Store remains under evaluation while it is pre-1.0 (`0.11.3`). Reaching v1 is a
 > review trigger, not an automatic replacement decision. Zustand remains the
 > approved default until evidence, migration cost, and ecosystem fit are assessed.
 
@@ -69,7 +71,7 @@ function ThemeToggle(): JSX.Element {
 | Attribute   | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Role        | Server state, cache, data fetching                              |
-| Min Version | ≥5.0                                                            |
+| Min Version | ≥5.60 (`5.108.6`)                                               |
 | Status      | ✅ Core                                                         |
 | Install     | `pnpm add @tanstack/react-query @tanstack/react-query-devtools` |
 
