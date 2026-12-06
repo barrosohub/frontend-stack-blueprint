@@ -1,6 +1,6 @@
 ---
 title: "Package Versions"
-version: "3.1.0"
+version: "3.2.0"
 updated: "2026-12-06"
 tier: 2
 ---
@@ -174,6 +174,7 @@ gates and security/runtime boundaries.
 | Lucide (default) | 1.88.0  | `lucide-react`          |
 | Phosphor         | 2.1.10  | `@phosphor-icons/react` |
 | Tabler           | 3.55.0  | `@tabler/icons-react`   |
+| Iconoir          | 7.12.2  | `iconoir-react`         |
 
 ## Deployment Targets (optional)
 

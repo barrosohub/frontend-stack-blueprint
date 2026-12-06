@@ -31,7 +31,7 @@
 - Advanced Capabilities (optional): Markdown · TanStack Table · Recharts · Mermaid · CodeMirror · xterm/node-pty · Yjs · PDF.js
 - Format.js · react-intl
 - Sentry · OpenTelemetry · Statsig (capability-gated)
-- Lucide (default icon library)
+- Lucide (default) | Phosphor | Tabler | Iconoir (icon alternatives)
 
 ## Architecture (MANDATORY)
 
@@ -115,7 +115,7 @@ See targets/TARGETS.md for cloud and desktop deployment target policy.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:

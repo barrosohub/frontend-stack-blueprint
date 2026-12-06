@@ -2,7 +2,7 @@
 
 > **The canonical frontend stack reference for AI coding agents.**
 
-[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -69,6 +69,7 @@ A **public repository** that serves as the **single source of truth** for modern
 │                                                              │
 │  OBSERVABILITY  Sentry · OTel · CF Web Analytics · Statsig   │
 │  ICONS          Lucide (default) | Phosphor | Tabler         │
+│                 Iconoir (alternative)                        │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
 │  TARGETS (opt)  Browser · Workers Assets/Platform · Pages    │
@@ -166,7 +167,7 @@ frontend-stack-blueprint/
 │   ├── advanced-capabilities.md Capability-gated workbench surfaces
 │   ├── i18n.md           Format.js
 │   ├── observability.md  Sentry, OTel, Statsig
-│   └── icons.md          Lucide, Phosphor, Tabler
+│   └── icons.md          Lucide, Phosphor, Tabler, Iconoir
 │
 ├── 🎯 targets/ (Tier 2 — Optional)
 │   ├── browser.md / cloudflare-workers-static-assets.md

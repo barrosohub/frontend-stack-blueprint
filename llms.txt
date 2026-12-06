@@ -47,7 +47,7 @@
 - [Advanced Capabilities](stack/advanced-capabilities.md): Capability-gated Markdown, tables, charts, diagrams, editor, terminal, collaboration, and PDF surfaces
 - [i18n](stack/i18n.md): Format.js, react-intl
 - [Observability](stack/observability.md): Sentry, OTel, Cloudflare Web Analytics, Statsig
-- [Icons](stack/icons.md): Lucide (default), Phosphor, Tabler
+- [Icons](stack/icons.md): Lucide (default), Phosphor, Tabler, Iconoir
 - [Machine-readable](stack.yaml): Versions and install commands
 - [Agent contract](agent-contract.json): Generated execution and safety rules
 - [Project profiles](profiles/README.md): Capability activation and evidence
@@ -113,7 +113,7 @@
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:

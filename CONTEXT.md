@@ -2,7 +2,7 @@
 
 ## Current State
 
-Frontend Stack Blueprint 3.1 is a documentation-and-contract repository, not an
+Frontend Stack Blueprint 3.2 is a documentation-and-contract repository, not an
 application starter. `stack.yaml` and `agent-contract.json` are canonical machine
 surfaces; generated blocks in agent entry points must remain synchronized.
 

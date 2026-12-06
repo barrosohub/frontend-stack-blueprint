@@ -1,6 +1,6 @@
 ---
 title: "Icons"
-version: "3.0.0"
+version: "3.2.0"
 updated: "2026-12-06"
 tier: 1
 ---
@@ -73,6 +73,40 @@ use Lucide. It's the default for all projects.
 
 ---
 
+## Iconoir (Alternative)
+
+| Attribute   | Value                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Role        | Geometric open-source SVG icons — 1,383 icons (1,671 SVGs incl. solid variants), 24×24 / 1.5px |
+| Min Version | ≥7.11 (`7.12.2`, React `18 \|\| 19`, MIT)                                                      |
+| Status      | ✅ Alternative                                                                                 |
+| Install     | `pnpm add iconoir-react`                                                                       |
+| Best for    | Geometric minimalist UI, outline/solid variant pairing, Figma/Framer design-to-code parity     |
+
+### Usage
+
+```tsx
+import { IconoirProvider, Search, Settings } from "iconoir-react";
+
+function HeaderActions(): React.JSX.Element {
+  return (
+    <IconoirProvider
+      iconProps={{ strokeWidth: 1.5, width: "1.25em", height: "1.25em" }}
+    >
+      <Search />
+      <Settings />
+    </IconoirProvider>
+  );
+}
+```
+
+### When to Use Instead of Lucide
+
+- Design system prefers Iconoir's 1.5px geometric aesthetic or outline + solid variant pairing
+- Product teams share icons directly across Iconoir Figma/Framer files and React (`iconoir-react`)
+
+---
+
 ## Decision Flow for Agents
 
 ```
@@ -80,12 +114,15 @@ Developer specifies icon library?
   → YES: Use what they specified
   → NO: Use Lucide (default)
 
-Need multiple icon weights?
+Need multiple icon weights (thin → duotone)?
   → YES: Suggest Phosphor
   → NO: Stay with Lucide
 
+Prefer geometric 1.5px icons with solid variants or Figma/Framer Iconoir parity?
+  → YES: Suggest Iconoir (`iconoir-react`)
+
 Lucide missing a specific icon?
-  → Check Tabler catalog
+  → Check Tabler or Iconoir catalog
   → Do NOT mix multiple icon libraries unless necessary
 ```
 
@@ -94,4 +131,4 @@ Lucide missing a specific icon?
 - One icon library per project (prefer consistency)
 - If mixing is unavoidable, document why in the project README
 - Always use React components, not SVG strings
-- Size prop for consistent sizing — don't use CSS width/height
+- Use component sizing props (`size` on Lucide/Phosphor/Tabler, or `width`/`height` / `IconoirProvider` on Iconoir) instead of ad hoc CSS sizing

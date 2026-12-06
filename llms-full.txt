@@ -1,4 +1,4 @@
-FRONTEND STACK BLUEPRINT v3.1.0 (2026-12-06)
+FRONTEND STACK BLUEPRINT v3.2.0 (2026-12-06)
 Agnostic — applies to ANY frontend project.
 Repository: https://github.com/barrosohub/frontend-stack-blueprint
 Audience: external coding agents consuming this repo as stack reference.
@@ -191,6 +191,7 @@ ICONS:
   Lucide (default — clean, minimal)
   Phosphor (alternative — flexible, 6 weights)
   Tabler (alternative — stroke-based, 5400+ icons)
+  Iconoir (alternative — 1,383+ geometric icons / 1,671 SVGs incl. solid variants, MIT; iconoir-react)
   → If dev doesn't specify, use Lucide
 
 ================================================================================
@@ -426,13 +427,13 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 ================================================================================
-VERSION: 3.1.0 | DATE: 2026-12-06 | SCHEMA: stack.yaml
+VERSION: 3.2.0 | DATE: 2026-12-06 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
