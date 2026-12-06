@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] — 2026-12-06
+
+### Added
+
+- **Icons (`iconoir-react` `7.12.2`):** Added **Iconoir** (`iconoir.com`, MIT license, `>=7.11.0 <8.0.0`, `react: 18 || 19`) as an approved alternative icon library alongside Phosphor and Tabler (Lucide remains default), synced across `stack.yaml`, `schemas/stack.schema.json`, `stack/icons.md`, `stack/STACK.md`, `guides/package-versions.md`, `README.md`, `backlog/ROADMAP.md`, and all agent entry points.
+
 ## [3.1.0] — 2026-12-06
 
 ### Added

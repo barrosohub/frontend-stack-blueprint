@@ -1,4 +1,4 @@
-# Frontend Stack Blueprint v3.1.0
+# Frontend Stack Blueprint v3.2.0
 
 This repository defines the canonical frontend stack for any new
 frontend project. It is platform-agnostic — the same stack applies
@@ -30,7 +30,7 @@ whether the project targets browser, desktop, or anything else.
 - **Advanced Capabilities (optional):** secure Markdown, TanStack Table, Recharts, Mermaid, CodeMirror, xterm.js/node-pty, Yjs, PDF.js
 - **i18n:** Format.js + react-intl
 - **Observability:** Sentry, OpenTelemetry, and Statsig only when their operational capability applies
-- **Icons:** Lucide (default), Phosphor or Tabler as alternatives
+- **Icons:** Lucide (default), Phosphor, Tabler, or Iconoir as alternatives
 
 ## Architecture (MANDATORY — apply to ALL code)
 
@@ -141,7 +141,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:

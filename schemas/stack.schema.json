@@ -421,12 +421,13 @@
     "icons": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["default", "lucide", "phosphor", "tabler"],
+      "required": ["default", "lucide", "phosphor", "tabler", "iconoir"],
       "properties": {
         "default": { "$ref": "#/$defs/nonEmptyString" },
         "lucide": { "$ref": "#/$defs/packageSpec" },
         "phosphor": { "$ref": "#/$defs/packageSpec" },
-        "tabler": { "$ref": "#/$defs/packageSpec" }
+        "tabler": { "$ref": "#/$defs/packageSpec" },
+        "iconoir": { "$ref": "#/$defs/packageSpec" }
       }
     },
     "targets": {

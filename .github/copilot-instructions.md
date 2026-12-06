@@ -70,7 +70,7 @@ formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS,
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:

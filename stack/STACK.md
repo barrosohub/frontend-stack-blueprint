@@ -1,6 +1,6 @@
 ---
 title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "3.1.0"
+version: "3.2.0"
 updated: "2026-12-06"
 tier: 1
 tokens: "~3000"
@@ -108,6 +108,7 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | Icons (default)                            | Lucide                                                                   | 1.88.0                 | ⭐ Default                                                           |
 | Icons (alt)                                | Phosphor                                                                 | 2.1.10                 | ✅ Alternative                                                       |
 | Icons (alt)                                | Tabler                                                                   | 3.55.0                 | ✅ Alternative                                                       |
+| Icons (alt)                                | Iconoir                                                                  | ≥7.11 (`7.12.2`)       | ✅ Alternative                                                       |
 
 ## Detailed Specs
 
@@ -133,7 +134,7 @@ Each layer has its own document:
 - [Advanced Capabilities](advanced-capabilities.md) — Capability-gated technical and workbench surfaces
 - [i18n](i18n.md) — Format.js + react-intl
 - [Observability](observability.md) — Sentry, OTel, Statsig
-- [Icons](icons.md) — Lucide, Phosphor, Tabler
+- [Icons](icons.md) — Lucide, Phosphor, Tabler, Iconoir
 
 ## Production Reliability Contract
 

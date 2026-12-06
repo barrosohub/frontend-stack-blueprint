@@ -20,7 +20,7 @@ Zustand · TanStack Query ≥5.60 (TanStack Store remains under evaluation)
 Lexical (primary) · ProseMirror (fallback) · Shiki
 Advanced Capabilities (optional): Markdown · TanStack Table · Recharts · Mermaid · CodeMirror · xterm/node-pty · Yjs · PDF.js
 Format.js · react-intl · Sentry / OpenTelemetry / Statsig (capability-gated)
-Icons: Lucide (default) | Phosphor | Tabler
+Icons: Lucide (default) | Phosphor | Tabler | Iconoir
 
 ## Architecture (MANDATORY)
 
@@ -112,7 +112,7 @@ Tauri → targets/tauri.md · PWA → targets/pwa.md
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.1.0`. Canonical machine sources:
+Blueprint `3.2.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
