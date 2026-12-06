@@ -1,13 +1,31 @@
 ---
 title: "Migration Paths"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
 # Migration Paths
 
 > How to migrate from common legacy setups to the Frontend Stack Blueprint.
+
+## Blueprint 2.0 → 3.0
+
+When upgrading an existing Blueprint 2.0 project to 3.0.0 (`2026-12-06`):
+
+1. **Runtime & package manager:** Move default CI and `.nvmrc` to **Node.js 26 LTS** (minimum `>=22.22.0` remains supported) and upgrade `pnpm` to **≥12** (`12.26.0` in `packageManager` and `pnpm/action-setup` `v6.1.1`).
+2. **React & TypeScript types:** Ensure React is **≥19.2.9** (`19.3.1` current GA; `19.2.9`+ patches RSC `CVE-2026-126187`, `GHSA-xqc2-xf4c-x3h3`, and `GHSA-h3gv-c5rc-p453`). Replace deprecated global `JSX.Element` component return annotations with `React.JSX.Element` (or omit when inferred).
+3. **Vitest 5 & Testing Library:** Upgrade to **Vitest ≥5.0.5** (`5.1.2` GA; patches `CVE-2026-112948`). Replace `vite-tsconfig-paths` in `vitest.config.ts` with Vitest 5's built-in `resolve: { tsconfigPaths: true }`. Upgrade `@testing-library/jest-dom` to **8.0.0** and install peer `@testing-library/dom` (`^10.4.2`).
+4. **MSW 3:** Upgrade `msw` to **≥3.0** (`3.0.9`) and re-verify browser/node worker setup against the MSW v3 release notes (`templates/vitest.config.md` / `stack/build-and-test.md`).
+5. **ESLint flat config:** Migrate `tseslint.config(...)` helpers in `eslint.config.ts` to ESLint 10's standard `defineConfig(...)` from `"eslint/config"` (`templates/eslint.config.md`).
+6. **Zod 4 idioms:** Replace Zod v3 `.email()` / `.url()` method chains, `{ message: ... }`, and `.flatten()` calls with Zod 4 top-level `z.email()`, `z.url()`, `{ error: ... }`, and `z.flattenError(result.error)` (`templates/zod-form-example.md`, `templates/env-contract.md`).
+7. **GA major bumps (when capability is enabled):**
+   - `motion` **≥15.0.1** (`import from 'motion/react'`)
+   - `storybook` **≥11.0.2** (`component-platform` profile)
+   - `@tanstack/react-table` **≥9.3.1**, `mermaid` **≥12.4.1**, `react-intl` **≥12.2.3**, `@sentry/react` **≥11.23.0**
+   - `electron` **≥45** (`45.6.1`), `@electron-forge/cli` **8.0.1** (use `release` workflows), and `vite-plugin-pwa` **≥2.0** (`2.0.0`, prefer `registerType: "prompt"`)
+8. **Version pins to preserve:** Keep explicit `prisma@^7.10.1` / `@prisma/client@^7.10.1` (because npm `latest` currently points to `8.0.0-rc.40`) and `@opentelemetry/api@^1.9.1` (`<1.10.0` peer cap required by `@opentelemetry/sdk-trace-web` 2.12.0).
+9. **Conformance & profiles:** Update `blueprint.config.json` `blueprint_version` to `"3.0.0"`. Opt into `tauri-app` or `design-system` profiles only when active, and re-run `node scripts/check-project-conformance.mjs --project <path> --format json`.
 
 ## Blueprint 1.9 → 2.0
 

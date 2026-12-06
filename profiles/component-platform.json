@@ -29,12 +29,14 @@
         "id": "components.storybook",
         "description": "Storybook with the Vite React renderer is installed.",
         "any_of": ["@storybook/react-vite"],
+        "min_version": ">=11.0.0 <12.0.0",
         "severity": "error"
       },
       {
         "id": "components.a11y",
         "description": "The Storybook accessibility addon is installed.",
         "any_of": ["@storybook/addon-a11y"],
+        "min_version": ">=11.0.0 <12.0.0",
         "severity": "error"
       }
     ],
@@ -51,8 +53,9 @@
         "id": "components.stories",
         "description": "Representative component states are captured.",
         "any_of": [
-          "src/components/Button.stories.tsx",
-          "stories/Button.stories.tsx"
+          "src/**/*.stories.tsx",
+          "src/**/*.stories.ts",
+          "stories/**/*.stories.tsx"
         ],
         "severity": "error"
       },

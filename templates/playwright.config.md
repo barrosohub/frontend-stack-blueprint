@@ -1,3 +1,10 @@
+---
+title: "Template: Playwright Configuration"
+version: "3.0.0"
+updated: "2026-12-06"
+tier: 2
+---
+
 # Playwright Configuration Template
 
 Install the production E2E and automated accessibility tooling:

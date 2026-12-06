@@ -30,7 +30,7 @@
 - [Architecture](stack/architecture.md): Modular, DRY, KISS, YAGNI
 - [Core](stack/core.md): TypeScript, React, TanStack Router / React Router
 - [Tooling](stack/tooling.md): pnpm (priority), Node.js default, Bun alternative
-- [Build & Test](stack/build-and-test.md): Vite 8 (Node.js >=22.22), Vitest 4, Husky
+- [Build & Test](stack/build-and-test.md): Vite 8 (Node.js 26 LTS / >=22.22), Vitest ≥5, Husky
 - [Production Reliability](stack/reliability.md): CI, Playwright, WCAG 2.2, Web Vitals, rollout and rollback
 - [Frontend Security](stack/security.md): Typed environment, supply chain, CSP, privacy
 - [API Boundaries](stack/api-boundaries.md): fetch, Zod, cancellation, retry, MSW
@@ -109,7 +109,7 @@
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `2.0.0`. Canonical machine sources:
+Blueprint `3.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -123,7 +123,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, and PWA profiles are capability-gated.
+- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

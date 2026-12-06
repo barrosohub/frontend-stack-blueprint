@@ -7,28 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Updated
-
-- Refresh the Vite+ evaluation against upstream v1.8.0 (2026-11-28):
-  document bundled-tool version gaps, command boundaries, isolated migration,
-  protected CI equivalence, agent instruction preservation, and exit criteria.
-  No canonical dependency, profile, or quality gate changed.
+## [3.0.0] — 2026-12-06
 
 ### Added
 
-- Evaluation protocol
-  ([docs/research/2026-11-tooling-and-data-evaluation.md](docs/research/2026-11-tooling-and-data-evaluation.md))
-  and backlog entries for tsrs, Oxlint/Oxfmt, Vite+, fate, and Void, including
-  correctness, portability, reproducible benchmark gates, an evaluation sequence,
-  source dates and versions, and a revisit-trigger column in the backlog; no
-  candidate is approved as a default, and the existing stack, CI gates, and
-  deployment choices are unchanged
-- Feature co-location guidance for UI, data hooks, types, and behavior tests,
-  synchronized across the project-structure guide and template, architecture
-  principles, state and data rules, and `llms-full.txt`, with retry and caching
-  ownership kept in TanStack Query configuration
-- Roadmap evidence gate for the new candidates; principle 4 now reads as one
-  promotion decision at a time
+- **Research & decision record:** [docs/research/2026-12-stack-refresh.md](docs/research/2026-12-stack-refresh.md) and ADR-028 ([docs/adr/0002-frontend-stack-3-modernization.md](docs/adr/0002-frontend-stack-3-modernization.md)) documenting the 2026-12-06 GA ecosystem audit and internal drift resolution
+- **Evaluation protocol:** [docs/research/2026-11-tooling-and-data-evaluation.md](docs/research/2026-11-tooling-and-data-evaluation.md) and backlog entries for `tsrs`, `Oxlint`/`Oxfmt`, `Vite+` (refreshed against `v1.8.0` and updated to `1.9.0`), `fate`, and `Void`, with reproducible benchmark gates, evaluation sequence, and revisit triggers
+- **Feature co-location guidance:** UI, feature query hooks, domain types, and behavior tests synchronized across project structure, architecture, state/data docs, and `llms-full.txt`
+- **Profiles & templates:** added `profiles/tauri-app.json`, `profiles/design-system.json`, `templates/wrangler.jsonc.md`, and `.github/dependabot.yml` for blueprint self-maintenance
+- **Hardened conformance & CI checks:** `scripts/check-project-conformance.mjs` now enforces banned-package detection from `stack.yaml`, `min_version` floors on profiles, glob patterns, and major-compatible semver versioning; `scripts/check-blueprint.mjs` now checks frontmatter consistency, example waiver expiry, and stale v1/v2 references; `schemas/stack.schema.json` now types manifest sections
+
+### Changed
+
+- **Runtime & tooling baseline:** Node.js 26 LTS (`>=22.22.0` floor, with Node 24/22.22 LTS maintained), `pnpm` 12 (`12.26.0`), and pinned GitHub Actions (`checkout v7.0.1`, `setup-node v7.2.0`, `pnpm/action-setup v6.1.1`, `upload-artifact v7.0.2`, `dependency-review-action v5.0.1`)
+- **Core & security:** React `>=19.2.9 <20.0.0` (`19.3.1` GA, mitigating October 2026 RSC Flight `CVE-2026-126187` / `GHSA-xqc2-xf4c-x3h3` and `GHSA-h3gv-c5rc-p453`), Vite `8.4.1`, `@vitejs/plugin-react 6.3.1`, TanStack Router `1.171.0`, React Router `8.5.3`
+- **Testing & mocks:** Vitest `>=5.0.5` (`5.1.2`, excluding `CVE-2026-112948`), `@testing-library/jest-dom 8.0.0`, `@testing-library/dom 10.4.2`, `@testing-library/react 16.3.3`, Playwright `1.65.2`, `@axe-core/playwright 4.14.1`, MSW `>=3.0.0` (`3.0.9`), Storybook `>=11.0.0` (`11.0.2`)
+- **UI, styling, forms, state & content:** Base UI `1.9.0`, Radix Dialog `1.3.2`, React Aria `1.23.0`, shadcn CLI `4.24.1`, Tailwind CSS `4.3.5`, tailwind-merge `3.7.3`, Motion `>=15.0.0` (`15.0.1`), React Hook Form `7.93.0`, Zod `4.6.7`, `@hookform/resolvers 7.0.12`, Zustand `5.1.0`, TanStack Query `5.108.6`, Better Auth `1.7.29`, Lexical `0.54.0`, Shiki `4.6.0`, Lucide `1.88.0`
+- **Data access & observability pins:** pinned `prisma@^7.10.1 @prisma/client@^7.10.1` so `prisma@latest` (`8.0.0-rc.40`) is not pulled accidentally; pinned `@opentelemetry/api@^1.9.1` alongside `@opentelemetry/sdk-trace-web@2.12.0` due to its `<1.10.0` peer cap; upgraded `@sentry/react` to `>=11.0.0` (`11.23.0`)
+- **Advanced capabilities, i18n & targets:** `@tanstack/react-table >=9.0.0` (`9.3.1`), `recharts 3.11.3`, `mermaid >=12.0.0` (`12.4.1`), `pdfjs-dist 6.5.438`, `react-intl >=12.0.0` (`12.2.3`), `wrangler 4.171.0`, `vercel 68.6.0`, `electron >=45.0.0` (`45.6.1`) with `@electron-forge/cli 8.0.1`, `@tauri-apps/cli 2.13.0`, `vite-plugin-pwa >=2.0.0` (`2.0.0`)
+- **Migration guide:** added Blueprint `2.0 → 3.0` migration steps in `guides/migration-paths.md`
+
+### Fixed
+
+- Aligned profile file/script requirements with blueprint guides and templates (`src/shared/api/request.ts`, `e2e/*.spec.ts`, `src/preload/index.ts`, `src/**/*.stories.tsx`, VitePWA inline manifest, `"ci"` script)
+- Fixed Zod 4 breaking template errors (`errorMap` → `error`, `z.email()`, `z.url()`, `z.flattenError()`), missing `agreeToTerms` checkbox in `templates/zod-form-example.md`, deprecated `tseslint.config()` and `explicit-function-return-type` in `templates/eslint.config.md`, CommonJS `__dirname` in `templates/vitest.config.md`, and `npm install` commands in templates
+- Replaced obsolete `: JSX.Element` annotations with `React.JSX.Element` across stack docs and templates
+- Cleared residual v1.x/v2.0 drift across `llms-full.txt`, `CLAUDE.md`, Cursor rules, `targets/electron.md`, `targets/vercel.md`, `stack/dates.md`, `rationale/why-tanstack.md`, `rationale/why-date-fns.md`, and `backlog/under-evaluation.md`, and standardized frontmatter across all templates and rationale docs
 
 ## [2.0.0] — 2026-07-30
 

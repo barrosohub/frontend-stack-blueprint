@@ -1,7 +1,7 @@
 ---
 title: "Observability"
-version: "1.9.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -9,11 +9,12 @@ tier: 1
 
 ## Sentry
 
-| Attribute | Value                                                               |
-| --------- | ------------------------------------------------------------------- |
-| Role      | Error tracking and crash reporting                                  |
-| Status    | ⭐ Recommended when a production application needs error operations |
-| Install   | `pnpm add @sentry/react`                                            |
+| Attribute   | Value                                                               |
+| ----------- | ------------------------------------------------------------------- |
+| Role        | Error tracking and crash reporting                                  |
+| Min Version | ≥11.0 (`11.23.0`)                                                   |
+| Status      | ⭐ Recommended when a production application needs error operations |
+| Install     | `pnpm add @sentry/react@^11.23.0`                                   |
 
 ### When to Use
 
@@ -41,11 +42,16 @@ Sentry.init({
 
 ## OpenTelemetry
 
-| Attribute | Value                                                      |
-| --------- | ---------------------------------------------------------- |
-| Role      | Distributed tracing and metrics                            |
-| Status    | ⭐ Capability-gated                                        |
-| Install   | `pnpm add @opentelemetry/api @opentelemetry/sdk-trace-web` |
+| Attribute | Value                                                                     |
+| --------- | ------------------------------------------------------------------------- |
+| Role      | Distributed tracing and metrics                                           |
+| Current   | `api 1.9.1` / `sdk-trace-web 2.12.0`                                      |
+| Status    | ⭐ Capability-gated                                                       |
+| Install   | `pnpm add @opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0` |
+
+> **Peer constraint:** Pin `@opentelemetry/api` below `1.10.0` (`^1.9.1`)
+> because `@opentelemetry/sdk-trace-web@2.12.0` declares peer dependency
+> `@opentelemetry/api: >=1.0.0 <1.10.0`.
 
 ### When to Use
 
@@ -82,12 +88,12 @@ Sentry.init({
 ### Pattern
 
 ```typescript
-import { useGateValue, useExperiment } from '@statsig/react-bindings';
+import { useGateValue, useExperiment } from "@statsig/react-bindings";
 
-function FeatureComponent(): JSX.Element | null {
-  const showNewUI = useGateValue('new_dashboard_ui');
-  const experiment = useExperiment('onboarding_flow');
-  const variant = experiment.get('variant', 'control');
+function FeatureComponent(): React.JSX.Element | null {
+  const showNewUI = useGateValue("new_dashboard_ui");
+  const experiment = useExperiment("onboarding_flow");
+  const variant = experiment.get("variant", "control");
 
   if (!showNewUI) return null;
 

@@ -1,7 +1,7 @@
 ---
 title: "Template: Tailwind CSS v4"
-version: "1.7.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 

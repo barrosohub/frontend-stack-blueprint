@@ -35,6 +35,7 @@ the `rationale/` directory.
 | ADR-025 | Production Reliability as a verifiable, profile-based contract  | 2026-07-13 | [why-production-reliability.md](rationale/why-production-reliability.md)                  |
 | ADR-026 | Agent-native contracts for deterministic blueprint consumption  | 2026-07-13 | [why-agent-native-contracts.md](rationale/why-agent-native-contracts.md)                  |
 | ADR-027 | Frontend Stack Blueprint 2.0 modernization                      | 2026-07-30 | [0001-frontend-stack-2-modernization.md](docs/adr/0001-frontend-stack-2-modernization.md) |
+| ADR-028 | Frontend Stack Blueprint 3.0 modernization                      | 2026-12-06 | [0002-frontend-stack-3-modernization.md](docs/adr/0002-frontend-stack-3-modernization.md) |
 
 ## Principles
 

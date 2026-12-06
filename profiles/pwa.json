@@ -19,12 +19,16 @@
     "files": [
       {
         "id": "pwa.manifest",
-        "description": "A web application manifest exists.",
+        "description": "A web application manifest or VitePWA inline manifest exists.",
         "any_of": [
           "public/manifest.webmanifest",
           "public/manifest.json",
-          "src/manifest.webmanifest"
+          "src/manifest.webmanifest",
+          "vite.config.ts",
+          "vite.config.js",
+          "vite.config.mts"
         ],
+        "content_any_of": ["short_name", "VitePWA"],
         "severity": "error"
       }
     ],
@@ -33,6 +37,7 @@
         "id": "pwa.plugin",
         "description": "Vite PWA integration is installed.",
         "any_of": ["vite-plugin-pwa"],
+        "min_version": ">=2.0.0 <3.0.0",
         "severity": "error"
       }
     ],

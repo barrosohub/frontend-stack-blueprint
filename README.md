@@ -2,7 +2,7 @@
 
 > **The canonical frontend stack reference for AI coding agents.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -35,12 +35,12 @@ A **public repository** that serves as the **single source of truth** for modern
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │  LANGUAGE       TypeScript ≥7 (strict, no `any`)            │
-│  UI FRAMEWORK   React ≥19.2.7                               │
+│  UI FRAMEWORK   React ≥19.2.9                               │
 │  ROUTING        TanStack Router ≥1 (default)                │
 │                 React Router ≥8 (alternative)                │
-│  TOOLING        pnpm ≥11.18 · Node 24 LTS · Bun alt         │
+│  TOOLING        pnpm ≥12 · Node 26 LTS · Bun alt            │
 │  BUILD          Vite ≥8 (Node.js ≥22.22)                    │
-│  TEST           Vitest ≥4 · Playwright ≥1.61                │
+│  TEST           Vitest ≥5 · Playwright ≥1.61                │
 │  QUALITY        CI merge gate · Husky · ESLint · Prettier   │
 │  RELIABILITY    WCAG 2.2 AA · Web Vitals · rollback         │
 │  SECURITY       typed env · supply chain · CSP              │
@@ -52,7 +52,7 @@ A **public repository** that serves as the **single source of truth** for modern
 │  DESIGN (opt)   DESIGN.md contract (alpha, provisional)      │
 │                                                              │
 │  FORMS          React Hook Form + Zod                        │
-│  DATA ACCESS    Prisma ≥7 (optional)                         │
+│  DATA ACCESS    Prisma ≥7 (optional, pinned v7)              │
 │  AUTH (opt)     Better Auth ≥1                               │
 │  MANAGED (opt)  Neon Postgres · Cloudflare D1                │
 │                 Cloudflare R2 · Cloudflare KV · Resend       │
@@ -152,7 +152,7 @@ frontend-stack-blueprint/
 │   ├── reliability.md    Production Definition of Done
 │   ├── security.md       Environment, browser, supply chain
 │   ├── api-boundaries.md Fetch, validation, cancellation, MSW
-│   ├── ui.md             Radix, shadcn/ui, Floating UI
+│   ├── ui.md             Base UI, Radix, React Aria, shadcn/ui
 │   ├── forms.md          RHF + Zod
 │   ├── data-access.md    Data Access (optional)
 │   ├── auth.md           Better Auth (optional)
@@ -180,7 +180,7 @@ frontend-stack-blueprint/
 │   └── migration-paths.md
 │
 ├── 🔧 templates/ (Tier 2)
-│   ├── tsconfig / vite / vitest / Playwright / CI configs
+│   ├── tsconfig / vite / vitest / Playwright / CI / wrangler configs
 │   ├── env / API boundary / performance budgets
 │   ├── Dependabot supply-chain updates
 │   ├── cn-utility.md / zod-form-example.md

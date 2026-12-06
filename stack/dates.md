@@ -1,7 +1,7 @@
 ---
 title: "Dates & Time"
-version: "1.4.0"
-updated: "2026-03-09"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -12,7 +12,7 @@ tier: 1
 | Attribute   | Value                                                     |
 | ----------- | --------------------------------------------------------- |
 | Role        | Date manipulation (lightweight, tree-shakable, immutable) |
-| Min Version | ≥4.1                                                      |
+| Min Version | ≥4.1 (`4.4.0`)                                            |
 | Status      | ✅ Core                                                   |
 | Install     | `pnpm add date-fns`                                       |
 
@@ -21,6 +21,7 @@ tier: 1
 | Attribute | Value                               |
 | --------- | ----------------------------------- |
 | Role      | Native timezone handling via TZDate |
+| Current   | `1.5.0`                             |
 | Status    | ✅ Core (when timezone needed)      |
 | Install   | `pnpm add @date-fns/tz`             |
 
@@ -67,6 +68,9 @@ const formatted = format(nyDate, "yyyy-MM-dd HH:mm zzz");
 
 ## Future: Temporal API
 
-The TC39 Temporal API (Stage 3) will eventually replace date-fns for
-native date handling. Currently tracked in the backlog — waiting for
-cross-browser support (Safari). See [backlog/under-evaluation.md](../backlog/under-evaluation.md).
+The TC39 Temporal API has reached **Stage 4** and ships in Chrome, Firefox,
+and Node.js 26, with Safari 27.3 Beta adding support while stable Safari /
+Baseline availability remains pending (`2026-12-06`). Keep `date-fns` +
+`@date-fns/tz` as the cross-browser default until Temporal reaches Baseline and
+an evidence-based migration review completes. See
+[backlog/under-evaluation.md](../backlog/under-evaluation.md).

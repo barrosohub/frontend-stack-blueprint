@@ -11,11 +11,11 @@
 ## Stack
 
 - TypeScript ≥7 (strict mode, no `any`)
-- React ≥19.2.7 (function product components; class Error Boundaries allowed)
+- React ≥19.2.9 (function product components; class Error Boundaries allowed)
 - TanStack Router ≥1 (default) or React Router ≥8
-- pnpm (priority package manager) · Node.js >=22.22 · Bun ≥1 (runtime alternative)
+- pnpm ≥12 (priority package manager) · Node.js 26 LTS (>=22.22) · Bun ≥1 (runtime alternative)
 - Vite ≥8 (requires Node.js >=22.22)
-- Vitest ≥4 (4.x recommended) + Playwright ≥1.61 for deployed UI
+- Vitest ≥5 (≥5.0.5) + Playwright ≥1.61 for deployed UI
 - Protected CI merge gate + Husky + lint-staged + ESLint + Prettier
 - Base UI · Radix/React Aria alternatives · shadcn/ui (recommended) · Floating UI · Embla · cmdk
 - Tailwind CSS ≥4 + clsx + tailwind-merge (cn() utility required)
@@ -92,13 +92,13 @@
 ## Banned Technologies
 
 redux, mobx, styled-components, emotion, jest, moment, dayjs,
-formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, relative deep imports
+formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports
 
 ## Deployment Targets (optional)
 
 Browser → Baseline support policy + Playwright matrix + preview/smoke/rollback
 New Cloudflare frontend → Workers Static Assets; existing/explicit Pages → Cloudflare Pages; Vercel when requested
-Desktop → Electron ≥33 or Tauri ≥2.10 (see targets/)
+Desktop → Electron ≥45 or Tauri ≥2.10 (see targets/)
 PWA → vite-plugin-pwa (see targets/pwa.md)
 
 ## Deep Dive
@@ -115,7 +115,7 @@ See targets/TARGETS.md for cloud and desktop deployment target policy.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `2.0.0`. Canonical machine sources:
+Blueprint `3.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -129,7 +129,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, and PWA profiles are capability-gated.
+- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

@@ -1,0 +1,60 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "design-system",
+  "title": "DESIGN.md design contract",
+  "description": "Opt-in project-level visual contract with validated DESIGN.md tokens exported to Tailwind CSS v4.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "capability-gated",
+    "when": "The product activates a root DESIGN.md visual identity and token source."
+  },
+  "capabilities": ["design-contract", "design-tokens"],
+  "requirements": {
+    "files": [
+      {
+        "id": "design.contract-file",
+        "description": "A root DESIGN.md contract exists.",
+        "any_of": ["DESIGN.md"],
+        "severity": "error"
+      },
+      {
+        "id": "design.generated-tokens",
+        "description": "Generated Tailwind CSS v4 tokens exist from DESIGN.md.",
+        "any_of": ["src/app/design-tokens.css"],
+        "content_any_of": ["@theme"],
+        "severity": "error"
+      }
+    ],
+    "packages": [
+      {
+        "id": "design.cli",
+        "description": "Pinned @google/design.md CLI is installed.",
+        "any_of": ["@google/design.md"],
+        "min_version": "0.4.0",
+        "severity": "error"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "design.script-lint",
+        "description": "DESIGN.md linting has a stable command.",
+        "name": "design:lint",
+        "severity": "error"
+      },
+      {
+        "id": "design.script-check",
+        "description": "DESIGN.md token drift validation has a stable command.",
+        "name": "design:check",
+        "severity": "error"
+      }
+    ],
+    "evidence": []
+  },
+  "required_checks": ["design:lint", "design:check"],
+  "references": [
+    "stack/design-system.md",
+    "templates/DESIGN.example.md",
+    "rationale/why-design-md.md"
+  ]
+}

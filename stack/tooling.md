@@ -1,7 +1,7 @@
 ---
 title: "Tooling"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -11,11 +11,12 @@ This layer defines the default package manager and runtime posture for
 the blueprint. It keeps the stack `pnpm`-first while preserving runtime
 optionality.
 
-## Package Manager: pnpm
+## Package Manager: pnpm ≥12
 
 | Attribute   | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Role        | Priority Node.js package manager                                |
+| Min Version | ≥12.0 (`12.26.0`)                                               |
 | Status      | ⭐ Default                                                      |
 | Provision   | `pnpm/action-setup` in CI; Corepack only when bundled with Node |
 | Add         | `pnpm add <package>`                                            |
@@ -29,9 +30,9 @@ optionality.
 - `npm` remains compatible, but it is not the primary instruction set
 - If official docs show `npx <pkg>@<validated-major> ...`, translate that to `pnpm dlx <pkg>@<validated-major> ...`
 - If the package is already installed locally, use `pnpm exec <bin>` instead of `pnpm dlx`
-- Pin `packageManager` to `pnpm@11.18.0` and require pnpm ≥11.18
+- Pin `packageManager` to `pnpm@12.26.0` and require pnpm ≥12.0
 - Corepack is no longer bundled with Node.js 25+. If it is absent, install pnpm
-  through the official standalone installer or `npm install --global pnpm@11.18.0`
+  through the official standalone installer or `npm install --global pnpm@12.26.0`
 - In GitHub Actions, use `pnpm/action-setup` before `actions/setup-node`
 
 ## Runtime (default): Node.js
@@ -39,16 +40,16 @@ optionality.
 | Attribute | Value                      |
 | --------- | -------------------------- |
 | Role      | Default JavaScript runtime |
-| Default   | Node.js 24 LTS             |
+| Default   | Node.js 26 LTS             |
 | Required  | `>=22.22.0`                |
 | Status    | ✅ Core                    |
 
 ### Rules
 
-- Node.js 24 LTS is the default for new projects
+- Node.js 26 LTS (Active LTS since 2026-10-28) is the default for new projects
 - Node.js 22.22 is the compatibility floor shared by Vite 8 and React Router 8
 - Node.js 20 is end-of-life and MUST NOT be selected for new projects
-- Maintained Node.js 22, 24, and 26 lines MAY be used when the deployment target supports them
+- Maintained Node.js 22 LTS, 24 LTS, and 26 LTS lines MAY be used when the deployment target supports them
 - Default scripts, CI assumptions, and baseline compatibility should target Node.js first
 - Runtime changes do not change the blueprint package manager default
 

@@ -1,7 +1,7 @@
 ---
 title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 tokens: "~3000"
 ---
@@ -53,56 +53,56 @@ alternative, without making cloud hosting part of the mandatory core stack.
 
 | Layer                                      | Technology                                                               | Version                | Status                                                               |
 | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------- | -------------------------------------------------------------------- |
-| Language                                   | TypeScript                                                               | ≥7.0                   | ✅ Core                                                              |
-| UI Framework                               | React                                                                    | ≥19.2                  | ✅ Core                                                              |
-| Routing (default)                          | TanStack Router                                                          | ≥1.x                   | ✅ Core                                                              |
-| Routing (alt)                              | React Router                                                             | ≥8.0                   | ✅ Core                                                              |
-| Package Manager                            | pnpm                                                                     | ≥11.18                 | ⭐ Default                                                           |
-| Runtime (default)                          | Node.js                                                                  | 24 LTS; ≥22.22         | ✅ Core                                                              |
+| Language                                   | TypeScript                                                               | ≥7.0 (`7.0.2`)         | ✅ Core                                                              |
+| UI Framework                               | React                                                                    | ≥19.2.9 (`19.3.1`)     | ✅ Core                                                              |
+| Routing (default)                          | TanStack Router                                                          | ≥1.0 (`1.171.0`)       | ✅ Core                                                              |
+| Routing (alt)                              | React Router                                                             | ≥8.0 (`8.5.3`)         | ✅ Core                                                              |
+| Package Manager                            | pnpm                                                                     | ≥12.0 (`12.26.0`)      | ⭐ Default                                                           |
+| Runtime (default)                          | Node.js                                                                  | 26 LTS; ≥22.22         | ✅ Core                                                              |
 | Runtime (alt)                              | Bun                                                                      | ≥1.0                   | ✅ Alternative                                                       |
-| Build                                      | Vite                                                                     | ≥8.x                   | ✅ Core                                                              |
-| Unit/integration test                      | Vitest                                                                   | ≥4.0                   | ✅ Core                                                              |
-| Production E2E                             | Playwright                                                               | ≥1.61                  | ✅ Required for deployed user-facing apps                            |
-| Accessibility                              | WCAG 2.2 AA + axe + manual evaluation                                    | current standard       | ✅ Required by applicable profile                                    |
-| Quality                                    | Protected CI + Husky + lint-staged + ESLint + Prettier                   | policy                 | ✅ Core                                                              |
+| Build                                      | Vite                                                                     | ≥8.0 (`8.4.1`)         | ✅ Core                                                              |
+| Unit/integration test                      | Vitest                                                                   | ≥5.0.5 (`5.1.2`)       | ✅ Core                                                              |
+| Production E2E                             | Playwright                                                               | ≥1.61 (`1.65.2`)       | ✅ Required for deployed user-facing apps                            |
+| Accessibility                              | WCAG 2.2 AA + axe + manual evaluation                                    | `4.14.1`               | ✅ Required by applicable profile                                    |
+| Quality                                    | Protected CI + Husky + lint-staged + ESLint + Prettier                   | ESLint `10.16.0`       | ✅ Core                                                              |
 | Browser policy                             | Baseline Widely Available + explicit exceptions                          | current baseline       | ✅ Core                                                              |
-| API boundary                               | fetch + AbortSignal + Zod + MSW                                          | capability-gated       | ✅ Required when networked                                           |
+| API boundary                               | fetch + AbortSignal + Zod + MSW                                          | MSW ≥3 (`3.0.9`)       | ✅ Required when networked                                           |
 | Performance                                | Core Web Vitals + route budgets                                          | field + lab            | ✅ Required for production services                                  |
 | Security                                   | Typed env + supply-chain gates + CSP                                     | policy                 | ✅ Core                                                              |
-| UI (headless)                              | Base UI                                                                  | ≥1.6                   | ⭐ New-project default                                               |
-| UI (headless alternatives)                 | Radix UI / React Aria Components                                         | current                | ✅ Supported                                                         |
+| UI (headless)                              | Base UI                                                                  | ≥1.6 (`1.9.0`)         | ⭐ New-project default                                               |
+| UI (headless alternatives)                 | Radix UI / React Aria Components                                         | `1.3.2` / `1.23.0`     | ✅ Supported                                                         |
 | UI (headless)                              | Floating UI                                                              | 0.27.20                | ✅ Core                                                              |
 | UI (headless)                              | Embla Carousel                                                           | 8.6.0                  | ✅ Core                                                              |
 | UI (headless)                              | cmdk                                                                     | 1.1.1                  | ✅ Core                                                              |
-| UI (pre-styled)                            | shadcn/ui CLI                                                            | 4.16.0                 | ⭐ Recommended                                                       |
-| Styling                                    | Tailwind CSS                                                             | ≥4.x                   | ✅ Core                                                              |
-| Styling                                    | clsx + tailwind-merge                                                    | 2.1.1 / 3.6.0          | ✅ Core                                                              |
-| Animation                                  | Motion (`motion`)                                                        | 12.43.0                | ✅ Core                                                              |
+| UI (pre-styled)                            | shadcn/ui CLI                                                            | 4.24.1                 | ⭐ Recommended                                                       |
+| Styling                                    | Tailwind CSS                                                             | ≥4.0 (`4.3.5`)         | ✅ Core                                                              |
+| Styling                                    | clsx + tailwind-merge                                                    | 2.1.1 / 3.7.3          | ✅ Core                                                              |
+| Animation                                  | Motion (`motion`)                                                        | ≥15.0 (`15.0.1`)       | ✅ Core                                                              |
 | Design contract (optional)                 | DESIGN.md                                                                | pre-1.0 / CLI 0.4.0    | 🧪 Provisional                                                       |
-| Forms                                      | React Hook Form                                                          | 7.83.0                 | ✅ Core                                                              |
-| Validation                                 | Zod                                                                      | 4.4.3                  | ✅ Core                                                              |
-| Data Access (optional)                     | Prisma                                                                   | ≥7.0                   | ⭐ Recommended when ORM/server-side relational data access is needed |
-| Authentication (optional)                  | Better Auth                                                              | ≥1.0                   | ⭐ Recommended when authentication is needed                         |
+| Forms                                      | React Hook Form                                                          | ≥7.55 (`7.93.0`)       | ✅ Core                                                              |
+| Validation                                 | Zod                                                                      | ≥4.0 (`4.6.7`)         | ✅ Core                                                              |
+| Data Access (optional)                     | Prisma                                                                   | ≥7.0 (`7.10.1` pinned) | ⭐ Recommended when ORM/server-side relational data access is needed |
+| Authentication (optional)                  | Better Auth                                                              | ≥1.0 (`1.7.29`)        | ⭐ Recommended when authentication is needed                         |
 | Managed DB (optional)                      | Neon Postgres                                                            | Managed service        | ⭐ Recommended when Postgres is needed                               |
 | Managed DB (optional, Cloudflare-specific) | Cloudflare D1                                                            | Managed service        | ⭐ Recommended when Cloudflare-native serverless SQL is needed       |
 | Object Storage (optional)                  | Cloudflare R2                                                            | Managed service        | ⭐ Recommended when object storage is needed                         |
 | Key-Value Storage (optional)               | Cloudflare KV                                                            | Managed service        | ⭐ Recommended when key-value storage is needed                      |
 | Email (optional)                           | Resend                                                                   | Managed service        | ⭐ Recommended when transactional/marketing email is needed          |
-| Dates                                      | date-fns                                                                 | ≥4.1                   | ✅ Core                                                              |
+| Dates                                      | date-fns                                                                 | ≥4.1 (`4.4.0`)         | ✅ Core                                                              |
 | Dates (tz)                                 | @date-fns/tz                                                             | 1.5.0                  | ✅ Core (when needed)                                                |
-| Client State                               | Zustand                                                                  | 5.0.14                 | ✅ Core                                                              |
-| Server State                               | TanStack Query                                                           | ≥5                     | ✅ Core                                                              |
-| Rich Text                                  | Lexical                                                                  | 0.49.0                 | ✅ Core                                                              |
+| Client State                               | Zustand                                                                  | ≥5.0 (`5.1.0`)         | ✅ Core                                                              |
+| Server State                               | TanStack Query                                                           | ≥5.60 (`5.108.6`)      | ✅ Core                                                              |
+| Rich Text                                  | Lexical                                                                  | 0.54.0                 | ✅ Core                                                              |
 | Rich Text                                  | ProseMirror                                                              | state 1.4.4            | ⚠️ Secondary                                                         |
-| Syntax                                     | Shiki                                                                    | 4.3.1                  | ✅ Core                                                              |
+| Syntax                                     | Shiki                                                                    | 4.6.0                  | ✅ Core                                                              |
 | Advanced capabilities                      | Markdown, tables, charts, diagrams, editor, terminal, collaboration, PDF | capability-gated       | ✅ Optional                                                          |
-| i18n                                       | Format.js + react-intl                                                   | 10.1.18                | ✅ Core                                                              |
-| Error Tracking                             | Sentry                                                                   | 10.69.0                | ⭐ Recommended when operated                                         |
-| Tracing                                    | OpenTelemetry                                                            | API 1.9.1 / SDK 2.10.0 | ✅ Capability-gated                                                  |
-| Feature Flags                              | Statsig                                                                  | 3.33.3                 | ✅ Capability-gated                                                  |
-| Icons (default)                            | Lucide                                                                   | 1.28.0                 | ⭐ Default                                                           |
+| i18n                                       | Format.js + react-intl                                                   | ≥12.0 (`12.2.3`)       | ✅ Core                                                              |
+| Error Tracking                             | Sentry                                                                   | ≥11.0 (`11.23.0`)      | ⭐ Recommended when operated                                         |
+| Tracing                                    | OpenTelemetry                                                            | API 1.9.1 / SDK 2.12.0 | ✅ Capability-gated                                                  |
+| Feature Flags                              | Statsig                                                                  | 3.33.8                 | ✅ Capability-gated                                                  |
+| Icons (default)                            | Lucide                                                                   | 1.88.0                 | ⭐ Default                                                           |
 | Icons (alt)                                | Phosphor                                                                 | 2.1.10                 | ✅ Alternative                                                       |
-| Icons (alt)                                | Tabler                                                                   | 3.46.0                 | ✅ Alternative                                                       |
+| Icons (alt)                                | Tabler                                                                   | 3.55.0                 | ✅ Alternative                                                       |
 
 ## Detailed Specs
 
@@ -115,7 +115,7 @@ Each layer has its own document:
 - [Production Reliability](reliability.md) — Definition of Done, E2E, accessibility, performance, release recovery
 - [Frontend Security](security.md) — Environment, supply chain, CSP, privacy
 - [API Boundaries](api-boundaries.md) — fetch, runtime validation, cancellation, retry, MSW
-- [UI](ui.md) — Radix, shadcn/ui, Floating UI, Embla, cmdk
+- [UI](ui.md) — Base UI, Radix, React Aria, shadcn/ui, Floating UI, Embla, cmdk
 - [Forms](forms.md) — React Hook Form + Zod
 - [Data Access](data-access.md) — Prisma when ORM-backed server-side or edge data access is required
 - [Authentication](auth.md) — Better Auth when login/session management is required

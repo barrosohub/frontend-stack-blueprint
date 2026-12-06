@@ -1,3 +1,10 @@
+---
+title: "Template: Typed Fetch Boundary"
+version: "3.0.0"
+updated: "2026-12-06"
+tier: 2
+---
+
 # Typed Fetch Boundary Template
 
 Use this only when the product consumes a network API. TanStack Query remains

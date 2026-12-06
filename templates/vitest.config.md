@@ -1,23 +1,20 @@
 ---
 title: "Template: vitest.config.ts"
-version: "1.1.0"
-updated: "2026-02-28"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
 # vitest.config.ts Template
 
 ```typescript
-import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
-import { resolve } from "path";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      "@": resolve(__dirname, "./src"),
-    },
+    tsconfigPaths: true,
   },
   test: {
     globals: true,
@@ -36,6 +33,13 @@ export default defineConfig({
 
 ## Test Setup File
 
+Install the Vitest 5 test stack (`@testing-library/jest-dom` 8 requires Vitest 5
+and `@testing-library/dom`):
+
+```bash
+pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0 jsdom
+```
+
 ```typescript
 // src/test/setup.ts
 import "@testing-library/jest-dom/vitest";
@@ -43,8 +47,8 @@ import "@testing-library/jest-dom/vitest";
 
 ## Key Points
 
-- `globals: true` — Use `describe`, `it`, `expect` without imports
-- `environment: 'jsdom'` — DOM environment for React component tests
-- `setupFiles` — Load Testing Library matchers
-- Path aliases must match tsconfig and vite config
-- Coverage uses V8 provider (faster than Istanbul)
+- `resolve.tsconfigPaths: true` aligns `@/*` aliases with `tsconfig.json` without duplicating CommonJS `__dirname`
+- `globals: true` enables `describe`, `it`, `expect` without imports
+- `environment: "jsdom"` provides a DOM environment for React component tests
+- Vitest 5 clears mocks between tests (`clearMocks: true`) and fails unhandled/unawaited async assertions by default
+- Coverage uses the V8 provider

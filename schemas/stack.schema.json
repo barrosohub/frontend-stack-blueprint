@@ -41,29 +41,400 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "updated": { "type": "string", "format": "date" },
-    "core": { "$ref": "#/$defs/section" },
-    "build": { "$ref": "#/$defs/section" },
-    "tooling": { "$ref": "#/$defs/section" },
-    "test": { "$ref": "#/$defs/section" },
-    "quality": { "$ref": "#/$defs/section" },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["typescript", "react", "routing"],
+      "properties": {
+        "typescript": { "$ref": "#/$defs/packageSpec" },
+        "react": { "$ref": "#/$defs/packageSpec" },
+        "routing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "alternative",
+            "tanstack_router",
+            "react_router"
+          ],
+          "properties": {
+            "default": { "$ref": "#/$defs/nonEmptyString" },
+            "alternative": { "$ref": "#/$defs/nonEmptyString" },
+            "tanstack_router": { "$ref": "#/$defs/packageSpec" },
+            "react_router": { "$ref": "#/$defs/packageSpec" }
+          }
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vite"],
+      "properties": {
+        "vite": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "tooling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package_manager", "runtime", "pnpm", "bun"],
+      "properties": {
+        "package_manager": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "alternative",
+            "min",
+            "current",
+            "package_manifest",
+            "note"
+          ],
+          "properties": {
+            "default": { "$ref": "#/$defs/nonEmptyString" },
+            "alternative": { "$ref": "#/$defs/nonEmptyString" },
+            "min": { "$ref": "#/$defs/nonEmptyString" },
+            "current": { "$ref": "#/$defs/nonEmptyString" },
+            "package_manifest": { "$ref": "#/$defs/nonEmptyString" },
+            "note": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "alternative",
+            "default_line",
+            "default_requires",
+            "supported_lines",
+            "note"
+          ],
+          "properties": {
+            "default": { "$ref": "#/$defs/nonEmptyString" },
+            "alternative": { "$ref": "#/$defs/nonEmptyString" },
+            "default_line": { "$ref": "#/$defs/nonEmptyString" },
+            "default_requires": { "$ref": "#/$defs/nonEmptyString" },
+            "supported_lines": { "$ref": "#/$defs/nonEmptyString" },
+            "note": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        },
+        "pnpm": { "$ref": "#/$defs/section" },
+        "bun": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vitest",
+        "playwright",
+        "accessibility",
+        "network_mocking",
+        "component_platform"
+      ],
+      "properties": {
+        "vitest": { "$ref": "#/$defs/packageSpec" },
+        "playwright": { "$ref": "#/$defs/packageSpec" },
+        "accessibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "axe_playwright"],
+          "properties": {
+            "target": { "$ref": "#/$defs/nonEmptyString" },
+            "axe_playwright": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "network_mocking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["msw"],
+          "properties": {
+            "msw": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "component_platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["storybook"],
+          "properties": {
+            "storybook": { "$ref": "#/$defs/packageSpec" }
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["husky", "lint_staged", "eslint", "prettier", "ci"],
+      "properties": {
+        "husky": { "$ref": "#/$defs/packageSpec" },
+        "lint_staged": { "$ref": "#/$defs/packageSpec" },
+        "eslint": { "$ref": "#/$defs/packageSpec" },
+        "prettier": { "$ref": "#/$defs/packageSpec" },
+        "ci": { "$ref": "#/$defs/section" }
+      }
+    },
     "reliability": { "$ref": "#/$defs/section" },
     "security": { "$ref": "#/$defs/section" },
     "api_boundaries": { "$ref": "#/$defs/section" },
-    "ui": { "$ref": "#/$defs/section" },
-    "styling": { "$ref": "#/$defs/section" },
-    "design_system": { "$ref": "#/$defs/section" },
-    "forms": { "$ref": "#/$defs/section" },
-    "data_access": { "$ref": "#/$defs/section" },
-    "auth": { "$ref": "#/$defs/section" },
-    "managed_services": { "$ref": "#/$defs/section" },
-    "dates": { "$ref": "#/$defs/section" },
-    "state": { "$ref": "#/$defs/section" },
-    "content": { "$ref": "#/$defs/section" },
-    "advanced_capabilities": { "$ref": "#/$defs/section" },
-    "i18n": { "$ref": "#/$defs/section" },
-    "observability": { "$ref": "#/$defs/section" },
-    "icons": { "$ref": "#/$defs/section" },
-    "targets": { "$ref": "#/$defs/section" },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_primitive_base",
+        "base_ui",
+        "radix",
+        "react_aria",
+        "shadcn_ui",
+        "floating_ui",
+        "embla_carousel",
+        "cmdk"
+      ],
+      "properties": {
+        "default_primitive_base": { "$ref": "#/$defs/nonEmptyString" },
+        "base_ui": { "$ref": "#/$defs/packageSpec" },
+        "radix": { "$ref": "#/$defs/packageSpec" },
+        "react_aria": { "$ref": "#/$defs/packageSpec" },
+        "shadcn_ui": { "$ref": "#/$defs/packageSpec" },
+        "floating_ui": { "$ref": "#/$defs/packageSpec" },
+        "embla_carousel": { "$ref": "#/$defs/packageSpec" },
+        "cmdk": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "styling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tailwind", "clsx", "tailwind_merge", "motion"],
+      "properties": {
+        "tailwind": { "$ref": "#/$defs/packageSpec" },
+        "clsx": { "$ref": "#/$defs/packageSpec" },
+        "tailwind_merge": { "$ref": "#/$defs/packageSpec" },
+        "motion": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "design_system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design_md"],
+      "properties": {
+        "design_md": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["react_hook_form", "zod"],
+      "properties": {
+        "react_hook_form": { "$ref": "#/$defs/packageSpec" },
+        "zod": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "data_access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "note", "prisma"],
+      "properties": {
+        "default": { "$ref": "#/$defs/nonEmptyString" },
+        "note": { "$ref": "#/$defs/nonEmptyString" },
+        "prisma": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["better_auth"],
+      "properties": {
+        "better_auth": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "managed_services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "neon",
+        "cloudflare_d1",
+        "cloudflare_r2",
+        "cloudflare_kv",
+        "resend"
+      ],
+      "properties": {
+        "neon": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_d1": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_r2": { "$ref": "#/$defs/managedServiceSpec" },
+        "cloudflare_kv": { "$ref": "#/$defs/managedServiceSpec" },
+        "resend": { "$ref": "#/$defs/managedServiceSpec" }
+      }
+    },
+    "dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date_fns", "date_fns_tz"],
+      "properties": {
+        "date_fns": { "$ref": "#/$defs/packageSpec" },
+        "date_fns_tz": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zustand", "tanstack_store", "tanstack_query"],
+      "properties": {
+        "zustand": { "$ref": "#/$defs/packageSpec" },
+        "tanstack_store": { "$ref": "#/$defs/packageSpec" },
+        "tanstack_query": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lexical", "prosemirror", "shiki"],
+      "properties": {
+        "lexical": { "$ref": "#/$defs/packageSpec" },
+        "prosemirror": { "$ref": "#/$defs/packageSpec" },
+        "shiki": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "advanced_capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "evaluated",
+        "note",
+        "markdown",
+        "data_table",
+        "charts",
+        "diagrams",
+        "code_editor",
+        "terminal",
+        "collaboration",
+        "pdf"
+      ],
+      "properties": {
+        "policy": { "$ref": "#/$defs/nonEmptyString" },
+        "evaluated": { "type": "string", "format": "date" },
+        "note": { "$ref": "#/$defs/nonEmptyString" },
+        "markdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["react_markdown", "remark_gfm", "rehype_sanitize"],
+          "properties": {
+            "react_markdown": { "$ref": "#/$defs/packageSpec" },
+            "remark_gfm": { "$ref": "#/$defs/packageSpec" },
+            "rehype_sanitize": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "data_table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tanstack_table"],
+          "properties": {
+            "tanstack_table": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "charts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recharts"],
+          "properties": {
+            "recharts": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "diagrams": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mermaid"],
+          "properties": {
+            "mermaid": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "code_editor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["codemirror"],
+          "properties": {
+            "codemirror": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "terminal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["xterm", "node_pty"],
+          "properties": {
+            "xterm": { "$ref": "#/$defs/packageSpec" },
+            "node_pty": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "collaboration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["yjs"],
+          "properties": {
+            "yjs": { "$ref": "#/$defs/packageSpec" }
+          }
+        },
+        "pdf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pdfjs"],
+          "properties": {
+            "pdfjs": { "$ref": "#/$defs/packageSpec" }
+          }
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatjs"],
+      "properties": {
+        "formatjs": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentry", "opentelemetry", "statsig"],
+      "properties": {
+        "sentry": { "$ref": "#/$defs/packageSpec" },
+        "opentelemetry": { "$ref": "#/$defs/packageSpec" },
+        "statsig": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "lucide", "phosphor", "tabler"],
+      "properties": {
+        "default": { "$ref": "#/$defs/nonEmptyString" },
+        "lucide": { "$ref": "#/$defs/packageSpec" },
+        "phosphor": { "$ref": "#/$defs/packageSpec" },
+        "tabler": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "browser",
+        "cloudflare_workers_static_assets",
+        "cloudflare_pages",
+        "vercel",
+        "electron",
+        "tauri",
+        "pwa"
+      ],
+      "properties": {
+        "browser": { "$ref": "#/$defs/section" },
+        "cloudflare_workers_static_assets": { "$ref": "#/$defs/targetSpec" },
+        "cloudflare_pages": { "$ref": "#/$defs/targetSpec" },
+        "vercel": { "$ref": "#/$defs/targetSpec" },
+        "electron": { "$ref": "#/$defs/packageSpec" },
+        "tauri": { "$ref": "#/$defs/packageSpec" },
+        "pwa": { "$ref": "#/$defs/packageSpec" }
+      }
+    },
     "agent_contracts": {
       "type": "object",
       "additionalProperties": false,
@@ -95,16 +466,72 @@
         "required": ["name", "reason"],
         "properties": {
           "name": { "type": "string", "minLength": 1 },
-          "reason": { "type": "string", "minLength": 1 }
+          "reason": { "type": "string", "minLength": 1 },
+          "packages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
         }
       }
     }
   },
   "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
     "section": {
       "type": "object",
       "minProperties": 1,
       "additionalProperties": true
+    },
+    "packageSpec": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "properties": {
+        "status": { "$ref": "#/$defs/nonEmptyString" },
+        "spec_version": { "$ref": "#/$defs/nonEmptyString" },
+        "min": { "$ref": "#/$defs/nonEmptyString" },
+        "current": { "$ref": "#/$defs/nonEmptyString" },
+        "evaluated": { "type": "string", "format": "date" },
+        "install": { "$ref": "#/$defs/nonEmptyString" },
+        "tooling": { "$ref": "#/$defs/nonEmptyString" },
+        "note": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "managedServiceSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "role", "status", "evaluated", "note"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/nonEmptyString" },
+        "role": { "$ref": "#/$defs/nonEmptyString" },
+        "engine": { "$ref": "#/$defs/nonEmptyString" },
+        "status": { "$ref": "#/$defs/nonEmptyString" },
+        "evaluated": { "type": "string", "format": "date" },
+        "tooling": { "$ref": "#/$defs/nonEmptyString" },
+        "note": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "targetSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "type",
+        "evaluated",
+        "tooling",
+        "tooling_current",
+        "note"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/nonEmptyString" },
+        "type": { "$ref": "#/$defs/nonEmptyString" },
+        "evaluated": { "type": "string", "format": "date" },
+        "tooling": { "$ref": "#/$defs/nonEmptyString" },
+        "tooling_current": { "$ref": "#/$defs/nonEmptyString" },
+        "note": { "$ref": "#/$defs/nonEmptyString" }
+      }
     }
   }
 }

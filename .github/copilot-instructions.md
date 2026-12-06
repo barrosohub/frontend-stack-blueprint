@@ -15,9 +15,9 @@ frontend stack for any new project. For the complete reference, see:
 ## Key Rules for Copilot
 
 1. Use TypeScript ≥7 with `strict: true` — no `any`
-2. Use React ≥19.2.7 function product components; class Error Boundaries are allowed
-3. Use pnpm as the default package manager
-4. Use Vite ≥8 with Node.js >=22.22
+2. Use React ≥19.2.9 function product components; class Error Boundaries are allowed
+3. Use pnpm ≥12 as the default package manager
+4. Use Vite ≥8 with Node.js 26 LTS (minimum >=22.22)
 5. Treat Bun ≥1 as an alternative runtime only
 6. Structure by feature (`src/features/`), never by file type
 7. Use `@/*` path aliases, never `../../../`
@@ -32,7 +32,7 @@ frontend stack for any new project. For the complete reference, see:
 16. Use Motion (import from `motion/react`) for animations
 17. Use date-fns ≥4.1 + @date-fns/tz for dates and timezones (no Moment, no Day.js)
 18. Use the selected Base UI/Radix/React Aria/shadcn primitives before custom components
-19. Write tests with Vitest; use Playwright for critical deployed-UI journeys
+19. Write tests with Vitest ≥5; use Playwright for critical deployed-UI journeys
 20. Never install packages outside this stack without asking
 21. Use [Advanced Capabilities](../stack/advanced-capabilities.md) only when an explicit product requirement activates Markdown, tables, charts, diagrams, code editing, terminal, collaboration, or PDF viewing
 22. If root `DESIGN.md` exists, treat it as the provisional DESIGN.md Design Contract: read it before UI work and regenerate Tailwind tokens after intentional changes
@@ -70,7 +70,7 @@ formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS,
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `2.0.0`. Canonical machine sources:
+Blueprint `3.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -84,7 +84,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, and PWA profiles are capability-gated.
+- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

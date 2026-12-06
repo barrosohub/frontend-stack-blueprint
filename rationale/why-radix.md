@@ -1,6 +1,6 @@
 ---
 title: "Why Radix UI"
-updated: "2026-07-30"
+updated: "2026-12-06"
 tier: 3
 ---
 

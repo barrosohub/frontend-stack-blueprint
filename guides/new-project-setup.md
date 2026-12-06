@@ -1,7 +1,7 @@
 ---
 title: "New Project Setup"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -11,32 +11,31 @@ tier: 2
 
 ## Prerequisites
 
-- **Node.js 24 LTS** (minimum 22.22)
-- `pnpm` ≥11.18 as the default package manager
+- **Node.js 26 LTS** (minimum 22.22)
+- `pnpm` ≥12 as the default package manager
 - Bun is optional and runtime-only; Node.js remains the default runtime
 
 ## Step 1: Scaffold with Vite
 
 ```bash
 node --version  # Verify >=22.22
-# If Corepack is available: corepack use pnpm@11.18.0
-# Otherwise use the official pnpm installer or: npm install -g pnpm@11.18.0
+# If Corepack is available: corepack use pnpm@12.26.0
+# Otherwise use the official pnpm installer or: npm install -g pnpm@12.26.0
 pnpm --version
-pnpm create vite@9.1.2 my-project --template react-ts
+pnpm create vite@9.4.0 my-project --template react-ts
 cd my-project
 pnpm install
 ```
 
 Create `.nvmrc` with a maintained Node.js release satisfying the Vite constraint
-(for example `24`). CI reads this file instead of duplicating a Node version.
+(for example `26`). CI reads this file instead of duplicating a Node version.
 
 ## Step 2: Keep the Core Small
 
 ```bash
-# The Vite React + TypeScript template already includes React, TypeScript, and Vite.
 # The Vite template owns React, TypeScript, and Vite. Add only the packages
 # activated by explicit project evidence. Typical core quality packages:
-pnpm add -D vitest@^4.1.10 eslint@^10.8.0 prettier@^3.9.6
+pnpm add -D vitest@^5.1.2 eslint@^10.16.0 prettier@^3.10.2
 ```
 
 Routing, server/client state, UI primitives, forms, timezone handling,
@@ -47,10 +46,10 @@ validated versions from `stack.yaml`; do not install the whole catalog.
 
 ```bash
 # ESLint + Prettier
-pnpm add -D eslint@^10.8.0 @eslint/js@^10.0.1 typescript-eslint@^8.65.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.3 prettier@^3.9.6
+pnpm add -D eslint@^10.16.0 @eslint/js@^10.0.1 typescript-eslint@^8.74.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 prettier@^3.10.2
 
 # Husky + lint-staged
-pnpm add -D husky@^9.1.7 lint-staged@^17.2.0
+pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
 pnpm exec husky init
 printf "pnpm exec lint-staged\n" > .husky/pre-commit
 ```
@@ -78,7 +77,7 @@ paths, the React plugin, and the Tailwind plugin.
 ## Step 6: Configure Vitest
 
 ```bash
-pnpm add -D vitest@^4.1.10 @testing-library/react@^16.3.2 @testing-library/jest-dom@^7.0.0
+pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0
 ```
 
 See [templates/vitest.config.md](../templates/vitest.config.md).
@@ -134,8 +133,8 @@ Use the official CLI for baseline setup. Do not manually recreate base
 files the CLI already generates.
 
 ```bash
-pnpm dlx shadcn@4.16.0 init --base base
-pnpm dlx shadcn@4.16.0 add button input dialog
+pnpm dlx shadcn@4.24.1 init --base base
+pnpm dlx shadcn@4.24.1 add button input dialog
 ```
 
 ## Step 11: DESIGN.md Design Contract (Optional, Provisional)
@@ -196,7 +195,7 @@ is public client configuration and MUST NOT contain a secret.
 For every user-facing deployed application:
 
 ```bash
-pnpm add -D @playwright/test@^1.62.1 @axe-core/playwright@^4.12.1
+pnpm add -D @playwright/test@^1.65.2 @axe-core/playwright@^4.14.1
 pnpm exec playwright install
 ```
 
@@ -208,7 +207,7 @@ the browser/runtime matrix, and add the critical journeys before launch.
 When the project consumes an API:
 
 ```bash
-pnpm add -D msw@^2.15.0
+pnpm add -D msw@^3.0.9
 ```
 
 Create the typed fetch boundary from
@@ -242,7 +241,7 @@ pnpm test:e2e    # Critical journeys against the artifact
 Use Better Auth as the default auth layer only when the project needs login/session management.
 
 - See [stack/auth.md](../stack/auth.md) for the canonical auth rules
-- Install `better-auth` with `pnpm add better-auth@^1.6.25` only in projects that actually need authentication
+- Install `better-auth` with `pnpm add better-auth@^1.7.29` only in projects that actually need authentication
 - Better Auth requires a server-side runtime/auth handler; do not add it to purely static apps
 - If client and server are separate, install Better Auth in both parts as directed by the official docs
 - Apply **Official CLI-First + Impact Preflight** before any Better Auth CLI command
@@ -252,7 +251,7 @@ Use Better Auth as the default auth layer only when the project needs login/sess
 Use Prisma only when the project has backend, server-side, or edge runtime and actually needs ORM-backed relational data access.
 
 - See [stack/data-access.md](../stack/data-access.md) for the canonical data-access rules
-- Install Prisma with `pnpm add prisma@^7.9.1 @prisma/client@^7.9.1` only when the project has trusted runtime for relational data access
+- Install Prisma with `pnpm add prisma@^7.10.1 @prisma/client@^7.10.1` only when the project has trusted runtime for relational data access
 - Do NOT add Prisma to purely static frontend apps
 - If the project pairs Prisma with Cloudflare D1, follow the official Prisma + D1 guide and do not assume `prisma migrate dev` as the default workflow
 - Apply **Official CLI-First + Impact Preflight** before Prisma CLI commands that initialize schema, generate clients, or alter database state
@@ -294,7 +293,7 @@ a terminal, collaborative state, or PDF viewing:
 
 Only if needed:
 
-- New Cloudflare frontend → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md)
+- New Cloudflare frontend → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md) and [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md)
 - Existing/explicit Pages project → see [Cloudflare Pages](../targets/cloudflare-pages.md)
 - Cloud frontend hosting (secondary) → see [targets/vercel.md](../targets/vercel.md)
 - Neither Cloudflare target implies D1, KV, or R2

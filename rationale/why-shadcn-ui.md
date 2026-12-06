@@ -1,6 +1,6 @@
 ---
 title: "Why shadcn/ui"
-updated: "2026-07-30"
+updated: "2026-12-06"
 tier: 3
 ---
 
@@ -22,8 +22,8 @@ shadcn/ui as the recommended pre-styled component system.
 ## Important Notes
 
 - shadcn/ui is NOT an npm dependency — it's a code generation tool
-- Initialize explicitly: `pnpm dlx shadcn@4.16.0 init --base base`
-- Components are added individually: `pnpm dlx shadcn@4.16.0 add button`
+- Initialize explicitly: `pnpm dlx shadcn@4.24.1 init --base base`
+- Components are added individually: `pnpm dlx shadcn@4.24.1 add button`
 - You can modify every line of every component
 - 80%+ of projects benefit from shadcn/ui as starting point
 

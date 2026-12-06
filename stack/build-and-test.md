@@ -1,7 +1,7 @@
 ---
 title: "Build & Test"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 1
 ---
 
@@ -44,22 +44,22 @@ See [templates/vite.config.md](../templates/vite.config.md) for full config.
 
 ---
 
-## Vitest ≥4
+## Vitest ≥5
 
-| Attribute   | Value                                                                 |
-| ----------- | --------------------------------------------------------------------- |
-| Role        | Unit + integration testing                                            |
-| Min Version | ≥4.0                                                                  |
-| Status      | ✅ Core                                                               |
-| Install     | `pnpm add -D vitest @testing-library/react @testing-library/jest-dom` |
+| Attribute   | Value                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Role        | Unit + integration testing                                                                 |
+| Min Version | ≥5.0.5 (`5.1.2`)                                                                           |
+| Status      | ✅ Core                                                                                    |
+| Install     | `pnpm add -D vitest @testing-library/react @testing-library/dom @testing-library/jest-dom` |
 
 ### Why Vitest
 
-- Native Vite integration — shared config, same transforms
+- Native Vite integration — shared config, shared Vite server, same transforms
 - Jest-compatible API — minimal learning curve
-- Lightning fast — parallel execution, native ESM
-- Built-in code coverage
-- Watch mode with smart re-runs
+- Lightning fast — parallel execution, native ESM, static test collection
+- Built-in code coverage and trace view
+- Stricter test hygiene defaults (`clearMocks` enabled, unawaited async assertions caught)
 
 ### Rules
 
@@ -67,6 +67,7 @@ See [templates/vite.config.md](../templates/vite.config.md) for full config.
 - Use `describe` / `it` / `expect` pattern
 - Use React Testing Library for component tests
 - Test behavior, not implementation details
+- Always `await` async assertions (`expect.element`, `waitFor`, `findBy*`)
 - Descriptive test names: `it('should redirect unauthenticated users')`
 
 ### Config Essentials
@@ -131,13 +132,14 @@ source or secrets through a public asset path.
 
 ## Network Contract Testing
 
-Use MSW when a project consumes network APIs.
+Use MSW ≥3 when a project consumes network APIs.
 
-| Attribute | Value                                                    |
-| --------- | -------------------------------------------------------- |
-| Role      | Deterministic network mocks in browser and Node.js tests |
-| Status    | ⭐ Capability-gated                                      |
-| Install   | `pnpm add -D msw`                                        |
+| Attribute   | Value                                                    |
+| ----------- | -------------------------------------------------------- |
+| Role        | Deterministic network mocks in browser and Node.js tests |
+| Min Version | ≥3.0 (`3.0.9`)                                           |
+| Status      | ⭐ Capability-gated                                      |
+| Install     | `pnpm add -D msw@^3.0.9`                                 |
 
 Reuse canonical handlers across Vitest integration tests, isolated component
 development, and deterministic browser scenarios. Cover success, empty, slow,

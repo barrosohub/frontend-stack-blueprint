@@ -5,9 +5,9 @@
 
 ## Stack (ALL projects)
 
-TypeScript ≥7 strict · React ≥19.2.7 · TanStack Router ≥1 (or React Router ≥8)
-pnpm ≥11.18 · Node.js 24 LTS (minimum 22.22) · Bun ≥1 (runtime alternative)
-Vite ≥8 · Vitest ≥4 · Playwright ≥1.61 for deployed UI · protected CI merge gate
+TypeScript ≥7 strict · React ≥19.2.9 · TanStack Router ≥1 (or React Router ≥8)
+pnpm ≥12 · Node.js 26 LTS (minimum 22.22) · Bun ≥1 (runtime alternative)
+Vite ≥8 · Vitest ≥5 · Playwright ≥1.61 for deployed UI · protected CI merge gate
 Husky + lint-staged + ESLint + Prettier
 Base UI (default) · Radix/React Aria (alternatives) · shadcn/ui · Floating UI · Embla · cmdk
 Tailwind CSS ≥4 + clsx + tailwind-merge · Motion (`import from 'motion/react'`)
@@ -111,7 +111,7 @@ Tauri → targets/tauri.md · PWA → targets/pwa.md
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `2.0.0`. Canonical machine sources:
+Blueprint `3.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -125,7 +125,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, and PWA profiles are capability-gated.
+- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

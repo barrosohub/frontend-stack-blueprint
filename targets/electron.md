@@ -1,7 +1,7 @@
 ---
 title: "Electron Target"
-version: "1.6.0"
-updated: "2026-07-13"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 target: "electron"
 ---
@@ -19,11 +19,11 @@ target: "electron"
 
 ## Stack Addition
 
-| Technology       | Version | Install                                   |
-| ---------------- | ------- | ----------------------------------------- |
-| Electron         | ≥33     | `pnpm add -D electron`                    |
-| Electron Forge   | 7.11.2  | `pnpm add -D @electron-forge/cli@^7.11.2` |
-| electron-updater | 6.8.9   | `pnpm add electron-updater@^6.8.9`        |
+| Technology       | Version          | Install                                  |
+| ---------------- | ---------------- | ---------------------------------------- |
+| Electron         | ≥45.0 (`45.6.1`) | `pnpm add -D electron@^45.6.1`           |
+| Electron Forge   | ≥8.0 (`8.0.1`)   | `pnpm add -D @electron-forge/cli@^8.0.1` |
+| electron-updater | `6.8.11`         | `pnpm add electron-updater@^6.8.11`      |
 
 ## Project Structure
 
@@ -103,7 +103,7 @@ for the chosen Electron release matrix.
 
 ## Packaging & Release
 
-- Electron Forge handles platform packaging.
+- Electron Forge 8 handles platform packaging (`electron-forge release` replaces `publish` in Forge 8).
 - Use `electron-updater` only with signed artifacts and a documented rollback
   strategy.
 - Sign and notarize production builds where the platform supports it.

@@ -1,7 +1,7 @@
 ---
 title: "Deployment Targets — Overview"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 ---
 
@@ -35,9 +35,9 @@ hosting, or packaging, attach a **deployment target**.
 | **Cloudflare Workers Static Assets** | New Cloudflare frontend projects                               | + Static assets, optional Worker runtime, Wrangler        |
 | **Cloudflare Pages**                 | Existing Pages projects or explicit Git-integrated static flow | + Pages hosting, Wrangler CLI                             |
 | **Vercel**                           | Cloud frontend hosting, explicit preference or Pages mismatch  | + Vercel platform, optional Vercel CLI                    |
-| **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥33, Forge, electron-updater                   |
+| **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥45, Forge 8, electron-updater                 |
 | **Tauri**                            | Desktop lightweight, minimal bundle, Rust                      | + Tauri ≥2.10, Rust, Tauri plugins                        |
-| **PWA**                              | Web with offline capability                                    | + vite-plugin-pwa                                         |
+| **PWA**                              | Web with offline capability                                    | + vite-plugin-pwa ≥2.0                                    |
 
 ## Quick Comparison: Cloudflare Workers vs Pages vs Vercel
 

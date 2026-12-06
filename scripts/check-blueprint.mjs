@@ -79,6 +79,10 @@ const operationalParityTerms = [
   "TanStack Store",
   "WCAG 2.2",
   "Baseline Widely Available",
+  "Vitest ≥5",
+  "pnpm ≥12",
+  "Node.js 26 LTS",
+  "Workers Static Assets",
 ];
 
 for (const path of operationalEntryPoints) {
@@ -114,6 +118,7 @@ const requiredFiles = [
   "stack/design-system.md",
   "rationale/why-design-md.md",
   "templates/DESIGN.example.md",
+  "templates/wrangler.jsonc.md",
   "stack/reliability.md",
   "stack/security.md",
   "stack/api-boundaries.md",
@@ -136,7 +141,9 @@ const requiredFiles = [
   "profiles/networked-app.json",
   "profiles/production-service.json",
   "profiles/component-platform.json",
+  "profiles/design-system.json",
   "profiles/electron-app.json",
+  "profiles/tauri-app.json",
   "profiles/pwa.json",
   "skills/apply-frontend-blueprint/SKILL.md",
   "guides/agent-consumption.md",
@@ -149,11 +156,28 @@ const requiredFiles = [
   "scripts/test-conformance.mjs",
   "scripts/test-machine-contracts.mjs",
   ".github/workflows/blueprint-integrity.yml",
+  ".github/dependabot.yml",
+  "docs/research/2026-12-stack-refresh.md",
+  "docs/adr/0002-frontend-stack-3-modernization.md",
 ];
 
 for (const path of requiredFiles) {
   if (!existsSync(resolve(root, path))) {
     failures.push(`${path}: required file is missing`);
+  }
+}
+
+const exampleConfig = JSON.parse(read("blueprint.config.example.json"));
+if (exampleConfig.blueprint_version !== version) {
+  failures.push(
+    `blueprint.config.example.json: blueprint_version (${exampleConfig.blueprint_version}) must match ${version}`,
+  );
+}
+for (const waiver of exampleConfig.waivers ?? []) {
+  if (updated && waiver.expires < updated) {
+    failures.push(
+      `blueprint.config.example.json: waiver ${waiver.id} expires (${waiver.expires}) before stack updated date (${updated})`,
+    );
   }
 }
 
@@ -163,6 +187,83 @@ function walk(directory) {
     if (entry.name === ".git" || entry.name === "node_modules") return [];
     return entry.isDirectory() ? walk(path) : [path];
   });
+}
+
+const frontmatterDirs = [
+  "stack",
+  "targets",
+  "guides",
+  "backlog",
+  "rationale",
+  "templates",
+];
+for (const dir of frontmatterDirs) {
+  for (const name of readdirSync(resolve(root, dir)).sort()) {
+    if (!name.endsWith(".md")) continue;
+    const relPath = `${dir}/${name}`;
+    if (relPath === "templates/DESIGN.example.md") continue;
+    const content = read(relPath);
+    const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!frontmatter) {
+      failures.push(`${relPath}: missing YAML frontmatter`);
+      continue;
+    }
+    const block = frontmatter[1];
+    for (const key of ["title:", "updated:", "tier:"]) {
+      if (!new RegExp(`^${key}`, "m").test(block)) {
+        failures.push(`${relPath}: frontmatter missing ${key}`);
+      }
+    }
+  }
+}
+
+const staleScanFiles = [
+  ...agentEntryPoints,
+  ...[
+    "stack",
+    "targets",
+    "templates",
+    "guides",
+    "rationale",
+    "backlog",
+  ].flatMap((dir) =>
+    readdirSync(resolve(root, dir))
+      .filter((name) => name.endsWith(".md"))
+      .map((name) => `${dir}/${name}`)
+      .filter((relPath) => relPath !== "guides/migration-paths.md"),
+  ),
+];
+
+const stalePatterns = [
+  { label: "Electron >=33", regex: /Electron\s*(?:≥|>=)\s*33\b/i },
+  { label: "Electron >=43", regex: /Electron\s*(?:≥|>=)\s*43\b/i },
+  { label: "5.60.60 typo", regex: /\b5\.60\.60\b/ },
+  { label: "CLOUDFLARE PAGES priority", regex: /CLOUDFLARE PAGES \(priority/ },
+  { label: "Temporal Stage 3", regex: /\bStage 3\b/ },
+  { label: "automatic Zustand replacement", regex: /will replace Zustand/i },
+  { label: "bare JSX.Element", regex: /(?<!React\.)\bJSX\.Element\b/ },
+];
+
+for (const relPath of staleScanFiles) {
+  const content = read(relPath);
+  for (const { label, regex } of stalePatterns) {
+    if (regex.test(content)) {
+      failures.push(`${relPath}: stale reference (${label})`);
+    }
+  }
+  if (relPath.startsWith("templates/")) {
+    const lines = content.split(/\r?\n/);
+    for (const line of lines) {
+      if (
+        /\bnpm install\b/.test(line) &&
+        !/\bnpm install (?:--global|-g) pnpm@/.test(line)
+      ) {
+        failures.push(
+          `${relPath}: legacy npm install command (${line.trim()})`,
+        );
+      }
+    }
+  }
 }
 
 const linkPattern = /\[[^\]]*\]\(([^)]+)\)/g;

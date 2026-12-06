@@ -1,6 +1,6 @@
 ---
 title: "Why Vitest"
-updated: "2026-02-28"
+updated: "2026-12-06"
 tier: 3
 ---
 
@@ -8,7 +8,7 @@ tier: 3
 
 ## Decision
 
-Vitest ≥4 as the test runner.
+Vitest ≥5 (`≥5.0.5`) as the test runner.
 
 ## Reasons
 

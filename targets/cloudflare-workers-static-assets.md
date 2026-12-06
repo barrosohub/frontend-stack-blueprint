@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Workers Static Assets Target"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.0.0"
+updated: "2026-12-06"
 tier: 2
 target: "cloudflare-workers-static-assets"
 ---
@@ -21,17 +21,17 @@ target: "cloudflare-workers-static-assets"
 | Technology            | Status                                 | Usage                                       |
 | --------------------- | -------------------------------------- | ------------------------------------------- |
 | Workers Static Assets | ⭐ Default for new Cloudflare projects | Serve Vite `dist/` assets                   |
-| Wrangler              | Required deployment CLI                | Build, preview, deploy, and manage bindings |
+| Wrangler              | Required deployment CLI (`4.171.0`)    | Build, preview, deploy, and manage bindings |
 
 ## Baseline Configuration
 
-Create `wrangler.jsonc`:
+Create `wrangler.jsonc` from [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md):
 
 ```jsonc
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "my-frontend",
-  "compatibility_date": "2026-07-30",
+  "compatibility_date": "2026-12-06",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
@@ -39,8 +39,8 @@ Create `wrangler.jsonc`:
 }
 ```
 
-Use `pnpm build`, then `pnpm exec wrangler deploy`. Pin Wrangler in the
-project's development dependencies; do not depend on an unpinned global install.
+Use `pnpm build`, then `pnpm exec wrangler deploy`. Pin Wrangler (`^4.171.0`)
+in the project's development dependencies; do not depend on an unpinned global install.
 
 ## Rules
 
