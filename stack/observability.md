@@ -1,6 +1,6 @@
 ---
 title: "Observability"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 1
 ---
@@ -101,13 +101,28 @@ function FeatureComponent(): React.JSX.Element | null {
 }
 ```
 
+## Cloudflare Web Analytics (Optional Field RUM)
+
+| Attribute | Value                                                                      |
+| --------- | -------------------------------------------------------------------------- |
+| Role      | Privacy-first, cookie-less Core Web Vitals (LCP, INP, CLS) field telemetry |
+| Status    | ⭐ Capability-gated                                                        |
+
+Use **Cloudflare Web Analytics** when a site needs lightweight field Core Web
+Vitals without full Sentry/OpenTelemetry browser SDK overhead. When deployed to
+Cloudflare Workers, combine with **Workers Observability / Traces** native OTel
+export (including local traces in `wrangler dev` / `vite dev`).
+
+---
+
 ## Observability Strategy
 
-| Capability          | Default       | Activate When                                                             |
-| ------------------- | ------------- | ------------------------------------------------------------------------- |
-| Errors & crashes    | Sentry        | A deployed application needs alerting, diagnosis, and release correlation |
-| Distributed tracing | OpenTelemetry | Frontend spans must correlate with backend/edge services                  |
-| Feature flags       | Statsig       | The product needs staged rollout, experiments, or dynamic configuration   |
+| Capability             | Default                  | Activate When                                                                |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| Errors & crashes       | Sentry                   | A deployed application needs alerting, diagnosis, and release correlation    |
+| Distributed tracing    | OpenTelemetry            | Frontend spans must correlate with backend/edge services                     |
+| Feature flags          | Statsig                  | The product needs staged rollout, experiments, or dynamic configuration      |
+| Lightweight Web Vitals | Cloudflare Web Analytics | Field Core Web Vitals RUM is needed without full browser SDK instrumentation |
 
 These tools may complement one another, but **none is installed merely because a
 project was initialized**. Apply YAGNI and activate only the capability the product

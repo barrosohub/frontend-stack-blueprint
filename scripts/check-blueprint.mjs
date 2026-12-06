@@ -124,6 +124,7 @@ const requiredFiles = [
   "stack/api-boundaries.md",
   "rationale/why-production-reliability.md",
   "targets/browser.md",
+  "targets/cloudflare-platform-capabilities.md",
   "templates/github-actions-ci.md",
   "templates/playwright.config.md",
   "templates/env-contract.md",
@@ -142,9 +143,12 @@ const requiredFiles = [
   "profiles/production-service.json",
   "profiles/component-platform.json",
   "profiles/design-system.json",
+  "profiles/cloudflare-worker-app.json",
   "profiles/electron-app.json",
   "profiles/tauri-app.json",
   "profiles/pwa.json",
+  "rationale/why-cloudflare-turnstile.md",
+  "rationale/why-cloudflare-hyperdrive.md",
   "skills/apply-frontend-blueprint/SKILL.md",
   "guides/agent-consumption.md",
   "evals/scenarios.json",
@@ -159,6 +163,7 @@ const requiredFiles = [
   ".github/dependabot.yml",
   "docs/research/2026-12-stack-refresh.md",
   "docs/adr/0002-frontend-stack-3-modernization.md",
+  "docs/adr/0003-cloudflare-2026-ecosystem-expansion.md",
 ];
 
 for (const path of requiredFiles) {

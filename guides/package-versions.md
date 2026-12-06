@@ -1,6 +1,6 @@
 ---
 title: "Package Versions"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 2
 ---
@@ -177,15 +177,24 @@ gates and security/runtime boundaries.
 
 ## Deployment Targets (optional)
 
-| Target / Package              | Min Version | Current | Install               |
-| ----------------------------- | ----------- | ------- | --------------------- |
-| Cloudflare Workers / Wrangler | ≥4.0        | 4.171.0 | `wrangler`            |
-| Vercel CLI (secondary)        | ≥68.0       | 68.6.0  | `vercel`              |
-| Electron (desktop)            | ≥45.0       | 45.6.1  | `electron`            |
-| Electron Forge                | ≥8.0        | 8.0.1   | `@electron-forge/cli` |
-| Electron auto-update          | ≥6.0        | 6.8.11  | `electron-updater`    |
-| Tauri CLI (desktop)           | ≥2.0        | 2.13.0  | `@tauri-apps/cli`     |
-| PWA (`vite-plugin-pwa`)       | ≥2.0        | 2.0.0   | `vite-plugin-pwa`     |
+| Target / Package              | Min Version | Current | Install                   |
+| ----------------------------- | ----------- | ------- | ------------------------- |
+| Cloudflare Workers / Wrangler | ≥4.0        | 4.171.0 | `wrangler`                |
+| Cloudflare Vite plugin        | ≥1.0        | 1.72.0  | `@cloudflare/vite-plugin` |
+| Vercel CLI (secondary)        | ≥68.0       | 68.6.0  | `vercel`                  |
+| Electron (desktop)            | ≥45.0       | 45.6.1  | `electron`                |
+| Electron Forge                | ≥8.0        | 8.0.1   | `@electron-forge/cli`     |
+| Electron auto-update          | ≥6.0        | 6.8.11  | `electron-updater`        |
+| Tauri CLI (desktop)           | ≥2.0        | 2.13.0  | `@tauri-apps/cli`         |
+| PWA (`vite-plugin-pwa`)       | ≥2.0        | 2.0.0   | `vite-plugin-pwa`         |
+
+## Managed Services (optional, capability-gated)
+
+See [Managed Services](../stack/managed-services.md) and
+[Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md):
+
+- **Portable GA:** Neon Postgres, Cloudflare R2, Cloudflare Turnstile, Cloudflare Images & Stream, Cloudflare AI Gateway, Cloudflare Web Analytics, Resend
+- **Cloudflare Workers GA:** Cloudflare D1, Cloudflare KV (incl. KV Instant), Cloudflare Hyperdrive (Neon ↔ Workers), Durable Objects (SQLite), Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers & Sandboxes
 
 ## Updating Versions
 

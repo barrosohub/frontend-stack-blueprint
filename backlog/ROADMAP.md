@@ -1,13 +1,19 @@
 ---
 title: "Roadmap"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v3.0.0 (2026-12-06)
+## Current: v3.1.0 (2026-12-06)
+
+- [x] **Cloudflare 2026 GA portfolio (`ADR-029`)** (Hyperdrive, Turnstile, Images & Stream, AI Gateway, Web Analytics, `@cloudflare/vite-plugin@^1.72.0`, Worker Previews + Access, and Workers Observability / Traces)
+- [x] **Workers runtime capability catalog** (`targets/cloudflare-platform-capabilities.md` for DO SQLite, Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, and Containers & Sandboxes)
+- [x] **Profile & eval gate** (`profiles/cloudflare-worker-app.json` + golden scenario `cloudflare-static-spa-with-form`)
+
+## Previous: v3.0.0 (2026-12-06)
 
 - [x] **Runtime & toolchain GA refresh** (`Node.js 26 LTS`, `pnpm ≥12`, `Vitest ≥5.0.5`, `MSW ≥3`, `Motion ≥15`, `Storybook ≥11`, `React ≥19.2.9` security floor)
 - [x] **Template & DX fixes** (Zod 4 schemas, ESLint `defineConfig`, Vitest 5 `tsconfigPaths`, `React.JSX.Element` return types, `templates/wrangler.jsonc.md`)
@@ -50,7 +56,7 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v3.1.0 — Extended Targets
+### v3.2.0 — Extended Targets
 
 - [ ] Mobile WebView target documentation
 - [ ] React Native / Expo evaluation

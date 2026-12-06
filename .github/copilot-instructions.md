@@ -25,8 +25,8 @@ frontend stack for any new project. For the complete reference, see:
 9. Use React Hook Form + Zod for forms with 2+ fields
 10. If the project needs ORM-backed server-side or edge relational data access, use Prisma ≥7; do not add ORM to purely static apps
 11. If the project needs authentication, use Better Auth ≥1; do not assume auth is mandatory
-12. If the project needs managed services, prefer Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, and Resend by capability; do not assume they are mandatory
-13. For new Cloudflare projects use Workers Static Assets; keep existing Pages projects unless migration is justified; use Vercel when explicitly requested
+12. If the project needs managed services, prefer Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images/Stream, AI Gateway), and Resend by capability; do not assume they are mandatory
+13. For new Cloudflare projects use Workers Static Assets (`@cloudflare/vite-plugin` + Workers-only runtime extensions in `targets/cloudflare-platform-capabilities.md` only when required); keep existing Pages projects unless migration is justified; use Vercel when explicitly requested
 14. Use TanStack Query for server state
 15. Use Zustand for client state (no Redux, MobX). TanStack Store remains under evaluation
 16. Use Motion (import from `motion/react`) for animations
@@ -70,7 +70,7 @@ formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS,
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.0.0`. Canonical machine sources:
+Blueprint `3.1.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -84,7 +84,7 @@ Foundations:
 Profile activation:
 
 - The core profile applies to every consuming frontend project.
-- Browser, networked, production, component-platform, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
 

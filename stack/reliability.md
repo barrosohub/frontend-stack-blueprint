@@ -1,7 +1,7 @@
 ---
 title: "Production Reliability"
-version: "1.9.0"
-updated: "2026-07-13"
+version: "3.1.0"
+updated: "2026-12-06"
 tier: 1
 scope: "mandatory for user-facing production applications"
 ---
@@ -109,8 +109,10 @@ Measure both field experience and repeatable laboratory regressions.
 
 Every production project MUST also document numeric, route-aware budgets for
 initial JavaScript, total transfer size, images, fonts, and approved third-party
-origins. Lab tooling detects regressions; field RUM determines whether users meet
-the Core Web Vitals targets. A Lighthouse score alone is not an SLO.
+origins. Lab tooling detects regressions; field RUM (such as Sentry Web Vitals
+or **Cloudflare Web Analytics** when lightweight cookie-less RUM suffices)
+determines whether users meet the Core Web Vitals targets. A Lighthouse score
+alone is not an SLO.
 
 See [templates/performance-budgets.md](../templates/performance-budgets.md).
 
@@ -140,7 +142,7 @@ Network rules are defined in [api-boundaries.md](api-boundaries.md).
 Before production deployment:
 
 1. Build once and test the resulting artifact.
-2. Deploy a preview and run the critical smoke journey.
+2. Deploy an isolated preview (e.g., `wrangler preview` protected with **Cloudflare Access** when private) and run the critical smoke journey.
 3. Associate source maps and telemetry with an immutable release identifier.
 4. Define the rollout mode: immediate, staged, canary, or feature-flagged.
 5. Document the rollback command/path, owner, verification step, and data caveats.

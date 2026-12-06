@@ -127,6 +127,39 @@
         "pwa:update",
         "preview:smoke"
       ]
+    },
+    {
+      "id": "cloudflare-static-spa-with-form",
+      "prompt": "Apply the blueprint to a public React + Vite marketing SPA deployed on Cloudflare Workers Static Assets with an API contact form protected against automated bot submissions. It has no database, file storage, LLM inference, or realtime collaboration.",
+      "expected_profiles": [
+        "browser-app",
+        "networked-app",
+        "cloudflare-worker-app"
+      ],
+      "required_capabilities": [
+        "browser-runtime",
+        "api-boundary",
+        "cloudflare-workers",
+        "static-assets",
+        "bot-protection"
+      ],
+      "forbidden_capabilities": [
+        "electron",
+        "service-worker",
+        "storybook",
+        "cloudflare-d1",
+        "durable-objects",
+        "workers-ai",
+        "cloudflare-containers"
+      ],
+      "required_checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "test:e2e",
+        "cloudflare:preview"
+      ]
     }
   ]
 }

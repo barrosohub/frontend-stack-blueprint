@@ -190,7 +190,19 @@ try {
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     2,
-    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.0\.0/,
+    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.1\.0/,
+  );
+
+  check(
+    "minor-compatible-notice",
+    (project) => {
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.blueprint_version = "3.0.0";
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+    },
+    0,
+    /"version_notice"[\s\S]*"status": "pass"/,
   );
 
   check(
@@ -226,6 +238,49 @@ try {
     },
     0,
     /"status": "pass"/,
+  );
+
+  check(
+    "cloudflare-worker-pass",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.devDependencies.wrangler = "4.171.0";
+      pkg.devDependencies["@cloudflare/vite-plugin"] = "1.72.0";
+      pkg.scripts.deploy = "wrangler deploy";
+      pkg.scripts.preview = "wrangler preview";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.profiles = ["browser-app", "cloudflare-worker-app"];
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+
+      writeFileSync(
+        resolve(project, "wrangler.jsonc"),
+        '{\n  "name": "sample",\n  "compatibility_date": "2026-12-06",\n  "assets": { "directory": "./dist" }\n}\n',
+      );
+    },
+    0,
+    /"status": "pass"/,
+  );
+
+  check(
+    "cloudflare-worker-missing-config",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.devDependencies.wrangler = "4.171.0";
+      pkg.scripts.deploy = "wrangler deploy";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      config.profiles = ["browser-app", "cloudflare-worker-app"];
+      writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+    },
+    1,
+    /cf\.wrangler-config/,
   );
 } finally {
   rmSync(temporaryRoot, { recursive: true, force: true });

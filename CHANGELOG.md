@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-06
+
+### Added
+
+- **Cloudflare 2026 GA portfolio & ADR:** ADR-029 ([docs/adr/0003-cloudflare-2026-ecosystem-expansion.md](docs/adr/0003-cloudflare-2026-ecosystem-expansion.md)) documenting the 12-specialist 2026 Cloudflare ecosystem evaluation while keeping `core` 100% platform-agnostic
+- **Portable GA Cloudflare capabilities:** added **Cloudflare Hyperdrive** (Neon Postgres ↔ Workers pooling/cache bridge), **Cloudflare Turnstile** (privacy-first bot protection with mandatory server `siteverify`), **Cloudflare Images & Stream**, **Cloudflare AI Gateway**, and **Cloudflare Web Analytics** across `stack.yaml`, `stack/managed-services.md`, `stack/observability.md`, `stack/security.md`, `stack/data-access.md`, `stack/forms.md`, and new rationale docs (`why-cloudflare-turnstile.md`, `why-cloudflare-hyperdrive.md`)
+- **Workers-only runtime catalog:** created [targets/cloudflare-platform-capabilities.md](targets/cloudflare-platform-capabilities.md) covering the storage/state decision matrix (`Neon+Hyperdrive` vs `D1` vs `Durable Objects SQLite` vs `KV Instant` vs `R2`) and strictly capability-gated GA extensions (**Durable Objects SQLite + WebSockets**, **Queues**, **Workflows**, **Workers AI**, **Vectorize**, **AI Search**, **Realtime TURN/SFU/RealtimeKit**, **Browser Run**, and **Containers & Sandboxes**)
+- **Conformance profile & eval scenario:** added [profiles/cloudflare-worker-app.json](profiles/cloudflare-worker-app.json) (10th profile), corresponding conformance test cases in `scripts/test-conformance.mjs`, and 6th golden scenario `cloudflare-static-spa-with-form` in `evals/scenarios.json`
+
+### Changed
+
+- **Cloudflare Workers target & template:** updated [targets/cloudflare-workers-static-assets.md](targets/cloudflare-workers-static-assets.md) and [templates/wrangler.jsonc.md](templates/wrangler.jsonc.md) with `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA), Worker Previews (`wrangler preview`), Version URLs, Cloudflare Access for private previews, Protected Quick Tunnels, Workers KV Instant (Quicksilver), and Workers Observability / Traces OTel export
+- **Contracts & schemas:** updated `schemas/stack.schema.json`, `agent-contract.json`, `guides/`, `backlog/ROADMAP.md`, and all 7 agent entry points to `3.1.0`
+- **Deferred Betas tracked in evaluation backlog:** registered **Cloudflare Flagship** (Public Beta / OpenFeature vs Statsig), **Cloudflare Email Service / Email Sending** (Public Beta vs Resend), **Secrets Store**, **Agents SDK** (`0.34.1`, pre-1.0), **`@cloudflare/vite-plugin@v2` + `cf` CLI**, and **K2 / Artifacts / Monetization Gateway** in `backlog/under-evaluation.md`
+
 ## [3.0.0] — 2026-12-06
 
 ### Added

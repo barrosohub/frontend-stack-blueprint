@@ -1,0 +1,113 @@
+---
+title: "Cloudflare Platform Capabilities (optional)"
+version: "3.1.0"
+updated: "2026-12-06"
+tier: 2
+scope: "optional-capability-gated"
+---
+
+# Cloudflare Platform Capabilities (optional)
+
+> Capability-gated GA runtime extensions for applications deployed on
+> Cloudflare Workers. Static-only frontends and non-Cloudflare projects MUST NOT
+> add these bindings or dependencies.
+
+## Activation Gate
+
+Enable capabilities from this document ONLY when:
+
+1. The application deploys a Cloudflare Worker (`targets/cloudflare-workers-static-assets.md`)
+   rather than purely static hosting or a non-Cloudflare runtime.
+2. An explicit product requirement demands the specific runtime capability.
+3. Access boundaries, quotas, telemetry/privacy rules, and failure recovery are
+   documented before provisioning bindings in `wrangler.jsonc`.
+
+Portable capabilities (Turnstile, Neon + Hyperdrive, Images, Stream, and AI Gateway)
+also appear in [Managed Services](../stack/managed-services.md). This document
+governs **Workers-native runtime extensions**.
+
+## Storage & State Decision Matrix
+
+Choose the simplest storage primitive that matches the consistency model:
+
+| Requirement                                         | Approved Choice                                   | Why / Guardrail                                                               |
+| --------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Full Postgres SQL, Prisma 7, branching              | **Neon Postgres** (+ **Hyperdrive** from Workers) | Hyperdrive pools and caches Postgres connections across edge locations        |
+| Simple serverless SQL on Cloudflare                 | **Cloudflare D1**                                 | SQLite semantics; do not use when full Postgres features are required         |
+| Strong single-entity consistency, rooms, WebSockets | **Durable Objects (SQLite)**                      | Up to 10 GB SQLite storage per object; replaces incorrect KV locking patterns |
+| Read-heavy globally replicated config/cache         | **Cloudflare KV / KV Instant**                    | Sub-2 ms p99 reads via Quicksilver; eventually consistent only                |
+| User files, assets, blobs                           | **Cloudflare R2**                                 | S3-compatible object storage; optimize images/video via Images or Stream      |
+
+## GA Edge Capabilities Catalog
+
+### 1. Durable Objects (SQLite + WebSockets Hibernation)
+
+- **When to use:** Real-time collaboration hosts (such as [Yjs](../stack/advanced-capabilities.md#collaborative-state)),
+  presence/chat rooms, per-tenant coordination, rate-limiters, or strongly
+  consistent state per logical entity.
+- **Boundary:** Never put durable transactional state in Workers KV. Keep WebSocket
+  hibernation handlers typed and validate every client frame with Zod.
+
+### 2. Queues & Workflows
+
+- **Queues — when to use:** Background jobs, webhook ingestion, R2/Stream event
+  subscriptions, and decoupling slow work from user-facing HTTP latency.
+- **Workflows — when to use:** Durable multi-step execution with retries, sleep,
+  and human-in-the-loop approvals triggered by the UI.
+- **Boundary:** Keep UI state responsive with optimistic/pending status via
+  TanStack Query and idempotency keys on trigger endpoints.
+
+### 3. AI Gateway + Workers AI + Vectorize + AI Search
+
+- **AI Gateway (recommended proxy):** Place model calls behind AI Gateway on a
+  Worker/BFF to protect provider API keys, enforce rate limits, inspect _User
+  Insights_, enable response caching and _Auto Router_, or attach the _Web
+  Search API_.
+- **Workers AI / Vectorize / AI Search (GA Oct 2026):** Use Workers AI for
+  serverless edge inference, Vectorize for custom vector indexes, and AI Search
+  (ex-AutoRAG) when the product wants a fully managed index/RAG pipeline over R2
+  or crawled content.
+- **Boundary:** NEVER embed LLM API keys in `VITE_*` variables or execute raw
+  prompt injection sinks directly in browser components.
+
+### 4. Cloudflare Realtime (TURN / SFU / RealtimeKit)
+
+- **When to use:** Products requiring embedded WebRTC audio/video rooms, screen
+  sharing, or managed NAT traversal (`TURN` GA) without operating SFU/TURN servers.
+- **Boundary:** Generate session/participant tokens strictly on a trusted Worker
+  or backend after authorization checks.
+
+### 5. Browser Run (ex-Browser Rendering)
+
+- **When to use:** Server-side Playwright/Chromium tasks on Workers such as PDF
+  export, dynamic OpenGraph images, or authenticated snapshot generation.
+- **Boundary:** Browser Run complements runtime features; it does **not**
+  replace CI Playwright E2E gates (`stack/reliability.md`).
+
+### 6. Containers & Sandboxes
+
+- **When to use:** Heavy non-JS workloads, custom binaries, or isolated
+  execution sandboxes orchestrated from Workers/Durable Objects (for example,
+  a cloud shell backing `@xterm/xterm` when an authorized remote sandbox is
+  explicitly required).
+- **Guardrail:** Containers are GA (with filesystem snapshots still in Beta as
+  of `2026-12-06`). Never spin up Containers for standard CRUD APIs or static UI.
+
+## Deferred Betas & Explicit Exclusions
+
+- **Tracked in [Under Evaluation](../backlog/under-evaluation.md) (not GA yet):**
+  Cloudflare **Flagship** (Public Beta — OpenFeature edge feature flags vs
+  Statsig), **Cloudflare Email Service / Email Sending** (Public Beta — Resend
+  stays GA default), **Secrets Store** (Beta + Varlock), **Agents SDK**
+  (`agents@0.34.1`, pre-1.0), **`@cloudflare/vite-plugin@v2` + `cf` CLI** (Beta),
+  and **K2 / Artifacts / Monetization Gateway (x402)** (Beta).
+- **Explicitly out of scope for this frontend blueprint:** Cloudflare **Basin**
+  (Iceberg data analytics platform), **Vinext** (Next.js compatibility layer),
+  **EmDash** (opinionated Astro CMS), and **Cloudflare OS** (waitlist workspace).
+
+## References
+
+- [Cloudflare Workers Static Assets Target](cloudflare-workers-static-assets.md)
+- [Cloudflare Worker App Profile](../profiles/cloudflare-worker-app.json)
+- [Managed Services](../stack/managed-services.md)
+- [Cloudflare Developer Docs](https://developers.cloudflare.com/)

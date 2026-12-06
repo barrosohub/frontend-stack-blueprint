@@ -1,6 +1,6 @@
 ---
 title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 1
 tokens: "~3000"
@@ -86,7 +86,11 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | Managed DB (optional)                      | Neon Postgres                                                            | Managed service        | ⭐ Recommended when Postgres is needed                               |
 | Managed DB (optional, Cloudflare-specific) | Cloudflare D1                                                            | Managed service        | ⭐ Recommended when Cloudflare-native serverless SQL is needed       |
 | Object Storage (optional)                  | Cloudflare R2                                                            | Managed service        | ⭐ Recommended when object storage is needed                         |
-| Key-Value Storage (optional)               | Cloudflare KV                                                            | Managed service        | ⭐ Recommended when key-value storage is needed                      |
+| Key-Value Storage (optional)               | Cloudflare KV (incl. KV Instant)                                         | Managed service        | ⭐ Recommended for read-heavy eventually consistent workloads        |
+| Postgres Pooling (optional, Workers)       | Cloudflare Hyperdrive                                                    | Managed service        | ⭐ Recommended bridge between Workers and Neon Postgres              |
+| Bot Protection (optional)                  | Cloudflare Turnstile                                                     | Managed service        | ⭐ Recommended privacy-first CAPTCHA alternative                     |
+| Media & Video (optional)                   | Cloudflare Images & Stream                                               | Managed service        | ⭐ Recommended for edge image optimization and adaptive video        |
+| AI Proxy (optional)                        | Cloudflare AI Gateway                                                    | Managed service        | ⭐ Recommended BFF/Worker LLM gateway, cache, and cost control       |
 | Email (optional)                           | Resend                                                                   | Managed service        | ⭐ Recommended when transactional/marketing email is needed          |
 | Dates                                      | date-fns                                                                 | ≥4.1 (`4.4.0`)         | ✅ Core                                                              |
 | Dates (tz)                                 | @date-fns/tz                                                             | 1.5.0                  | ✅ Core (when needed)                                                |
@@ -99,6 +103,7 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | i18n                                       | Format.js + react-intl                                                   | ≥12.0 (`12.2.3`)       | ✅ Core                                                              |
 | Error Tracking                             | Sentry                                                                   | ≥11.0 (`11.23.0`)      | ⭐ Recommended when operated                                         |
 | Tracing                                    | OpenTelemetry                                                            | API 1.9.1 / SDK 2.12.0 | ✅ Capability-gated                                                  |
+| Web Analytics (optional RUM)               | Cloudflare Web Analytics                                                 | Managed service        | ✅ Capability-gated lightweight Core Web Vitals telemetry            |
 | Feature Flags                              | Statsig                                                                  | 3.33.8                 | ✅ Capability-gated                                                  |
 | Icons (default)                            | Lucide                                                                   | 1.88.0                 | ⭐ Default                                                           |
 | Icons (alt)                                | Phosphor                                                                 | 2.1.10                 | ✅ Alternative                                                       |

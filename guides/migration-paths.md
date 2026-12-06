@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 2
 ---
@@ -8,6 +8,28 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Frontend Stack Blueprint.
+
+## Blueprint 3.0 → 3.1
+
+Blueprint `3.1.0` (`2026-12-06`) is **fully additive and backward-compatible** for
+existing `3.0.0` projects (same major line in `check-project-conformance.mjs`):
+
+1. **No forced changes for non-Cloudflare apps:** Static browser apps, Vercel,
+   Electron, Tauri, and PWA projects require zero changes (`blueprint_version`
+   can stay `"3.0.0"` or be updated to `"3.1.0"`).
+2. **Cloudflare Workers projects (optional upgrades):**
+   - Enable [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json)
+     in `blueprint.config.json` and define `"deploy": "wrangler deploy"` and
+     `"preview": "wrangler preview"` scripts (`templates/wrangler.jsonc.md`).
+   - Add `@cloudflare/vite-plugin@^1.72.0` when uniting Vite 8 with a Worker
+     API/BFF runtime and local OpenTelemetry traces.
+   - Adopt **Hyperdrive** (`targets/cloudflare-workers-static-assets.md` /
+     `stack/data-access.md`) when Workers access Neon Postgres via Prisma 7,
+     and **Turnstile** with mandatory server `siteverify` for public forms.
+   - Use **Worker Previews** protected by **Cloudflare Access** for staging
+     smoke tests and review [targets/cloudflare-platform-capabilities.md](../targets/cloudflare-platform-capabilities.md)
+     before activating Durable Objects SQLite, Queues, Workflows, AI Gateway,
+     Realtime, Browser Run, or Containers.
 
 ## Blueprint 2.0 → 3.0
 

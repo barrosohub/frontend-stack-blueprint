@@ -1,6 +1,6 @@
 ---
 title: "New Project Setup"
-version: "3.0.0"
+version: "3.1.0"
 updated: "2026-12-06"
 tier: 2
 ---
@@ -258,16 +258,18 @@ Use Prisma only when the project has backend, server-side, or edge runtime and a
 
 ## Step 16: If the Project Needs Managed Services
 
-Use managed services only when the project actually needs database, object storage, or email delivery capabilities.
+Use managed services only when the project actually needs database, object storage, media, bot protection, AI gateway, or email delivery capabilities.
 
 - See [stack/managed-services.md](../stack/managed-services.md) for the canonical provider rules
-- Use Neon when the project needs managed Postgres
+- Use Neon when the project needs managed Postgres (add **Cloudflare Hyperdrive** when connecting from Cloudflare Workers)
 - Use Cloudflare D1 when the project needs Cloudflare-native serverless SQL and SQLite semantics are acceptable
-- Use Cloudflare R2 when the project needs object storage
-- Use Cloudflare KV when the project needs key-value storage for read-heavy or eventually consistent workloads
+- Use Cloudflare R2 when the project needs object storage (use **Cloudflare Images** or **Cloudflare Stream** when edge media transformation or adaptive video streaming is needed)
+- Use Cloudflare KV (incl. KV Instant) when the project needs key-value storage for read-heavy or eventually consistent workloads; use **Durable Objects (SQLite)** for strongly consistent edge state or real-time collaboration
+- Use **Cloudflare Turnstile** (with mandatory server `siteverify`) when public forms or auth endpoints need privacy-first bot protection
+- Use **Cloudflare AI Gateway** on a trusted BFF/Worker when the app calls LLMs or Workers AI so API keys never reach the browser
 - Use Resend when the project needs transactional email or audience/broadcast workflows
 - Keep provider SDKs, service tokens, and privileged operations out of the base frontend install unless the capability is in scope
-- D1, KV, and R2 should only be added when the project also has Functions, Workers, or another server-side/edge runtime surface
+- D1, KV, R2, Hyperdrive, AI Gateway, and Workers runtime extensions should only be added when the project also has Functions, Workers, or another server-side/edge runtime surface
 - Apply **Official CLI-First + Impact Preflight** before Neon, Prisma, or Wrangler commands that modify infrastructure or schema
 
 ## Step 17: If the Project Needs Bun Runtime
@@ -293,9 +295,9 @@ a terminal, collaborative state, or PDF viewing:
 
 Only if needed:
 
-- New Cloudflare frontend → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md) and [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md)
+- New Cloudflare frontend → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md), [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md), [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md), and [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json) (add `@cloudflare/vite-plugin@^1.72.0` when combining Vite 8 with a Worker entry point)
 - Existing/explicit Pages project → see [Cloudflare Pages](../targets/cloudflare-pages.md)
 - Cloud frontend hosting (secondary) → see [targets/vercel.md](../targets/vercel.md)
-- Neither Cloudflare target implies D1, KV, or R2
+- Neither Cloudflare target implies D1, KV, R2, Hyperdrive, or Workers runtime bindings unless product capabilities require them
 - Desktop → see [targets/electron.md](../targets/electron.md) or [targets/tauri.md](../targets/tauri.md)
 - PWA → see [targets/pwa.md](../targets/pwa.md)

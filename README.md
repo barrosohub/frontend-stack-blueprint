@@ -2,7 +2,7 @@
 
 > **The canonical frontend stack reference for AI coding agents.**
 
-[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -54,11 +54,12 @@ A **public repository** that serves as the **single source of truth** for modern
 │  FORMS          React Hook Form + Zod                        │
 │  DATA ACCESS    Prisma ≥7 (optional, pinned v7)              │
 │  AUTH (opt)     Better Auth ≥1                               │
-│  MANAGED (opt)  Neon Postgres · Cloudflare D1                │
-│                 Cloudflare R2 · Cloudflare KV · Resend       │
+│  MANAGED (opt)  Neon Postgres · Cloudflare D1/R2/KV          │
+│                 Hyperdrive · Turnstile · Images/Stream       │
+│                 Cloudflare AI Gateway · Resend               │
 │  DATES          date-fns ≥4.1 (+@date-fns/tz)               │
 │  STATE          Zustand                                      │
-│  SERVER STATE   TanStack Query ≥5.60                            │
+│  SERVER STATE   TanStack Query ≥5.60                         │
 │                                                              │
 │  RICH TEXT      Lexical (primary) · ProseMirror (fallback)   │
 │  SYNTAX         Shiki                                        │
@@ -66,12 +67,12 @@ A **public repository** that serves as the **single source of truth** for modern
 │                 CodeMirror · Terminal · Yjs · PDF.js         │
 │  I18N           Format.js + react-intl                       │
 │                                                              │
-│  OBSERVABILITY  Sentry · OpenTelemetry · Statsig (gated)     │
+│  OBSERVABILITY  Sentry · OTel · CF Web Analytics · Statsig   │
 │  ICONS          Lucide (default) | Phosphor | Tabler         │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
-│  TARGETS (opt)  Browser · Cloudflare Workers/Pages · Vercel  │
-│                 Electron · Tauri · PWA                       │
+│  TARGETS (opt)  Browser · Workers Assets/Platform · Pages    │
+│                 Vercel · Electron · Tauri · PWA              │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -169,6 +170,7 @@ frontend-stack-blueprint/
 │
 ├── 🎯 targets/ (Tier 2 — Optional)
 │   ├── browser.md / cloudflare-workers-static-assets.md
+│   ├── cloudflare-platform-capabilities.md
 │   ├── cloudflare-pages.md / vercel.md
 │   └── electron.md / tauri.md / pwa.md
 │

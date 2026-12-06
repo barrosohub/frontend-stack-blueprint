@@ -1,7 +1,7 @@
 ---
 title: "Frontend Security & Supply Chain"
-version: "1.9.0"
-updated: "2026-07-13"
+version: "3.1.0"
+updated: "2026-12-06"
 tier: 1
 scope: "mandatory"
 ---
@@ -65,6 +65,8 @@ Desktop targets add their own process, IPC, navigation, permission, and update r
   Zustand persistence, source code, build arguments, or telemetry.
 - Treat browser storage as user-controlled and readable after XSS.
 - Require CSRF protection where cookie-based authenticated mutations cross trust boundaries.
+- For public forms and auth abuse protection, prefer **Cloudflare Turnstile** with mandatory server-side `siteverify` checks; never trust widget tokens client-side only.
+- Gate private staging and preview environments (such as Worker Previews) with **Cloudflare Access** or equivalent perimeter authentication.
 - Keep authorization on the trusted server; hiding UI is not authorization.
 
 ## Telemetry and Privacy
@@ -90,3 +92,4 @@ desktop IPC, native modules, cryptography, new third-party scripts, or privilege
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)
 - [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
 - [Trusted Types](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API)
+- [Cloudflare Turnstile verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
