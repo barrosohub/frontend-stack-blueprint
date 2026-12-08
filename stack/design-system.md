@@ -69,6 +69,45 @@ choosing a new visual direction.
 - Document negative constraints. State what agents must not invent.
 - Update `DESIGN.md` first when an intentional token or design rule changes.
 
+## From Visual Reference to Implementation
+
+Use this optional workflow when a project needs a distinctive visual direction
+or an existing interface is drifting. The input is an approved visual
+reference, not a specific generator: sketches, design files, screenshots,
+and manually or AI-generated mockups all qualify. If no reference exists,
+start from the product brief and approve a direction before implementation.
+
+1. **Brief the decision.** Pick one user journey and say what the user should
+   notice and do first. Compare two meaningfully different directions, not
+   two color palettes on the same layout. For example, compare an
+   editorial layout led by photography with a product-led layout that shows
+   the result of the main action. Prefer the one that makes the next action
+   clear without explanation.
+2. **Capture what must survive.** Keep approved, shareable references under
+   project control. Convert their intent into `DESIGN.md` rules: typography,
+   spacing and density, composition and image crops, color and depth, and
+   component states. Record specific exclusions that matter to the product.
+   For instance, use one clear primary action and avoid enclosing every
+   section in a card if the approved direction relies on open layout.
+3. **Build a real slice.** Implement one representative journey with the
+   project's tokens and components. Compare it to the reference on narrow
+   and wide screens. Check keyboard and focus, contrast, long text, and
+   applicable loading, empty, and error states. Review hierarchy and
+   consistency across screens as well as the happy-path screenshot.
+
+External design tools are optional. [Google Stitch][stitch] is one example:
+teams can start from a brief or import a mockup and explore alternatives.
+The [official Stitch MCP and skills][stitch-skills] are optional authoring
+integrations, not project dependencies. Use an isolated project and only
+approved, non-sensitive assets when evaluating a hosted tool. Prototype
+exports are implementation references; review any generated code against
+the project's component, accessibility, and performance requirements before
+adopting it. Keep approved references and design decisions usable without
+the hosted tool, its account, or its MCP server.
+
+[stitch]: https://blog.google/innovation-and-ai/models-and-research/google-labs/stitch-ai-ui-design/
+[stitch-skills]: https://github.com/google-labs-code/stitch-skills
+
 ## Tooling
 
 Pin the alpha CLI exactly so validation does not change unexpectedly:

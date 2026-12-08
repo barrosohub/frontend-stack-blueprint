@@ -127,6 +127,16 @@ to inspect a project, select profiles, and verify conformance.
 
 ---
 
+## Visual Prototyping (Optional)
+
+Start from an approved visual reference or a product brief. Use the
+[visual prototyping workflow](stack/design-system.md#from-visual-reference-to-implementation)
+to compare directions, capture the decisions in `DESIGN.md`, and validate a real
+UI slice. Image generators and prototyping tools are interchangeable aids,
+not required dependencies.
+
+---
+
 ## Documentation Structure
 
 ```

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Clarified the optional, vendor-neutral visual prototyping workflow in the
+  [design contract](stack/design-system.md#from-visual-reference-to-implementation).
+  Stitch and its MCP are examples, not stack dependencies.
+
 ## [3.2.0] — 2026-12-06
 
 ### Added
