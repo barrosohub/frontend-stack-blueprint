@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
   "schema_version": "1.0",
-  "blueprint_version": "3.3.0",
+  "blueprint_version": "3.4.0",
   "source": "stack.yaml",
   "foundations": [
     {
@@ -23,6 +23,10 @@
     {
       "id": "foundation.native-speed",
       "rule": "Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass."
+    },
+    {
+      "id": "foundation.cloudflare-first",
+      "rule": "Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out."
     },
     {
       "id": "foundation.verify",

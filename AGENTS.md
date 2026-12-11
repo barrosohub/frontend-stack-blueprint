@@ -1,7 +1,8 @@
 # Frontend Stack Blueprint
 
 > Canonical frontend stack for any new project. Platform-agnostic.
-> Deployment targets (Cloudflare Workers/Pages, Vercel, Electron, Tauri, PWA) are optional add-ons.
+> Canonical root entry point for every coding agent (Claude Code reads it through the `@AGENTS.md` import in `CLAUDE.md`).
+> Cloudflare Workers Static Assets is the mandatory #1 web deployment target; Electron, Tauri, and PWA targets are optional add-ons.
 
 ## Stack (ALL projects)
 
@@ -43,6 +44,11 @@ Production operation: preview smoke · immutable release ID · privacy policy ·
 Vite ≥8 is the dev server, build tool, and plugin host for every web UI, desktop renderer, PWA, and Cloudflare frontend · Vitest runs on the same Vite pipeline
 SSR/SSG only through Vite-based frameworks (React Router 8 framework mode; TanStack Start/Void under evaluation) · no other bundler or non-Vite meta-framework without a time-boxed waiver
 Native-Speed Tooling Policy: prefer GA Rust/native tooling (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12); pre-1.0 tools (Oxfmt, tsrs, Vite+ adoption) stay under evaluation
+
+## Cloudflare-First Deployment Policy (MANDATORY, top priority)
+
+Every web front-end deploys to Cloudflare first: Workers Static Assets with Wrangler (`pnpm build && pnpm exec wrangler deploy`) is the mandatory #1 default target, and `@cloudflare/vite-plugin` joins Vite whenever a Worker runtime or bindings are needed
+Cloudflare Pages only for existing projects · Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out · Workers-only extensions stay capability-gated
 
 ## Universal Foundations (MANDATORY)
 
@@ -92,10 +98,10 @@ formik · yup · product UI class components (Error Boundaries excepted) · CSS-
 
 ## Targets (optional)
 
-Browser → default · Cloudflare Workers Static Assets → targets/cloudflare-workers-static-assets.md
+Browser → default · Cloudflare Workers Static Assets → targets/cloudflare-workers-static-assets.md (mandatory #1 web deployment target)
 Cloudflare Platform Capabilities (Workers-only GA) → targets/cloudflare-platform-capabilities.md
-Cloudflare Pages (existing/explicit) → targets/cloudflare-pages.md
-Vercel → targets/vercel.md · Electron → targets/electron.md
+Cloudflare Pages (existing projects only) → targets/cloudflare-pages.md
+Vercel (explicit request or recorded Cloudflare non-fit only) → targets/vercel.md · Electron → targets/electron.md
 Tauri → targets/tauri.md · PWA → targets/pwa.md
 
 ## References
@@ -112,14 +118,26 @@ Tauri → targets/tauri.md · PWA → targets/pwa.md
 - API Boundaries: stack/api-boundaries.md
 - Browser target: targets/browser.md
 - Architecture: stack/architecture.md
+- Build & test: stack/build-and-test.md
 - Targets: targets/TARGETS.md
 - Versions: stack.yaml
 - New project: guides/new-project-setup.md
 
+## Agent skills
+
+### Issue tracker
+
+Issues and PRDs are tracked in GitHub. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+This is a single-context repository. See `docs/agents/domain.md`.
+
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
-Blueprint `3.3.0`. Canonical machine sources:
+Blueprint `3.4.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -129,6 +147,7 @@ Foundations:
 - Activate only profiles and capabilities supported by explicit project evidence.
 - Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
 - Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
+- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

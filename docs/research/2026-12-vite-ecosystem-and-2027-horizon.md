@@ -1,6 +1,6 @@
 ---
 title: "Vite Ecosystem, Version Audit, and 2027 Horizon — 2026-12-11"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 3
 ---
@@ -64,8 +64,9 @@ Wrangler `4.173.1`, `@cloudflare/vite-plugin` `1.72.2`, Electron `45.7.0`.
 
 ### Held back on purpose
 
-- pnpm `12.29.0` and `@google/design.md` `0.5.0`: the CI workflow pins `12.26.0`
-  and `0.4.0`, and workflow changes need a separately reviewed change.
+- pnpm `12.29.0` and `@google/design.md` `0.5.0` were held back in `3.3.0`
+  because the CI workflow pinned `12.26.0` and `0.4.0`; `3.4.0` moves the
+  workflow, `packageManager`, and docs to both new pins together.
 - Vercel CLI `69.0.0`, `@cloudflare/vite-plugin` `2.0.3`, and `@lhci/cli`
   `0.17.0`: majors or pre-1.0 minors that need migration evidence.
 

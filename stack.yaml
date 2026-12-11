@@ -3,7 +3,7 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.2"
-blueprint_version: "3.3.0"
+blueprint_version: "3.4.0"
 updated: "2026-12-11"
 
 core:
@@ -55,8 +55,8 @@ tooling:
     default: "pnpm"
     alternative: "npm"
     min: ">=12.0.0 <13.0.0"
-    current: "12.26.0"
-    package_manifest: "packageManager: pnpm@12.26.0"
+    current: "12.29.0"
+    package_manifest: "packageManager: pnpm@12.29.0"
     note: "pnpm 12 is the priority package manager. Pin it in package.json. Corepack is bundled only with Node.js versions below 25; install Corepack explicitly or use pnpm's official installer when it is absent."
   runtime:
     default: "node"
@@ -68,9 +68,9 @@ tooling:
   pnpm:
     status: "priority"
     min: ">=12.0.0 <13.0.0"
-    current: "12.26.0"
-    provision_bundled_corepack: "corepack use pnpm@12.26.0"
-    provision_without_corepack: "npm install --global pnpm@12.26.0"
+    current: "12.29.0"
+    provision_bundled_corepack: "corepack use pnpm@12.29.0"
+    provision_without_corepack: "npm install --global pnpm@12.29.0"
     add: "pnpm add <package>"
     add_dev: "pnpm add -D <package>"
     dlx: "pnpm dlx <package>@<validated-major> <command>"
@@ -239,10 +239,10 @@ design_system:
   design_md:
     status: "provisional-optional"
     spec_version: "pre-1.0"
-    current: "0.4.0"
-    evaluated: "2026-12-06"
+    current: "0.5.0"
+    evaluated: "2026-12-11"
     file: "DESIGN.md"
-    install: "@google/design.md@0.4.0"
+    install: "@google/design.md@0.5.0"
     binary: "designmd"
     export: "designmd export --format css-tailwind DESIGN.md"
     note: "Optional project-level design contract for visual intent and source token values. Pin the CLI exactly while the specification is pre-1.0; do not install or create the file without an explicit product design need."
@@ -497,21 +497,21 @@ targets:
     policy: "Baseline Widely Available unless product evidence requires another matrix"
     note: "Document browser families/versions, mobile/desktop scope, progressive enhancement, test matrix, preview smoke, and rollback."
   cloudflare_workers_static_assets:
-    status: "default-cloudflare-target"
+    status: "mandatory-default-top-priority"
     type: "cloud-frontend-hosting"
     evaluated: "2026-12-06"
     tooling: "wrangler"
     tooling_current: "4.173.1"
     vite_plugin: "@cloudflare/vite-plugin"
     vite_plugin_current: "1.72.2"
-    note: "Default for new Cloudflare frontend projects. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
+    note: "Cloudflare-First Deployment Policy: the mandatory #1 default deployment target for every web front-end. Cloudflare Pages is only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
   cloudflare_pages:
-    status: "supported-existing-or-explicit"
+    status: "legacy-existing-only"
     type: "cloud-frontend-hosting"
     evaluated: "2026-12-06"
     tooling: "wrangler"
     tooling_current: "4.173.1"
-    note: "Keep existing Pages projects or select Pages explicitly for its Git-integrated static workflow. Do not migrate automatically."
+    note: "Legacy only: strictly for maintaining existing Cloudflare Pages projects. Never choose Pages for a new project, even on request; new web front-ends use Workers Static Assets. Do not migrate a healthy Pages project automatically."
   cloudflare_platform_capabilities:
     status: "optional-capability-gated"
     evaluated: "2026-12-06"
@@ -582,10 +582,10 @@ targets:
   vercel:
     status: "secondary-optional"
     type: "cloud-frontend-hosting"
-    evaluated: "2026-12-06"
+    evaluated: "2026-12-11"
     tooling: "vercel"
     tooling_current: "68.6.0"
-    note: "Alternative cloud frontend deployment target when explicitly requested or when Cloudflare is not a fit."
+    note: "Never the default. Use only on explicit developer request or a recorded constraint that rules Cloudflare Workers Static Assets out; Netlify and other hosts follow the same rule."
   electron:
     min: ">=45.0.0 <46.0.0"
     current: "45.7.0"

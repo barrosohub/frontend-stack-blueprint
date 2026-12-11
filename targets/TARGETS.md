@@ -1,7 +1,7 @@
 ---
 title: "Deployment Targets — Overview"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -20,9 +20,9 @@ hosting, or packaging, attach a **deployment target**.
 2. ONLY consult targets/ if the project requires it
 3. Project doesn't specify where it runs → use the Browser target and document support policy
 4. Every target inherits the applicable Production Reliability profile
-5. New project needs Cloudflare frontend hosting → use Workers Static Assets
-6. Existing Pages project MAY stay on Pages; do not force a migration without a runtime benefit
-7. Project explicitly requests Vercel or Cloudflare is not a fit → use Vercel
+5. Web frontend needs hosting → use Cloudflare Workers Static Assets (Cloudflare-First Deployment Policy, mandatory #1 default)
+6. Existing Pages project MAY stay on Pages; do not force a migration without a runtime benefit, and never choose Pages for a new project
+7. Vercel, Netlify, or any other host ONLY on explicit developer request or a recorded constraint that rules Cloudflare out
 8. Project asks for desktop/mobile/PWA → consult relevant target
 9. Ambiguous context → ASK the developer. NEVER guess.
 ```
@@ -32,24 +32,28 @@ hosting, or packaging, attach a **deployment target**.
 | Target                               | When to Use                                                    | Adds                                                                     |
 | ------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | **Browser** (default)                | Every web project                                              | + Baseline policy, browser matrix, preview/smoke/rollback                |
-| **Cloudflare Workers Static Assets** | New Cloudflare frontend projects                               | + Static assets, Wrangler, optional `@cloudflare/vite-plugin` & previews |
+| **Cloudflare Workers Static Assets** | ⭐ Every web frontend (mandatory #1 default)                   | + Static assets, Wrangler, optional `@cloudflare/vite-plugin` & previews |
 | **Cloudflare Platform Capabilities** | Cloudflare Workers requiring edge runtime/AI/realtime bindings | + DO SQLite, Queues, Workflows, AI, Realtime, Browser Run, Containers    |
-| **Cloudflare Pages**                 | Existing Pages projects or explicit Git-integrated static flow | + Pages hosting, Wrangler CLI                                            |
-| **Vercel**                           | Cloud frontend hosting, explicit preference or Pages mismatch  | + Vercel platform, optional Vercel CLI                                   |
+| **Cloudflare Pages**                 | Existing Pages projects only                                   | + Pages hosting, Wrangler CLI                                            |
+| **Vercel**                           | Explicit request or recorded Cloudflare non-fit only           | + Vercel platform, optional Vercel CLI                                   |
 | **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥45, Forge 8, electron-updater                                |
 | **Tauri**                            | Desktop lightweight, minimal bundle, Rust                      | + Tauri ≥2.10, Rust, Tauri plugins                                       |
 | **PWA**                              | Web with offline capability                                    | + vite-plugin-pwa ≥2.0                                                   |
 
 ## Quick Comparison: Cloudflare Workers vs Pages vs Vercel
 
-| Dimension        | Workers Static Assets                                       | Cloudflare Pages                        | Vercel                     |
-| ---------------- | ----------------------------------------------------------- | --------------------------------------- | -------------------------- |
-| Blueprint status | Default for new Cloudflare projects                         | Supported for existing/static Git flows | Alternative cloud target   |
-| Optional runtime | Worker in the same deployment (`@cloudflare/vite-plugin`)   | Pages Functions                         | Vercel Functions           |
-| CLI path         | Wrangler (`deploy` / `preview`)                             | Wrangler                                | Vercel CLI                 |
-| Best fit         | Static assets with a current, extensible Cloudflare runtime | Existing Pages projects                 | Explicit Vercel preference |
+| Dimension        | Workers Static Assets                                       | Cloudflare Pages                     | Vercel                     |
+| ---------------- | ----------------------------------------------------------- | ------------------------------------ | -------------------------- |
+| Blueprint status | Mandatory #1 default for every web front-end                | Legacy: existing Pages projects only | Explicit request only      |
+| Optional runtime | Worker in the same deployment (`@cloudflare/vite-plugin`)   | Pages Functions                      | Vercel Functions           |
+| CLI path         | Wrangler (`deploy` / `preview`)                             | Wrangler                             | Vercel CLI                 |
+| Best fit         | Static assets with a current, extensible Cloudflare runtime | Maintaining existing Pages projects  | Explicit Vercel preference |
 
-For a new Cloudflare-hosted frontend, use Workers Static Assets. Keep an existing
+Cloudflare Workers Static Assets is the mandatory #1 default for every web
+front-end (Cloudflare-First Deployment Policy). Cloudflare Pages is legacy and
+only for existing Pages projects; never choose it for a new project, even on
+request. Vercel, Netlify, or any other host is used only on explicit developer
+request or a recorded constraint that rules Cloudflare out. Keep an existing
 Pages project on Pages unless the team needs Worker-specific capabilities or has
 approved a migration. Neither target implies D1, KV, R2, or Workers runtime
 bindings unless product capabilities activate them.

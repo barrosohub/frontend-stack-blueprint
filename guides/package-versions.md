@@ -1,6 +1,6 @@
 ---
 title: "Package Versions"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 2
 ---
@@ -40,7 +40,7 @@ platform, or complex state matrix. See
 
 | Tool    | Policy              | Notes                                             |
 | ------- | ------------------- | ------------------------------------------------- |
-| pnpm    | Priority            | ≥12 (`12.26.0`); provision explicitly when needed |
+| pnpm    | Priority            | ≥12 (`12.29.0`); provision explicitly when needed |
 | Node.js | Default runtime     | 26 LTS; minimum `>=22.22`                         |
 | Bun     | Alternative runtime | ≥1.0; approved runtime alternative only           |
 
@@ -82,7 +82,7 @@ platform, or complex state matrix. See
 
 | Package             | Spec    | Current (2026-12-11) | Install                   |
 | ------------------- | ------- | -------------------- | ------------------------- |
-| `@google/design.md` | pre-1.0 | 0.4.0                | `@google/design.md@0.4.0` |
+| `@google/design.md` | pre-1.0 | 0.5.0                | `@google/design.md@0.5.0` |
 
 Pin this tooling exactly while the specification is pre-1.0. Use the
 cross-platform `designmd` binary and install it only when the project activates
@@ -176,18 +176,18 @@ gates and security/runtime boundaries.
 | Tabler           | 3.57.0  | `@tabler/icons-react`   |
 | Iconoir          | 7.12.2  | `iconoir-react`         |
 
-## Deployment Targets (optional)
+## Deployment Targets (Cloudflare-First: Workers Static Assets is the mandatory #1 default)
 
-| Target / Package              | Min Version | Current | Install                   |
-| ----------------------------- | ----------- | ------- | ------------------------- |
-| Cloudflare Workers / Wrangler | ≥4.0        | 4.173.1 | `wrangler`                |
-| Cloudflare Vite plugin        | ≥1.0        | 1.72.2  | `@cloudflare/vite-plugin` |
-| Vercel CLI (secondary)        | ≥68.0       | 68.6.0  | `vercel`                  |
-| Electron (desktop)            | ≥45.0       | 45.7.0  | `electron`                |
-| Electron Forge                | ≥8.0        | 8.0.1   | `@electron-forge/cli`     |
-| Electron auto-update          | ≥6.0        | 6.8.11  | `electron-updater`        |
-| Tauri CLI (desktop)           | ≥2.0        | 2.13.0  | `@tauri-apps/cli`         |
-| PWA (`vite-plugin-pwa`)       | ≥2.0        | 2.0.0   | `vite-plugin-pwa`         |
+| Target / Package                   | Min Version | Current | Install                   |
+| ---------------------------------- | ----------- | ------- | ------------------------- |
+| Cloudflare Workers / Wrangler      | ≥4.0        | 4.173.1 | `wrangler`                |
+| Cloudflare Vite plugin             | ≥1.0        | 1.72.2  | `@cloudflare/vite-plugin` |
+| Vercel CLI (explicit request only) | ≥68.0       | 68.6.0  | `vercel`                  |
+| Electron (desktop)                 | ≥45.0       | 45.7.0  | `electron`                |
+| Electron Forge                     | ≥8.0        | 8.0.1   | `@electron-forge/cli`     |
+| Electron auto-update               | ≥6.0        | 6.8.11  | `electron-updater`        |
+| Tauri CLI (desktop)                | ≥2.0        | 2.13.0  | `@tauri-apps/cli`         |
+| PWA (`vite-plugin-pwa`)            | ≥2.0        | 2.0.0   | `vite-plugin-pwa`         |
 
 ## Managed Services (optional, capability-gated)
 

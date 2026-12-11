@@ -1,6 +1,6 @@
 ---
 title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 1
 tokens: "~3000"
@@ -34,7 +34,13 @@ This stack is the **reusable base** for any frontend project. It defines:
 15. **How agents consume it** — validated profiles, generated contracts, conformance, and evals
 16. **How to extend** — icons and future complements
 
-Two cross-cutting build policies apply to every layer:
+Three cross-cutting policies apply to every layer:
+
+- **Cloudflare-First Deployment Policy (mandatory, top priority):** every web
+  front-end deploys to Cloudflare Workers Static Assets by default, with
+  `@cloudflare/vite-plugin` when a Worker runtime is needed. Pages is for
+  existing projects; Vercel, Netlify, or other hosts need an explicit request or
+  a recorded constraint that rules Cloudflare out.
 
 - **Vite-First Build Policy (mandatory, top priority):** Vite ≥8 (Rolldown +
   Oxc) is the dev server, build tool, and plugin host for every web UI, and
@@ -52,13 +58,15 @@ What this stack **does NOT define** (project-dependent):
 - Which backend/API it consumes
 - Which hosting/deploy to use unless a deployment target is explicitly in scope
 
-Those are **deployment targets** — optional layers in `targets/`.
+Those are **deployment targets** in `targets/`; hosting a web front-end always
+defaults to Cloudflare Workers Static Assets.
 When a project has backend, server-side, or edge runtime needs, this
 blueprint may recommend optional ORM and managed-service providers
 without prescribing the surrounding backend architecture.
-For a new Cloudflare-hosted project, this blueprint recommends Workers Static
-Assets. Existing Pages projects remain supported, and Vercel remains an explicit
-alternative, without making cloud hosting part of the mandatory core stack.
+Every new web front-end deploys to Cloudflare Workers Static Assets by default
+(Cloudflare-First Deployment Policy). Existing Pages projects remain supported,
+and Vercel or Netlify are used only on explicit request or a recorded Cloudflare
+non-fit, without making any cloud provider part of the mandatory core stack.
 
 ## Stack Overview
 
@@ -68,7 +76,7 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | UI Framework                               | React                                                                    | ≥19.2.9 (`19.3.1`)     | ✅ Core                                                              |
 | Routing (default)                          | TanStack Router                                                          | ≥1.0 (`1.171.0`)       | ✅ Core                                                              |
 | Routing (alt)                              | React Router                                                             | ≥8.0 (`8.5.4`)         | ✅ Core                                                              |
-| Package Manager                            | pnpm                                                                     | ≥12.0 (`12.26.0`)      | ⭐ Default                                                           |
+| Package Manager                            | pnpm                                                                     | ≥12.0 (`12.29.0`)      | ⭐ Default                                                           |
 | Runtime (default)                          | Node.js                                                                  | 26 LTS; ≥22.22         | ✅ Core                                                              |
 | Runtime (alt)                              | Bun                                                                      | ≥1.0                   | ✅ Alternative                                                       |
 | Build                                      | Vite                                                                     | ≥8.0 (`8.4.2`)         | ⭐ Mandatory (top priority)                                          |
@@ -89,7 +97,7 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | Styling                                    | Tailwind CSS                                                             | ≥4.0 (`4.3.5`)         | ✅ Core                                                              |
 | Styling                                    | clsx + tailwind-merge                                                    | 2.1.1 / 3.7.3          | ✅ Core                                                              |
 | Animation                                  | Motion (`motion`)                                                        | ≥15.0 (`15.0.2`)       | ✅ Core                                                              |
-| Design contract (optional)                 | DESIGN.md                                                                | pre-1.0 / CLI 0.4.0    | 🧪 Provisional                                                       |
+| Design contract (optional)                 | DESIGN.md                                                                | pre-1.0 / CLI 0.5.0    | 🧪 Provisional                                                       |
 | Forms                                      | React Hook Form                                                          | ≥7.55 (`7.93.0`)       | ✅ Core                                                              |
 | Validation                                 | Zod                                                                      | ≥4.0 (`4.6.7`)         | ✅ Core                                                              |
 | Data Access (optional)                     | Prisma                                                                   | ≥7.0 (`7.10.1` pinned) | ⭐ Recommended when ORM/server-side relational data access is needed |
@@ -161,7 +169,7 @@ Each layer has its own document:
 ## Agent-Native Consumption Contract
 
 - `stack.yaml` and its JSON Schema define the canonical machine-readable stack.
-- `agent-contract.json` generates the shared block in all seven agent entry points.
+- `agent-contract.json` generates the shared block in all four generated agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`); `CLAUDE.md` imports `AGENTS.md`.
 - `core` applies universally; optional profiles activate only from explicit evidence.
 - Consumers record profiles and expiring waivers in `blueprint.config.json`.
 - The local checker reports file, package, script, and evidence conformance as JSON

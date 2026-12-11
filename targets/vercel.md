@@ -1,14 +1,14 @@
 ---
 title: "Vercel Target"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 2
 target: "vercel"
 ---
 
 # Vercel Target
 
-> Secondary cloud frontend target for projects that explicitly want Vercel or are constrained away from Cloudflare Workers Static Assets / Pages.
+> Secondary target, never the default. Use only when the developer explicitly requests Vercel or a recorded constraint rules out Cloudflare Workers Static Assets (Cloudflare-First Deployment Policy). The same rule applies to Netlify and other hosts.
 
 ## When to Use
 
@@ -32,12 +32,12 @@ target: "vercel"
 
 ## Key Considerations
 
-- Vercel is approved, but it is not the default cloud target in this blueprint
+- Vercel is approved, but Cloudflare Workers Static Assets is the mandatory #1 default
 - Use it when explicitly requested or when Cloudflare is not the right operational fit
 - Keep deployment-provider decisions outside the mandatory core stack unless the project scope requires them
 
 ## Agent Rule
 
-If the project already has a Vercel preference, use Vercel. For a new
-Cloudflare project, prefer Workers Static Assets; keep existing Pages projects
+If the developer explicitly requests Vercel or records why Cloudflare is not a fit, use Vercel. For every other new web
+project, use Workers Static Assets; keep existing Pages projects
 on Pages unless migration has an approved benefit.

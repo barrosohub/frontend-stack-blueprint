@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Workers Static Assets Target"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 2
 target: "cloudflare-workers-static-assets"
@@ -8,7 +8,7 @@ target: "cloudflare-workers-static-assets"
 
 # Cloudflare Workers Static Assets Target
 
-> Default target for new frontend projects deployed to Cloudflare.
+> **Mandatory #1 default deployment target for every web front-end** (Cloudflare-First Deployment Policy). Add `@cloudflare/vite-plugin` when a Worker runtime or bindings are needed.
 
 ## When to Use
 
@@ -18,11 +18,11 @@ target: "cloudflare-workers-static-assets"
 
 ## Stack Addition
 
-| Technology                | Status                                 | Usage                                                                |
-| ------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
-| Workers Static Assets     | ⭐ Default for new Cloudflare projects | Serve Vite `dist/` assets                                            |
-| Wrangler                  | Required deployment CLI (`4.173.1`)    | Build, preview, deploy, and manage bindings                          |
-| `@cloudflare/vite-plugin` | Optional GA (`^1.72.0`, `1.x` line)    | Run Vite 8 + Worker runtime, bindings, and local OTel traces unified |
+| Technology                | Status                              | Usage                                                                |
+| ------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| Workers Static Assets     | ⭐ Mandatory #1 default             | Serve Vite `dist/` assets                                            |
+| Wrangler                  | Required deployment CLI (`4.173.1`) | Build, preview, deploy, and manage bindings                          |
+| `@cloudflare/vite-plugin` | Optional GA (`^1.72.0`, `1.x` line) | Run Vite 8 + Worker runtime, bindings, and local OTel traces unified |
 
 > Note: `@cloudflare/vite-plugin@v2` and the new `cf` CLI remain Beta/early as
 > of `2026-12-06` and are tracked in `backlog/under-evaluation.md`.

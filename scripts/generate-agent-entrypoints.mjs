@@ -14,11 +14,8 @@ if (!new Set(["--write", "--check"]).has(mode)) {
 }
 
 const targets = [
-  "CLAUDE.md",
   "AGENTS.md",
-  ".cursorrules",
   ".cursor/rules/frontend-stack-blueprint.mdc",
-  ".github/copilot-instructions.md",
   "llms.txt",
   "llms-full.txt",
 ];
@@ -35,6 +32,7 @@ if (stack.blueprint_version !== contract.blueprint_version) {
 
 const bullets = (items) => items.map(({ rule }) => `- ${rule}`).join("\n");
 const block = `${begin}
+
 ## Agent-Native Contract (generated)
 
 Blueprint \`${contract.blueprint_version}\`. Canonical machine sources:

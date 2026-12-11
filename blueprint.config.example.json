@@ -1,6 +1,6 @@
 {
   "$schema": "./schemas/consumer-config.schema.json",
-  "blueprint_version": "3.3.0",
+  "blueprint_version": "3.4.0",
   "profiles": ["browser-app", "networked-app", "production-service"],
   "waivers": [
     {

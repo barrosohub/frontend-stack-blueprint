@@ -99,10 +99,14 @@ redux, mobx, styled-components, emotion, jest, moment, dayjs,
 formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports,
 webpack, rspack, parcel, react-scripts (CRA), next.js (non-Vite meta-framework)
 
-## Deployment Targets (optional)
+## Cloudflare-First Deployment Policy (MANDATORY, top priority)
+
+Every web front-end deploys to Cloudflare first: Workers Static Assets with Wrangler is the mandatory #1 default target; add `@cloudflare/vite-plugin` when a Worker runtime or bindings are needed. Cloudflare Pages is for existing projects only; Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
+
+## Deployment Targets
 
 Browser → Baseline support policy + Playwright matrix + preview/smoke/rollback
-New Cloudflare frontend → Workers Static Assets (see targets/cloudflare-platform-capabilities.md for Workers-only GA extensions); existing/explicit Pages → Cloudflare Pages; Vercel when requested
+Web frontend → Cloudflare Workers Static Assets, mandatory #1 default (see targets/cloudflare-platform-capabilities.md for Workers-only GA extensions); existing Pages projects only → Cloudflare Pages; Vercel/Netlify only on explicit request or recorded Cloudflare non-fit
 Desktop → Electron ≥45 or Tauri ≥2.10 (see targets/)
 PWA → vite-plugin-pwa (see targets/pwa.md)
 
@@ -118,9 +122,10 @@ See guides/new-project-setup.md for bootstrapping.
 See targets/TARGETS.md for cloud and desktop deployment target policy.
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
-Blueprint `3.3.0`. Canonical machine sources:
+Blueprint `3.4.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -130,6 +135,7 @@ Foundations:
 - Activate only profiles and capabilities supported by explicit project evidence.
 - Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
 - Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
+- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 
