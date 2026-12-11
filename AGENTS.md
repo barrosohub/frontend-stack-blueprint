@@ -134,6 +134,7 @@ Issues and PRDs are tracked in GitHub. See `docs/agents/issue-tracker.md`.
 This is a single-context repository. See `docs/agents/domain.md`.
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
 Blueprint `3.4.0`. Canonical machine sources:

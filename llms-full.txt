@@ -390,7 +390,7 @@ CLOUDFLARE WORKERS STATIC ASSETS (mandatory #1 default — Cloudflare-First Depl
   Does not automatically imply D1, KV, R2, or Workers runtime bindings unless product capabilities require them.
 
 CLOUDFLARE PAGES (existing projects only):
-  Supported for existing Pages projects or when explicitly requested (`pnpm dlx wrangler@4 pages deploy dist`).
+  Legacy only: strictly for maintaining existing Pages projects; never for a new project, even on request (`pnpm dlx wrangler@4 pages deploy dist`).
 
 VERCEL (secondary; never the default):
   Use only when explicitly requested or when a recorded constraint rules Cloudflare out (same rule for Netlify).
@@ -447,6 +447,7 @@ VERSION: 3.4.0 | DATE: 2026-12-11 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
 Blueprint `3.4.0`. Canonical machine sources:

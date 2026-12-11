@@ -79,8 +79,8 @@ When upgrading an existing Blueprint 2.0 project to 3.0.0 (`2026-12-06`):
    Base UI with `--base base`; never silently regenerate an existing component set.
 9. Prisma users must adopt the Prisma 7 ESM-first generator, explicit output,
    driver adapter, and `prisma.config.ts` environment loading.
-10. Existing Cloudflare Pages sites may remain on Pages. New Cloudflare projects
-    default to Workers Static Assets; migrate only through a parallel preview and
+10. Existing Cloudflare Pages sites may remain on Pages. Every new web front-end
+    deploys to Workers Static Assets, the mandatory #1 default; migrate only through a parallel preview and
     tested rollback.
 
 Do not combine all application migrations into an unreviewed dependency bump.

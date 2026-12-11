@@ -122,6 +122,7 @@ See guides/new-project-setup.md for bootstrapping.
 See targets/TARGETS.md for cloud and desktop deployment target policy.
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
 Blueprint `3.4.0`. Canonical machine sources:

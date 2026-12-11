@@ -112,6 +112,7 @@
 - [Deprecated](backlog/deprecated.md)
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
+
 ## Agent-Native Contract (generated)
 
 Blueprint `3.4.0`. Canonical machine sources:

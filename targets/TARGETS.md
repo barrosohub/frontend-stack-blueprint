@@ -42,14 +42,18 @@ hosting, or packaging, attach a **deployment target**.
 
 ## Quick Comparison: Cloudflare Workers vs Pages vs Vercel
 
-| Dimension        | Workers Static Assets                                       | Cloudflare Pages                        | Vercel                     |
-| ---------------- | ----------------------------------------------------------- | --------------------------------------- | -------------------------- |
-| Blueprint status | Default for new Cloudflare projects                         | Supported for existing/static Git flows | Alternative cloud target   |
-| Optional runtime | Worker in the same deployment (`@cloudflare/vite-plugin`)   | Pages Functions                         | Vercel Functions           |
-| CLI path         | Wrangler (`deploy` / `preview`)                             | Wrangler                                | Vercel CLI                 |
-| Best fit         | Static assets with a current, extensible Cloudflare runtime | Existing Pages projects                 | Explicit Vercel preference |
+| Dimension        | Workers Static Assets                                       | Cloudflare Pages                     | Vercel                     |
+| ---------------- | ----------------------------------------------------------- | ------------------------------------ | -------------------------- |
+| Blueprint status | Mandatory #1 default for every web front-end                | Legacy: existing Pages projects only | Explicit request only      |
+| Optional runtime | Worker in the same deployment (`@cloudflare/vite-plugin`)   | Pages Functions                      | Vercel Functions           |
+| CLI path         | Wrangler (`deploy` / `preview`)                             | Wrangler                             | Vercel CLI                 |
+| Best fit         | Static assets with a current, extensible Cloudflare runtime | Maintaining existing Pages projects  | Explicit Vercel preference |
 
-For a new Cloudflare-hosted frontend, use Workers Static Assets. Keep an existing
+Cloudflare Workers Static Assets is the mandatory #1 default for every web
+front-end (Cloudflare-First Deployment Policy). Cloudflare Pages is legacy and
+only for existing Pages projects; never choose it for a new project, even on
+request. Vercel, Netlify, or any other host is used only on explicit developer
+request or a recorded constraint that rules Cloudflare out. Keep an existing
 Pages project on Pages unless the team needs Worker-specific capabilities or has
 approved a migration. Neither target implies D1, KV, R2, or Workers runtime
 bindings unless product capabilities activate them.

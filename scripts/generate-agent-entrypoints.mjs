@@ -32,6 +32,7 @@ if (stack.blueprint_version !== contract.blueprint_version) {
 
 const bullets = (items) => items.map(({ rule }) => `- ${rule}`).join("\n");
 const block = `${begin}
+
 ## Agent-Native Contract (generated)
 
 Blueprint \`${contract.blueprint_version}\`. Canonical machine sources:

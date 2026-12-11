@@ -8,22 +8,24 @@ target: "cloudflare-pages"
 
 # Cloudflare Pages Target
 
-> Supported only for existing Pages projects and explicit Git-integrated static requests. New web front-ends use [Workers Static Assets](cloudflare-workers-static-assets.md) (Cloudflare-First Deployment Policy).
+> Legacy target: strictly for maintaining existing Cloudflare Pages projects. Never choose Pages for a new project, even on request. New web front-ends use [Workers Static Assets](cloudflare-workers-static-assets.md) (Cloudflare-First Deployment Policy, mandatory #1 default).
 
 ## When to Use
 
-- The project already deploys through Cloudflare Pages
-- The team explicitly prefers the Pages Git integration for a static site
-- The team wants git-connected deployments with global edge delivery
-- The project already benefits from the broader Cloudflare ecosystem
-- Static assets and preview environments are the primary requirement
+- The project already deploys through Cloudflare Pages and needs maintenance,
+  fixes, or continued operation on Pages
+- An existing Pages project keeps its git-connected deployments and preview
+  environments
+
+Do not use this target for a new project. A new web front-end deploys to
+[Workers Static Assets](cloudflare-workers-static-assets.md).
 
 ## Stack Addition
 
-| Technology       | Status              | Usage                                           |
-| ---------------- | ------------------- | ----------------------------------------------- |
-| Cloudflare Pages | ✅ Supported target | Git integration or direct deployment of `dist/` |
-| Wrangler         | Optional CLI        | `pnpm dlx wrangler@4 pages deploy dist`         |
+| Technology       | Status                          | Usage                                           |
+| ---------------- | ------------------------------- | ----------------------------------------------- |
+| Cloudflare Pages | Legacy (existing projects only) | Git integration or direct deployment of `dist/` |
+| Wrangler         | Optional CLI                    | `pnpm dlx wrangler@4 pages deploy dist`         |
 
 ## Deployment Pattern
 
@@ -31,8 +33,8 @@ target: "cloudflare-pages"
 - Deploy the generated `dist/` output
 - Prefer git-connected Pages projects for continuous deployment
 - Use Wrangler for explicit CLI-driven deploys or scripted automation
-- For new Cloudflare projects, compare this flow with
-  [Workers Static Assets](cloudflare-workers-static-assets.md), the blueprint default
+- For a new web front-end, do not use this flow; use
+  [Workers Static Assets](cloudflare-workers-static-assets.md), the mandatory #1 default
 
 ## Key Considerations
 
@@ -45,6 +47,7 @@ target: "cloudflare-pages"
 
 ## Agent Rule
 
-Do not migrate a healthy Pages project automatically. For a new Cloudflare
-project, default to Workers Static Assets. Use Pages when the developer explicitly
-selects its Git deployment model.
+Do not migrate a healthy Pages project automatically. Never choose Pages for a
+new project, even when the developer asks for its Git deployment model; new web
+front-ends use Workers Static Assets, the mandatory #1 default (Cloudflare-First
+Deployment Policy).

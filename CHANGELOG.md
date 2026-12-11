@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dependabot:** npm and github-actions schedules changed from weekly to monthly.
 - `templates/DESIGN.example.md` places Motion before Components, matching the section order `@google/design.md` `0.5.0` expects (lint now reports 0 warnings); `stack/design-system.md` documents the order.
 - Prettier-normalized `AGENTS.md`.
+- Aligned the remaining Cloudflare Pages wording with the Cloudflare-First policy (Pages is legacy, for existing projects only, never for a new project even on request) in `stack.yaml`, `targets/`, `guides/`, and `llms-full.txt`; `rationale/cloudflare-pages-vs-vercel.md` now keeps its 2026-07-30 and 2026-03-09 decisions as dated history. `scripts/generate-agent-entrypoints.mjs` emits a blank line after the begin marker so generated `AGENTS.md` stays Prettier-clean.
 - Roadmap: Extended Targets moved to v3.5.0.
 
 ### Removed

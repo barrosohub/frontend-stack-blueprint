@@ -506,12 +506,12 @@ targets:
     vite_plugin_current: "1.72.2"
     note: "Cloudflare-First Deployment Policy: the mandatory #1 default deployment target for every web front-end. Cloudflare Pages is only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
   cloudflare_pages:
-    status: "supported-existing-or-explicit"
+    status: "legacy-existing-only"
     type: "cloud-frontend-hosting"
     evaluated: "2026-12-06"
     tooling: "wrangler"
     tooling_current: "4.173.1"
-    note: "Not a default. Keep existing Pages projects or select Pages only on explicit request for its Git-integrated static workflow; new projects use Workers Static Assets. Do not migrate automatically."
+    note: "Legacy only: strictly for maintaining existing Cloudflare Pages projects. Never choose Pages for a new project, even on request; new web front-ends use Workers Static Assets. Do not migrate a healthy Pages project automatically."
   cloudflare_platform_capabilities:
     status: "optional-capability-gated"
     evaluated: "2026-12-06"
