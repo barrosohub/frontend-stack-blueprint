@@ -49,15 +49,16 @@ These invariants apply regardless of framework, language, or tooling:
 
 ### 1. Identify the Change Type
 
-| Type                              | Version Bump | Approval Required     |
-| --------------------------------- | ------------ | --------------------- |
-| Fix typo / broken link            | PATCH        | No                    |
-| Bump min version of existing tech | PATCH        | Verify compat first   |
-| Add new technology to stack       | MINOR        | Yes — full evaluation |
-| Add new deployment target         | MINOR        | Yes                   |
-| Remove technology from stack      | MAJOR        | Yes — RFC required    |
-| Change architecture principle     | MAJOR        | Yes — RFC required    |
-| Add rationale / guide / template  | PATCH        | No                    |
+| Type                                                            | Version Bump | Approval Required     |
+| --------------------------------------------------------------- | ------------ | --------------------- |
+| Fix typo / broken link                                          | PATCH        | No                    |
+| Bump min version of existing tech                               | PATCH        | Verify compat first   |
+| Add new technology to stack                                     | MINOR        | Yes — full evaluation |
+| Add new deployment target                                       | MINOR        | Yes                   |
+| Change default deployment priority or the agent entry-point set | MINOR        | Yes — ADR             |
+| Remove technology from stack                                    | MAJOR        | Yes — RFC required    |
+| Change architecture principle                                   | MAJOR        | Yes — RFC required    |
+| Add rationale / guide / template                                | PATCH        | No                    |
 
 ### 2. Verify Current State
 
@@ -131,7 +132,7 @@ Before editing, ALWAYS:
 4. Update stack/<layer>.md where the tech is documented
 5. Update llms-full.txt if version is mentioned there
 6. Update CHANGELOG.md with the bump
-7. Do NOT touch entry points (CLAUDE.md, AGENTS.md) for patch versions
+7. Do NOT touch entry points (AGENTS.md, .cursor/rules/*.mdc, llms*.txt) for patch versions
    unless the version is explicitly shown there
 8. Verify: grep -r "old_version" . to catch any missed references
 ```
@@ -154,9 +155,8 @@ Before editing, ALWAYS:
      consuming product with a visual identity may activate it at repository root
    - Update stack.yaml with install commands
    - Update stack/STACK.md manifesto table
-   - Update ALL entry points: CLAUDE.md, AGENTS.md, .cursorrules,
-     .cursor/rules/*.mdc, .github/copilot-instructions.md, llms.txt,
-     llms-full.txt
+   - Update ALL entry points: AGENTS.md, .cursor/rules/*.mdc, llms.txt,
+     llms-full.txt (CLAUDE.md only imports AGENTS.md; never add rules to it)
 
 3. Version:
    - Bump MINOR in stack.yaml blueprint_version
@@ -208,11 +208,8 @@ ALWAYS check:
 □ stack/<specific-layer>.md     (detail file)
 
 THEN sync entry points:
-□ CLAUDE.md                     (Claude Code)
-□ AGENTS.md                     (Universal agents)
-□ .cursor/rules/*.mdc           (Cursor IDE, modern)
-□ .cursorrules                  (Cursor IDE, legacy)
-□ .github/copilot-instructions.md (GitHub Copilot)
+□ AGENTS.md                     (Canonical root entry point; Claude Code imports it via CLAUDE.md `@AGENTS.md`)
+□ .cursor/rules/*.mdc           (Cursor IDE)
 □ llms.txt                      (index)
 □ llms-full.txt                 (complete single-file)
 
@@ -232,7 +229,7 @@ IF technology added/removed:
 When `stack.yaml`, project profiles, or agent policy changes:
 
 1. Update the corresponding schema and `agent-contract.json`.
-2. Regenerate all seven bounded entry-point blocks with `pnpm generate:agents`.
+2. Regenerate all four bounded entry-point blocks with `pnpm generate:agents`.
 3. Validate the consumer skill with the skill validator.
 4. Add or update a golden scenario when profile or capability selection changes.
 5. Run `pnpm check`; never edit a generated agent block directly.
@@ -258,8 +255,8 @@ Run these checks whenever stack rules, versions, or entry points changed:
    rg -n 'motion/react|@date-fns/tz|TanStack Store replaces Zustand|deep relative imports|CSS-in-JS'
 
 3. Banned list parity:
-   Compare stack.yaml banned entries with AGENTS.md / CLAUDE.md /
-   .cursor/rules/*.mdc / .cursorrules / .github/copilot-instructions.md / llms-full.txt
+   Compare stack.yaml banned entries with AGENTS.md /
+   .cursor/rules/*.mdc / llms-full.txt
 
 4. Automated integrity, schemas, generated parity, conformance fixture, and evals:
    pnpm check
@@ -288,7 +285,7 @@ removed previously. In this case you MUST:
 2. **Never remove a banned technology** from `backlog/deprecated.md`
    without MAJOR version bump and explicit RFC
 3. **Never change `stack.yaml` schema** without updating this skill
-4. **Never edit only one entry point** — if CLAUDE.md changes, ALL
+4. **Never edit only one entry point** — if AGENTS.md changes, ALL
    entry points must be checked for consistency
 5. **Never use cached/memorized versions** — always verify against
    official release pages before claiming a version number

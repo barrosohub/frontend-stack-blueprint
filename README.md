@@ -2,7 +2,7 @@
 
 > **The canonical frontend stack reference for AI coding agents.**
 
-[![Version](https://img.shields.io/badge/version-3.3.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.4.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -72,8 +72,9 @@ A **public repository** that serves as the **single source of truth** for modern
 │                 Iconoir (alternative)                        │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
-│  TARGETS (opt)  Browser · Workers Assets/Platform · Pages    │
-│                 Vercel · Electron · Tauri · PWA              │
+│  DEPLOY #1      Cloudflare Workers Static Assets (mandatory) │
+│  TARGETS (opt)  Browser · Workers Platform · Pages (existing)│
+│                 Vercel (on request) · Electron · Tauri · PWA │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -81,18 +82,16 @@ A **public repository** that serves as the **single source of truth** for modern
 
 ## For AI Agents
 
-This repository provides multiple entry points optimized for different coding agents:
+This repository provides a canonical `AGENTS.md` plus a small set of generated entry points:
 
-| File                                                                                       | Agent           | Purpose                               |
-| ------------------------------------------------------------------------------------------ | --------------- | ------------------------------------- |
-| [`CLAUDE.md`](CLAUDE.md)                                                                   | Claude Code     | Full entry point with deep-dive links |
-| [`AGENTS.md`](AGENTS.md)                                                                   | Universal       | AGENTS.md standard (compact)          |
-| [`.cursor/rules/frontend-stack-blueprint.mdc`](.cursor/rules/frontend-stack-blueprint.mdc) | Cursor IDE      | Cursor rules (modern format)          |
-| [`.cursorrules`](.cursorrules)                                                             | Cursor (legacy) | Legacy format (kept for compat)       |
-| [`llms.txt`](llms.txt)                                                                     | Any LLM         | Structured index                      |
-| [`llms-full.txt`](llms-full.txt)                                                           | Any LLM         | Complete stack in one file            |
-| [`stack.yaml`](stack.yaml)                                                                 | Tooling         | Machine-readable manifest             |
-| [`.github/copilot-instructions.md`](.github/copilot-instructions.md)                       | GitHub Copilot  | Repository-level instructions         |
+| File                                                                                       | Agent                      | Purpose                                              |
+| ------------------------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------- |
+| [`AGENTS.md`](AGENTS.md)                                                                   | Universal (canonical root) | AGENTS.md standard; Copilot, Codex, Cursor, and more |
+| [`CLAUDE.md`](CLAUDE.md)                                                                   | Claude Code                | One-line `@AGENTS.md` import                         |
+| [`.cursor/rules/frontend-stack-blueprint.mdc`](.cursor/rules/frontend-stack-blueprint.mdc) | Cursor IDE                 | Cursor rules (modern format)                         |
+| [`llms.txt`](llms.txt)                                                                     | Any LLM                    | Structured index                                     |
+| [`llms-full.txt`](llms-full.txt)                                                           | Any LLM                    | Complete stack in one file                           |
+| [`stack.yaml`](stack.yaml)                                                                 | Tooling                    | Machine-readable manifest                            |
 
 The agent-native contract is not a project generator. It adds validated schemas,
 capability profiles, a consumer skill, conformance reports, and golden evals so an
@@ -104,12 +103,14 @@ catalog. Start with [`guides/agent-consumption.md`](guides/agent-consumption.md)
 **Claude Code** — Add to your project's `CLAUDE.md`:
 
 ```
-@../frontend-stack-blueprint/CLAUDE.md
+@../frontend-stack-blueprint/AGENTS.md
 ```
 
-**GitHub Copilot** — The repo includes `.github/copilot-instructions.md` which Copilot reads automatically. You can also reference `AGENTS.md`.
+This repository's own `CLAUDE.md` is the one-line `@AGENTS.md` import, which keeps older Claude Code sessions working.
 
-**Cursor** — The repo includes `.cursor/rules/*.mdc` (modern) and `.cursorrules` (legacy). Cursor auto-reads project rules from `.cursor/rules/`.
+**GitHub Copilot, Codex, and other AGENTS.md readers** — They read the root `AGENTS.md` automatically.
+
+**Cursor** — The repo includes `.cursor/rules/*.mdc`, which Cursor auto-reads from `.cursor/rules/`, and also reads `AGENTS.md`.
 
 **Any Agent** — Point the agent to `llms-full.txt` for complete context, or load
 [`skills/apply-frontend-blueprint/SKILL.md`](skills/apply-frontend-blueprint/SKILL.md)
@@ -143,8 +144,7 @@ not required dependencies.
 frontend-stack-blueprint/
 │
 ├── 📋 Entry Points (Tier 0)
-│   ├── CLAUDE.md / AGENTS.md / .cursor/rules/*.mdc
-│   ├── .cursorrules (legacy) / .github/copilot-instructions.md
+│   ├── AGENTS.md (canonical) / CLAUDE.md (@AGENTS.md) / .cursor/rules/*.mdc
 │   ├── llms.txt / llms-full.txt
 │   ├── stack.yaml / agent-contract.json
 │   └── schemas/ / profiles/ / blueprint.config.example.json
@@ -233,7 +233,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for history.
 See [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for guidelines on proposing additions, removals, and upgrades.
 
 > **⚠️ Note on entry point sync:** Multiple files duplicate stack rules
-> (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/*.mdc`, `llms-full.txt`). When
+> (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`). When
 > updating rules, ensure all entry points are updated consistently.
 
 ---

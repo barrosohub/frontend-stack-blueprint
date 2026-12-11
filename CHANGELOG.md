@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] — 2026-12-11
+
+### Added
+
+- **Cloudflare-First Deployment Policy (ADR-031):** Cloudflare Workers Static Assets (with `@cloudflare/vite-plugin` when a Worker runtime is needed) is now the mandatory, top-priority default deployment target for every web front-end, via `foundation.cloudflare-first` in `agent-contract.json`, `stack.yaml` (`mandatory-default-top-priority`), `targets/`, `rationale/cloudflare-pages-vs-vercel.md`, and every entry point. Cloudflare Pages is for existing projects only; Vercel, Netlify, or other hosts need an explicit developer request or a recorded constraint that rules Cloudflare out.
+- [ADR-031](docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md) and a required "Cloudflare-First Deployment Policy" parity term in `scripts/check-blueprint.mjs`.
+- Integrity checks that `CLAUDE.md` is exactly `@AGENTS.md` and that the removed legacy entry points do not return.
+
+### Changed
+
+- **Entry points streamlined:** `AGENTS.md` is the canonical root entry point (now also carrying the "Agent skills" pointers and the build-and-test reference formerly only in `CLAUDE.md`); `CLAUDE.md` is a one-line `@AGENTS.md` import; the generated Agent-Native Contract now covers four files (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`). `README.md`, `CONTEXT.md`, `stack/STACK.md`, guides, rationale, and the maintenance skill were updated to match.
+- **CI:** `blueprint-integrity.yml` now runs on `pull_request` and manual `workflow_dispatch` (no duplicate run on merge), adds `concurrency` with `cancel-in-progress`, enables the pnpm cache in `actions/setup-node`, and pins pnpm `12.29.0` and `@google/design.md` `0.5.0`. `packageManager`, `pnpm-lock.yaml`, `stack.yaml`, and all docs follow the new pins.
+- **Dependabot:** npm and github-actions schedules changed from weekly to monthly.
+- `templates/DESIGN.example.md` places Motion before Components, matching the section order `@google/design.md` `0.5.0` expects (lint now reports 0 warnings); `stack/design-system.md` documents the order.
+- Prettier-normalized `AGENTS.md`.
+- Roadmap: Extended Targets moved to v3.5.0.
+
+### Removed
+
+- `.cursorrules` (legacy Cursor format; `.cursor/rules/*.mdc` and `AGENTS.md` remain) and `.github/copilot-instructions.md` (Copilot reads `AGENTS.md`).
+
 ## [3.3.0] — 2026-12-11
 
 ### Added

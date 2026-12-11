@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Workers Static Assets vs Pages vs Vercel"
-updated: "2026-07-30"
+updated: "2026-12-11"
 tier: 3
 ---
 
@@ -8,9 +8,11 @@ tier: 3
 
 ## Decision
 
-Use Workers Static Assets for new Cloudflare frontend projects. Keep Cloudflare
-Pages supported for existing projects and explicit Git-integrated static flows.
-Keep Vercel as an approved alternative.
+Cloudflare is the mandatory #1 deployment platform for every web front-end
+(Cloudflare-First Deployment Policy, ADR-031): use Workers Static Assets, plus
+`@cloudflare/vite-plugin` when a Worker runtime is needed. Keep Cloudflare Pages
+supported for existing projects only. Vercel, Netlify, and other hosts are used
+only on explicit developer request or a recorded constraint that rules Cloudflare out.
 
 ## Reasons
 
@@ -28,7 +30,7 @@ Keep Vercel as an approved alternative.
 
 | Dimension | Workers Static Assets | Cloudflare Pages | Vercel |
 | --- | --- | --- | --- |
-| Blueprint status | New Cloudflare default | Existing/explicit supported | Alternative |
+| Blueprint status | Mandatory #1 default | Existing projects only | Explicit request only |
 | Optional request runtime | Worker | Pages Functions | Vercel Functions |
 | CLI path | Wrangler | Wrangler | Vercel CLI |
 | Use when explicitly requested | ✅ | ✅ | ✅ |
@@ -37,12 +39,12 @@ Keep Vercel as an approved alternative.
 
 If the project needs cloud frontend hosting:
 
-1. Use Workers Static Assets for a new Cloudflare project
+1. Use Workers Static Assets for every new web project
 2. Keep an existing Pages project unless migration has an approved benefit
-3. Use Pages or Vercel when the developer explicitly requests them
+3. Use Pages, Vercel, Netlify, or another host only when the developer explicitly requests it or a recorded constraint rules Cloudflare out
 4. Keep all choices in `targets/`, not in the mandatory core stack
 
 ## Status
 
-Workers Static Assets is the new-project Cloudflare default. Pages and Vercel
-remain approved, supported targets.
+Workers Static Assets is the mandatory #1 default. Pages (existing projects) and
+Vercel (explicit request) remain supported.

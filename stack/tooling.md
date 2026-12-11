@@ -1,6 +1,6 @@
 ---
 title: "Tooling"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 1
 ---
@@ -16,7 +16,7 @@ optionality.
 | Attribute   | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Role        | Priority Node.js package manager                                |
-| Min Version | ≥12.0 (`12.26.0`)                                               |
+| Min Version | ≥12.0 (`12.29.0`)                                               |
 | Status      | ⭐ Default                                                      |
 | Provision   | `pnpm/action-setup` in CI; Corepack only when bundled with Node |
 | Add         | `pnpm add <package>`                                            |
@@ -30,9 +30,9 @@ optionality.
 - `npm` remains compatible, but it is not the primary instruction set
 - If official docs show `npx <pkg>@<validated-major> ...`, translate that to `pnpm dlx <pkg>@<validated-major> ...`
 - If the package is already installed locally, use `pnpm exec <bin>` instead of `pnpm dlx`
-- Pin `packageManager` to `pnpm@12.26.0` and require pnpm ≥12.0
+- Pin `packageManager` to `pnpm@12.29.0` and require pnpm ≥12.0
 - Corepack is no longer bundled with Node.js 25+. If it is absent, install pnpm
-  through the official standalone installer or `npm install --global pnpm@12.26.0`
+  through the official standalone installer or `npm install --global pnpm@12.29.0`
 - In GitHub Actions, use `pnpm/action-setup` before `actions/setup-node`
 
 ## Native-Speed Tooling

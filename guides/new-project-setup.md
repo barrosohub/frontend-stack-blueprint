@@ -1,6 +1,6 @@
 ---
 title: "New Project Setup"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 2
 ---
@@ -22,8 +22,8 @@ Do not scaffold with Create React App, Next.js, webpack, Rspack, or Parcel.
 
 ```bash
 node --version  # Verify >=22.22
-# If Corepack is available: corepack use pnpm@12.26.0
-# Otherwise use the official pnpm installer or: npm install -g pnpm@12.26.0
+# If Corepack is available: corepack use pnpm@12.29.0
+# Otherwise use the official pnpm installer or: npm install -g pnpm@12.29.0
 pnpm --version
 pnpm create vite@9.4.0 my-project --template react-ts
 cd my-project
@@ -151,7 +151,7 @@ cross-screen consistency, or will use agents to generate and modify UI.
 3. Pin the pre-1.0 CLI exactly:
 
 ```bash
-pnpm add -D @google/design.md@0.4.0
+pnpm add -D @google/design.md@0.5.0
 ```
 
 4. Add scripts to `package.json`:
@@ -298,9 +298,9 @@ a terminal, collaborative state, or PDF viewing:
 
 Only if needed:
 
-- New Cloudflare frontend → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md), [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md), [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md), and [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json) (add `@cloudflare/vite-plugin@^1.72.0` when combining Vite 8 with a Worker entry point)
-- Existing/explicit Pages project → see [Cloudflare Pages](../targets/cloudflare-pages.md)
-- Cloud frontend hosting (secondary) → see [targets/vercel.md](../targets/vercel.md)
+- Web frontend hosting (mandatory #1 default, Cloudflare-First Deployment Policy) → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md), [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md), [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md), and [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json) (add `@cloudflare/vite-plugin@^1.72.0` when combining Vite 8 with a Worker entry point)
+- Existing Pages project only → see [Cloudflare Pages](../targets/cloudflare-pages.md)
+- Vercel (explicit request or recorded Cloudflare non-fit only) → see [targets/vercel.md](../targets/vercel.md)
 - Neither Cloudflare target implies D1, KV, R2, Hyperdrive, or Workers runtime bindings unless product capabilities require them
 - Desktop → see [targets/electron.md](../targets/electron.md) or [targets/tauri.md](../targets/tauri.md)
 - PWA → see [targets/pwa.md](../targets/pwa.md)

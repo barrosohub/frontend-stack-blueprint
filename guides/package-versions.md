@@ -1,6 +1,6 @@
 ---
 title: "Package Versions"
-version: "3.3.0"
+version: "3.4.0"
 updated: "2026-12-11"
 tier: 2
 ---
@@ -40,7 +40,7 @@ platform, or complex state matrix. See
 
 | Tool    | Policy              | Notes                                             |
 | ------- | ------------------- | ------------------------------------------------- |
-| pnpm    | Priority            | ≥12 (`12.26.0`); provision explicitly when needed |
+| pnpm    | Priority            | ≥12 (`12.29.0`); provision explicitly when needed |
 | Node.js | Default runtime     | 26 LTS; minimum `>=22.22`                         |
 | Bun     | Alternative runtime | ≥1.0; approved runtime alternative only           |
 
@@ -82,7 +82,7 @@ platform, or complex state matrix. See
 
 | Package             | Spec    | Current (2026-12-11) | Install                   |
 | ------------------- | ------- | -------------------- | ------------------------- |
-| `@google/design.md` | pre-1.0 | 0.4.0                | `@google/design.md@0.4.0` |
+| `@google/design.md` | pre-1.0 | 0.5.0                | `@google/design.md@0.5.0` |
 
 Pin this tooling exactly while the specification is pre-1.0. Use the
 cross-platform `designmd` binary and install it only when the project activates

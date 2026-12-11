@@ -1,7 +1,7 @@
 ---
 title: "Why DESIGN.md"
-version: "1.7.0"
-updated: "2026-07-13"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 3
 ---
 
@@ -31,7 +31,7 @@ repository root. It becomes the source of truth for design intent and source
 token values. Tailwind 4 tokens are generated from it, while Radix UI and
 shadcn/ui continue to provide accessible component foundations.
 
-The blueprint ships an example template and pins `@google/design.md` to `0.4.0`
+The blueprint ships an example template and pins `@google/design.md` to `0.5.0`
 when the convention is activated.
 
 ## Why It Fits

@@ -1,7 +1,7 @@
 ---
 title: "Why Agent-Native Contracts"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 3
 ---
 
@@ -13,7 +13,7 @@ tier: 3
 
 ## Context
 
-The blueprint had strong narrative guidance and seven agent entry points, but each
+The blueprint had strong narrative guidance and seven agent entry points (streamlined to four generated ones in `3.4.0`), but each
 consumer still had to infer project shape, applicable requirements, and proof of
 completion. That creates three failure modes: optional capabilities become blanket
 dependencies, repeated instructions drift across tools, and agents report success
@@ -71,7 +71,7 @@ portable, and usable in private repositories without uploading source or metadat
 - Agents receive a deterministic path from context to profiles, plan, changes, and
   verification.
 - Optional capabilities stay explicit and reviewable.
-- Seven entry points share a generated source instead of copy-pasted policy.
+- Four generated entry points share a generated source (`CLAUDE.md` imports `AGENTS.md`) instead of copy-pasted policy.
 - Consumers can audit adoption incrementally with owned, expiring exceptions.
 - Golden scenarios make interpretation regressions visible.
 

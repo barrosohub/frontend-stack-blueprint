@@ -1,7 +1,7 @@
 ---
 title: "Template: GitHub Actions Production CI"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -42,7 +42,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 12.26.0
+          version: 12.29.0
           run_install: false
 
       - name: Set up Node.js

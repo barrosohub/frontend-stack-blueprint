@@ -36,7 +36,6 @@ if (version !== packageVersion || version !== contractVersion) {
 
 const versionSurfaces = [
   ["README.md", `version-${version}-blue.svg`],
-  ["CLAUDE.md", `# Frontend Stack Blueprint v${version}`],
   ["llms-full.txt", `FRONTEND STACK BLUEPRINT v${version} (${updated})`],
   ["llms-full.txt", `VERSION: ${version} | DATE: ${updated}`],
   ["backlog/ROADMAP.md", `## Current: v${version} (${updated})`],
@@ -47,14 +46,21 @@ for (const [path, expected] of versionSurfaces) {
 }
 
 const agentEntryPoints = [
-  "CLAUDE.md",
   "AGENTS.md",
-  ".cursorrules",
   ".cursor/rules/frontend-stack-blueprint.mdc",
-  ".github/copilot-instructions.md",
   "llms.txt",
   "llms-full.txt",
 ];
+
+// CLAUDE.md is a one-line pointer: Claude Code imports AGENTS.md through it.
+if (read("CLAUDE.md").trim() !== "@AGENTS.md") {
+  failures.push("CLAUDE.md: must contain only the `@AGENTS.md` import");
+}
+for (const removed of [".cursorrules", ".github/copilot-instructions.md"]) {
+  if (existsSync(resolve(root, removed))) {
+    failures.push(`${removed}: removed legacy entry point must not return`);
+  }
+}
 
 const parityTerms = [
   "Advanced Capabilities",
@@ -62,6 +68,7 @@ const parityTerms = [
   "Production Reliability",
   "Agent-Native Contract",
   "Vite-First Build Policy",
+  "Cloudflare-First Deployment Policy",
 ];
 
 for (const path of agentEntryPoints) {
@@ -172,6 +179,8 @@ const requiredFiles = [
   "docs/adr/0002-frontend-stack-3-modernization.md",
   "docs/adr/0003-cloudflare-2026-ecosystem-expansion.md",
   "docs/adr/0004-vite-first-native-speed-tooling.md",
+  "docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md",
+  "CLAUDE.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];
 

@@ -14,11 +14,8 @@ if (!new Set(["--write", "--check"]).has(mode)) {
 }
 
 const targets = [
-  "CLAUDE.md",
   "AGENTS.md",
-  ".cursorrules",
   ".cursor/rules/frontend-stack-blueprint.mdc",
-  ".github/copilot-instructions.md",
   "llms.txt",
   "llms-full.txt",
 ];

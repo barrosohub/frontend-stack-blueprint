@@ -2,7 +2,7 @@
 
 ## Current State
 
-Frontend Stack Blueprint 3.3 is a documentation-and-contract repository, not an
+Frontend Stack Blueprint 3.4 is a documentation-and-contract repository, not an
 application starter. `stack.yaml` and `agent-contract.json` are canonical machine
 surfaces; generated blocks in agent entry points must remain synchronized.
 
@@ -12,6 +12,7 @@ surfaces; generated blocks in agent entry points must remain synchronized.
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and ESLint 10 form the baseline toolchain.
+- Agent entry points: `AGENTS.md` is canonical; `CLAUDE.md` is the one-line `@AGENTS.md` import; the Agent-Native Contract is generated into `AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, and `llms-full.txt`.
 - Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
   mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,
   Create React App, and Next.js are banned without a time-boxed waiver, and SSR
@@ -25,7 +26,7 @@ surfaces; generated blocks in agent entry points must remain synchronized.
 - Prisma 7 (`prisma@^7.10.1`) remains the optional ORM default until Prisma 8 or
   Drizzle 1.0 reach GA.
 - Workers Static Assets (`@cloudflare/vite-plugin@^1.72.0` when a Worker runtime
-  applies) is the default for new Cloudflare frontend deployments; Hyperdrive,
+  applies) is the mandatory #1 deployment target for every web frontend (Cloudflare-First Deployment Policy, ADR-031); Hyperdrive,
   Turnstile, Images, Stream, AI Gateway, Web Analytics, and Workers-only
   capabilities (`targets/cloudflare-platform-capabilities.md`) are strictly
   capability-gated GA extensions. Existing Cloudflare Pages projects remain

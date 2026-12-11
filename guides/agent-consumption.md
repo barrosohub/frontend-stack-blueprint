@@ -1,7 +1,7 @@
 ---
 title: "Agent-Native Consumption"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -70,7 +70,7 @@ when the client can load repository skills. Otherwise give the agent
 agent must inspect first, present Impact Preflight, preserve project-local rules,
 apply only authorized changes, and rerun both project checks and conformance.
 
-Generated sections in the seven agent entry points are owned by
+Generated sections in the four agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`) are owned by
 `agent-contract.json`. Update the contract and run `pnpm generate:agents`; do not
 edit those blocks by hand.
 

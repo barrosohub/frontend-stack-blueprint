@@ -1,4 +1,4 @@
-FRONTEND STACK BLUEPRINT v3.3.0 (2026-12-11)
+FRONTEND STACK BLUEPRINT v3.4.0 (2026-12-11)
 Agnostic — applies to ANY frontend project.
 Repository: https://github.com/barrosohub/frontend-stack-blueprint
 Audience: external coding agents consuming this repo as stack reference.
@@ -12,7 +12,7 @@ LANGUAGE, TOOLING & RUNTIME:
   TypeScript ≥7 (strict mode, no `any`, use unknown + type guards)
   React ≥19.2.9 (function product components; class Error Boundaries allowed)
   pnpm ≥12 (priority package manager)
-  → Pin pnpm 12.26.0; use Corepack only when bundled, otherwise install pnpm explicitly
+  → Pin pnpm 12.29.0; use Corepack only when bundled, otherwise install pnpm explicitly
   → Use `pnpm add`, `pnpm add -D`, `pnpm exec`, and `pnpm dlx`
   Node.js 26 LTS default (minimum >=22.22, required by the Vite 8 / React Router 8 baseline)
   Bun ≥1 (alternative runtime only)
@@ -151,7 +151,7 @@ DESIGN.md DESIGN CONTRACT (PROVISIONAL, OPTIONAL):
   Canonical term: DESIGN.md Design Contract
   Root DESIGN.md carries product visual intent and source token values
   → Activate only for an explicit brand, multi-screen consistency, or agent-generated UI need
-  → Specification is pre-1.0; pin @google/design.md exactly to 0.4.0
+  → Specification is pre-1.0; pin @google/design.md exactly to 0.5.0
   → Use the cross-platform `designmd` binary in package scripts
   → Validate before exporting Tailwind 4 tokens to src/app/design-tokens.css
   → Never hand-edit generated design-tokens.css or ship the starter template unchanged
@@ -335,8 +335,9 @@ RULES FOR AGENTS
 25. **Control async lifecycle** — cancellation, timeout, bounded retry, recovery
 26. **Declare compatibility** — explicit browser/runtime matrix and progressive fallbacks
 27. **Operate releases** — preview smoke, immutable release identity, privacy, rollout, rollback
-28. **Vite-First** — build, dev-serve, and test every web UI with Vite ≥8 + Vitest; no other bundler or non-Vite meta-framework without a recorded waiver
-29. **Native speed** — prefer GA Rust/native tooling; keep pre-1.0 tools under evaluation
+28. **Cloudflare-First** — deploy every web front-end to Cloudflare Workers Static Assets by default; other hosts only on explicit request or a recorded Cloudflare non-fit
+29. **Vite-First** — build, dev-serve, and test every web UI with Vite ≥8 + Vitest; no other bundler or non-Vite meta-framework without a recorded waiver
+30. **Native speed** — prefer GA Rust/native tooling; keep pre-1.0 tools under evaluation
 
 ================================================================================
 BANNED TECHNOLOGIES
@@ -362,16 +363,16 @@ react-scripts (Create React App) → Use pnpm create vite
 next.js → Use a Vite SPA or Vite-based SSR (React Router 8 framework mode)
 
 ================================================================================
-DEPLOYMENT TARGETS (optional — only when project requires)
+DEPLOYMENT TARGETS (Cloudflare-First Deployment Policy — Cloudflare is the mandatory #1 web target)
 ================================================================================
 
 1. ALWAYS start with the stack core
 2. ONLY consult targets/ if the project requires it
-3. Project doesn't specify where it runs → Browser target by default
+3. Project doesn't specify where it runs → Browser target for the runtime, Cloudflare Workers Static Assets for hosting
 4. Every target inherits the applicable Production Reliability profile
-5. New Cloudflare project → use Workers Static Assets
-6. Existing Pages project → keep Pages unless migration has an approved runtime benefit
-7. Project explicitly requests Vercel or Cloudflare is not a fit → use Vercel
+5. Any web front-end needing hosting → Cloudflare Workers Static Assets (mandatory #1 default; add `@cloudflare/vite-plugin` when a Worker runtime is needed)
+6. Existing Pages project → keep Pages unless migration has an approved runtime benefit; never choose Pages for a new project
+7. Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out
 8. Project asks for desktop/mobile/PWA → consult relevant target
 9. Ambiguous context → ASK the developer. NEVER guess.
 
@@ -381,18 +382,18 @@ BROWSER (default):
   Test Chromium, Firefox, and WebKit unless the product contract defines another matrix.
   Require preview smoke, security/cache headers, release identity, and rollback.
 
-CLOUDFLARE WORKERS STATIC ASSETS (default Cloudflare target):
-  Deploy built frontend output via `wrangler.jsonc` when cloud hosting is needed and provider is unspecified.
+CLOUDFLARE WORKERS STATIC ASSETS (mandatory #1 default — Cloudflare-First Deployment Policy):
+  Deploy built frontend output via `wrangler.jsonc` whenever hosting is needed and the provider is unspecified.
   → Static-only: `pnpm build && pnpm exec wrangler deploy`
   → With Worker runtime/API: add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA), use `wrangler preview` for branch previews protected by Cloudflare Access, and enable Workers Observability/Traces (OTel)
   → Workers-only GA extensions (DO SQLite, Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers): see targets/cloudflare-platform-capabilities.md
   Does not automatically imply D1, KV, R2, or Workers runtime bindings unless product capabilities require them.
 
-CLOUDFLARE PAGES (existing/explicit):
+CLOUDFLARE PAGES (existing projects only):
   Supported for existing Pages projects or when explicitly requested (`pnpm dlx wrangler@4 pages deploy dist`).
 
-VERCEL (secondary cloud frontend target):
-  Use when explicitly requested or when Cloudflare is not the right fit.
+VERCEL (secondary; never the default):
+  Use only when explicitly requested or when a recorded constraint rules Cloudflare out (same rule for Netlify).
   Typical CLI path: `pnpm dlx vercel@68`
 
 ELECTRON (desktop — JS-only team, max compatibility):
@@ -442,13 +443,13 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 ================================================================================
-VERSION: 3.3.0 | DATE: 2026-12-11 | SCHEMA: stack.yaml
+VERSION: 3.4.0 | DATE: 2026-12-11 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.3.0`. Canonical machine sources:
+Blueprint `3.4.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -458,6 +459,7 @@ Foundations:
 - Activate only profiles and capabilities supported by explicit project evidence.
 - Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
 - Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
+- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

@@ -214,7 +214,7 @@ try {
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     2,
-    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.3\.0/,
+    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.4\.0/,
   );
 
   check(

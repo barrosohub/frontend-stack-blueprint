@@ -98,6 +98,11 @@ Avoid mixing several depth systems without a product reason.
 Explain the corner, border, and silhouette language. Use the rounded token scale
 consistently across interactive elements and containers.
 
+## Motion
+
+Define duration, easing, and reduced-motion behavior only when motion is part of
+the product identity. Otherwise prefer restrained state transitions.
+
 ## Components
 
 Document visual behavior for the product's most important primitives and their
@@ -118,8 +123,3 @@ interaction behavior.
 Accessibility requirements override aesthetic preferences. Preserve visible
 focus, usable target sizes, reduced-motion behavior, semantic structure, and
 contrast in every component state.
-
-## Motion
-
-Define duration, easing, and reduced-motion behavior only when motion is part of
-the product identity. Otherwise prefer restrained state transitions.

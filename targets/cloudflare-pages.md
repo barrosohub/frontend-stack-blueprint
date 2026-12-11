@@ -1,14 +1,14 @@
 ---
 title: "Cloudflare Pages Target"
-version: "2.0.0"
-updated: "2026-07-30"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 2
 target: "cloudflare-pages"
 ---
 
 # Cloudflare Pages Target
 
-> Supported target for existing Pages projects and explicit Git-integrated static deployments.
+> Supported only for existing Pages projects and explicit Git-integrated static requests. New web front-ends use [Workers Static Assets](cloudflare-workers-static-assets.md) (Cloudflare-First Deployment Policy).
 
 ## When to Use
 

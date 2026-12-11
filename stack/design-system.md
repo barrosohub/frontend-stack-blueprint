@@ -1,7 +1,7 @@
 ---
 title: "DESIGN.md Design Contract"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.4.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -61,7 +61,7 @@ choosing a new visual direction.
 - Start from [the blueprint template](../templates/DESIGN.example.md), but
   never ship the template unchanged.
 - Use the canonical section order: Overview, Colors, Typography, Layout,
-  Elevation & Depth, Shapes, Components, Do's and Don'ts.
+  Elevation & Depth, Shapes, Motion (optional), Components, Do's and Don'ts. `@google/design.md` `0.5.0` warns when Motion follows Do's and Don'ts.
 - Preserve unknown sections and extension tokens. The alpha specification is
   intentionally extensible.
 - Use concrete visual references and product-specific rationale instead of
@@ -113,7 +113,7 @@ the hosted tool, its account, or its MCP server.
 Pin the alpha CLI exactly so validation does not change unexpectedly:
 
 ```bash
-pnpm add -D @google/design.md@0.4.0
+pnpm add -D @google/design.md@0.5.0
 ```
 
 Use the cross-platform `designmd` binary in package scripts:
@@ -183,7 +183,7 @@ non-zero exit code.
 
 ## Stability Policy
 
-- Current verified CLI: `@google/design.md` `0.4.0` on 2026-12-06.
+- Current verified CLI: `@google/design.md` `0.5.0` on 2026-12-11.
 - Current format version: `alpha`.
 - Pin the exact reviewed CLI in CI and package scripts while the format is pre-1.0.
 - Re-evaluate the schema, exporter, and migration impact before every CLI bump.
