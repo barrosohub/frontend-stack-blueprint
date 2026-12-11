@@ -1,13 +1,25 @@
 ---
 title: "Migration Paths"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
 # Migration Paths
 
 > How to migrate from common legacy setups to the Frontend Stack Blueprint.
+
+## Blueprint 3.2 → 3.3
+
+1. **Vite-First Build Policy:** confirm Vite ≥8 is the only bundler and Vitest
+   the unit runner. Remove `webpack`, `@rspack/*`, `@rsbuild/core`, `parcel`,
+   `react-scripts`, and `next` direct dependencies, or record a time-boxed
+   `core.no-banned-packages` waiver with explicit developer approval.
+2. **Native-Speed Tooling Policy:** remove `@vitejs/plugin-react-oxc` in favor
+   of `@vitejs/plugin-react` 6 (Oxc-based) and drop any esbuild minifier
+   override so Vite 8 uses Oxc and Lightning CSS.
+3. **Patch refresh:** follow [package-versions.md](package-versions.md) (Vite
+   `8.4.2`, React Router `8.5.4`, Playwright `1.66.0`, MSW `3.0.10`, and the rest).
 
 ## Blueprint 3.0 → 3.1
 
@@ -86,6 +98,32 @@ Land runtime/config prerequisites first, then tools, then optional capability ch
    { "dev": "vite", "build": "vite build", "preview": "vite preview" }
    ```
 7. Remove CRA-specific env vars (`REACT_APP_` → `VITE_`)
+
+## From webpack / Rspack / Parcel → Vite
+
+1. Scaffold a reference app with `pnpm create vite@9.4.0 ref --template react-ts`
+   and compare `vite.config.ts` and `index.html`.
+2. Remove the old bundler, its CLI, dev server, and loaders/plugins.
+3. Move the HTML entry to the root `index.html` with a module script tag.
+4. Replace loaders with Vite-native handling (CSS, assets, JSON, Wasm) and
+   plugins (`@vitejs/plugin-react`, `@tailwindcss/vite`).
+5. Rename `process.env.*` client variables to `import.meta.env.VITE_*`.
+6. Replace aliases with `resolve.tsconfigPaths: true` or subpath imports.
+7. Run typecheck, lint, Vitest, `vite build`, and E2E before removing the old
+   pipeline.
+
+## From Next.js → Vite
+
+1. Classify the app: client-rendered pages become a Vite SPA with TanStack
+   Router or React Router; real SSR/SSG needs become React Router 8 framework
+   mode (Vite-based).
+2. Move route files to the chosen router and replace `next/link`, `next/image`,
+   and `next/navigation` with router and platform equivalents.
+3. Move API routes to a Worker/BFF (`@cloudflare/vite-plugin`) or the existing
+   backend; keep `fetch` + Zod boundaries.
+4. Replace `NEXT_PUBLIC_*` with `VITE_*` and re-check the CSP.
+5. Migrate behind a parallel preview with tested rollback; keep a time-boxed
+   waiver only while the migration runs.
 
 ## From Jest → Vitest
 

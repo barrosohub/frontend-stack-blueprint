@@ -1,13 +1,19 @@
 ---
 title: "Roadmap"
-version: "3.2.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v3.2.0 (2026-12-06)
+## Current: v3.3.0 (2026-12-11)
+
+- [x] **Vite-First Build Policy (`ADR-030`):** Vite ≥8 (Rolldown + Oxc) + Vitest is the mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel, Create React App, and Next.js are banned without a time-boxed waiver
+- [x] **Native-Speed Tooling Policy:** GA Rust/native tooling preferred on the build and test critical path; pre-1.0 tools gated in under-evaluation
+- [x] **Version audit:** stable patch refreshes, `package-versions.md` drift fixed, and a tracked [2027 horizon](under-evaluation.md#2027-horizon)
+
+## Previous: v3.2.0 (2026-12-06)
 
 - [x] **Icon library option:** Added **Iconoir** (`iconoir-react` `7.12.2`, MIT, 1,383 icons / 1,671 SVGs including solid variants) as an approved alternative icon library alongside Phosphor and Tabler (Lucide stays default)
 
@@ -60,7 +66,7 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v3.3.0 — Extended Targets
+### v3.4.0 — Extended Targets
 
 - [ ] Mobile WebView target documentation
 - [ ] React Native / Expo evaluation
@@ -82,6 +88,15 @@ rather than executable application boilerplate.
 - [ ] Evaluate tsrs, Oxlint + Oxfmt (with Biome), Vite+, fate, and Void in the
       order and with the gates set by the
       [tooling and data evaluation protocol](../docs/research/2026-11-tooling-and-data-evaluation.md)
+
+### 2027 Horizon
+
+- [ ] Adopt Vite 9 after GA, fixture migration, and plugin support (allow-list `server.fs` default)
+- [ ] Promote Oxfmt/Oxlint or Vite+ only after Oxfmt 1.0 and a recorded parity run
+- [ ] Move TypeScript to 7.1 and tsrs to stable when both are GA
+- [ ] Keep Node.js 26 LTS as default until Node.js 27 enters Active LTS (expected October 2027)
+- [ ] Bump pnpm and `@google/design.md` together with their CI pins in one reviewed change
+- [ ] Track criteria in [under-evaluation](under-evaluation.md#2027-horizon)
 
 ## Principles for Evolution
 

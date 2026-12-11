@@ -1,6 +1,6 @@
 ---
 title: "Why Tailwind CSS"
-updated: "2026-02-28"
+updated: "2026-12-11"
 tier: 3
 ---
 
@@ -16,8 +16,9 @@ Tailwind CSS ≥4 as the sole styling solution. No CSS-in-JS.
 2. **No runtime cost** — All CSS generated at build time. Zero JavaScript overhead.
 3. **Design consistency** — Built-in design tokens (spacing, colors, typography) enforce consistency.
 4. **AI-compatible** — LLMs generate excellent Tailwind code. Training data is abundant.
-5. **v4 improvements** — CSS-first config, automatic content detection, faster builds.
-6. **Ecosystem** — shadcn/ui, cn() pattern, community plugins.
+5. **v4 improvements** — CSS-first config, automatic content detection, and the Rust-based Oxide engine with Lightning CSS for native-speed builds (Native-Speed Tooling Policy).
+6. **Vite-native** — Integrates through the first-party `@tailwindcss/vite` plugin, aligned with the Vite-First Build Policy.
+7. **Ecosystem** — shadcn/ui, cn() pattern, community plugins.
 
 ## Alternatives Considered
 

@@ -61,6 +61,7 @@ const parityTerms = [
   "DESIGN.md Design Contract",
   "Production Reliability",
   "Agent-Native Contract",
+  "Vite-First Build Policy",
 ];
 
 for (const path of agentEntryPoints) {
@@ -83,6 +84,7 @@ const operationalParityTerms = [
   "pnpm ≥12",
   "Node.js 26 LTS",
   "Workers Static Assets",
+  "Native-Speed Tooling Policy",
 ];
 
 for (const path of operationalEntryPoints) {
@@ -101,6 +103,11 @@ const bannedTerms = [
   "dayjs",
   "formik",
   "yup",
+  "webpack",
+  "rspack",
+  "parcel",
+  "react-scripts",
+  "next.js",
 ];
 
 for (const path of operationalEntryPoints) {
@@ -164,6 +171,8 @@ const requiredFiles = [
   "docs/research/2026-12-stack-refresh.md",
   "docs/adr/0002-frontend-stack-3-modernization.md",
   "docs/adr/0003-cloudflare-2026-ecosystem-expansion.md",
+  "docs/adr/0004-vite-first-native-speed-tooling.md",
+  "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];
 
 for (const path of requiredFiles) {
@@ -247,6 +256,14 @@ const stalePatterns = [
   { label: "Temporal Stage 3", regex: /\bStage 3\b/ },
   { label: "automatic Zustand replacement", regex: /will replace Zustand/i },
   { label: "bare JSX.Element", regex: /(?<!React\.)\bJSX\.Element\b/ },
+  {
+    label: "deprecated @vitejs/plugin-react-oxc install",
+    regex: /(?:pnpm add|npm install|install:)[^\n]*@vitejs\/plugin-react-oxc/,
+  },
+  {
+    label: "esbuild minifier on Vite 8",
+    regex: /minify:\s*["']esbuild["']/,
+  },
 ];
 
 for (const relPath of staleScanFiles) {

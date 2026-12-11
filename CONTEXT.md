@@ -2,7 +2,7 @@
 
 ## Current State
 
-Frontend Stack Blueprint 3.2 is a documentation-and-contract repository, not an
+Frontend Stack Blueprint 3.3 is a documentation-and-contract repository, not an
 application starter. `stack.yaml` and `agent-contract.json` are canonical machine
 surfaces; generated blocks in agent entry points must remain synchronized.
 
@@ -12,6 +12,11 @@ surfaces; generated blocks in agent entry points must remain synchronized.
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and ESLint 10 form the baseline toolchain.
+- Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
+  mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,
+  Create React App, and Next.js are banned without a time-boxed waiver, and SSR
+  must stay Vite-based. The Native-Speed Tooling Policy prefers GA Rust/native
+  tooling and keeps pre-1.0 tools under evaluation.
 - TanStack Router remains the default; React Router 8 is the alternative.
 - Base UI is the default primitive base for new shadcn projects. Radix UI and
   React Aria are supported explicit alternatives.

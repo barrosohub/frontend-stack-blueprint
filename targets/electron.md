@@ -1,7 +1,7 @@
 ---
 title: "Electron Target"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 target: "electron"
 ---
@@ -21,7 +21,7 @@ target: "electron"
 
 | Technology       | Version          | Install                                  |
 | ---------------- | ---------------- | ---------------------------------------- |
-| Electron         | ≥45.0 (`45.6.1`) | `pnpm add -D electron@^45.6.1`           |
+| Electron         | ≥45.0 (`45.7.0`) | `pnpm add -D electron@^45.7.0`           |
 | Electron Forge   | ≥8.0 (`8.0.1`)   | `pnpm add -D @electron-forge/cli@^8.0.1` |
 | electron-updater | `6.8.11`         | `pnpm add electron-updater@^6.8.11`      |
 

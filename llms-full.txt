@@ -1,4 +1,4 @@
-FRONTEND STACK BLUEPRINT v3.2.0 (2026-12-06)
+FRONTEND STACK BLUEPRINT v3.3.0 (2026-12-11)
 Agnostic — applies to ANY frontend project.
 Repository: https://github.com/barrosohub/frontend-stack-blueprint
 Audience: external coding agents consuming this repo as stack reference.
@@ -25,7 +25,15 @@ ROUTING:
   → If ambiguous, ASK the developer
 
 BUILD & TEST:
-  Vite ≥8 (dev server + production build)
+  Vite ≥8 (dev server + production build; Rolldown bundler + Oxc transforms/minifier, Rust)
+  → Vite-First Build Policy (MANDATORY, TOP PRIORITY): Vite is the dev server, build tool, and
+    plugin host for every web UI, desktop renderer (Electron/Tauri), PWA, and Cloudflare frontend
+  → Scaffold with `pnpm create vite@9.4.0 <project> --template react-ts`; React via @vitejs/plugin-react 6 (Oxc)
+  → SSR/SSG only through Vite-based frameworks (React Router 8 framework mode; TanStack Start and Void under evaluation)
+  → NEVER add webpack, Rspack/Rsbuild, Parcel, Create React App, or Next.js without a time-boxed waiver
+  → Native-Speed Tooling Policy: prefer GA Rust/native tooling on the build/test critical path
+    (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12); pre-1.0 tools (Oxfmt, tsrs) and Vite+
+    adoption stay under evaluation until their promotion gates pass
   Vitest ≥5 (unit + integration testing, ≥5.0.5)
   Playwright ≥1.61 (critical E2E against production artifact)
   @axe-core/playwright (automated accessibility smoke)
@@ -327,6 +335,8 @@ RULES FOR AGENTS
 25. **Control async lifecycle** — cancellation, timeout, bounded retry, recovery
 26. **Declare compatibility** — explicit browser/runtime matrix and progressive fallbacks
 27. **Operate releases** — preview smoke, immutable release identity, privacy, rollout, rollback
+28. **Vite-First** — build, dev-serve, and test every web UI with Vite ≥8 + Vitest; no other bundler or non-Vite meta-framework without a recorded waiver
+29. **Native speed** — prefer GA Rust/native tooling; keep pre-1.0 tools under evaluation
 
 ================================================================================
 BANNED TECHNOLOGIES
@@ -345,6 +355,11 @@ yup → Use Zod
 css-in-js (any) → Use Tailwind CSS
 product UI class components → Use functions; class Error Boundaries are permitted
 deep relative imports → Use @/* path aliases
+webpack → Use Vite (Rolldown/Oxc)
+rspack / rsbuild → Use Vite (Rolldown/Oxc)
+parcel → Use Vite (Rolldown/Oxc)
+react-scripts (Create React App) → Use pnpm create vite
+next.js → Use a Vite SPA or Vite-based SSR (React Router 8 framework mode)
 
 ================================================================================
 DEPLOYMENT TARGETS (optional — only when project requires)
@@ -427,13 +442,13 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 ================================================================================
-VERSION: 3.2.0 | DATE: 2026-12-06 | SCHEMA: stack.yaml
+VERSION: 3.3.0 | DATE: 2026-12-11 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.2.0`. Canonical machine sources:
+Blueprint `3.3.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -441,6 +456,8 @@ Foundations:
 - Inspect the consuming repository before proposing dependencies or file changes.
 - Run Impact Preflight before official CLIs or non-trivial writes.
 - Activate only profiles and capabilities supported by explicit project evidence.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

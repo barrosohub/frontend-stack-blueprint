@@ -15,7 +15,8 @@ alwaysApply: true
 - React ≥19.2.9 (function product components; class Error Boundaries allowed)
 - TanStack Router ≥1 (default) or React Router ≥8
 - pnpm ≥12 (priority package manager) · Node.js 26 LTS (>=22.22) · Bun ≥1 (runtime alternative)
-- Vite ≥8 (requires Node.js >=22.22)
+- Vite ≥8 (Rolldown + Oxc; requires Node.js >=22.22) — mandatory, top priority (Vite-First Build Policy)
+- Native-Speed Tooling Policy: prefer GA Rust/native tooling (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12); pre-1.0 tools stay under evaluation
 - Vitest ≥5 (≥5.0.5) + Playwright ≥1.61 for deployed UI
 - Protected CI merge gate + Husky + lint-staged + ESLint + Prettier
 - Base UI · Radix/React Aria alternatives · shadcn/ui (recommended) · Floating UI · Embla · cmdk
@@ -67,6 +68,8 @@ alwaysApply: true
 ## Rules
 
 - Husky + lint-staged are optional local feedback; protected CI is mandatory
+- ALWAYS build web UIs with Vite ≥8 + Vitest (Vite-First Build Policy); SSR/SSG only through Vite-based frameworks
+- NEVER add webpack, Rspack, Parcel, CRA, or Next.js without a time-boxed waiver recording developer approval
 - ALWAYS write tests (Vitest) for hooks and utils
 - ALWAYS run the applicable Production Reliability gate before merge
 - ALWAYS structure code by feature (`src/features/`)
@@ -93,7 +96,8 @@ alwaysApply: true
 ## Banned Technologies
 
 redux, mobx, styled-components, emotion, jest, moment, dayjs,
-formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports
+formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports,
+webpack, rspack, parcel, react-scripts (CRA), next.js (non-Vite meta-framework)
 
 ## Deployment Targets (optional)
 
@@ -116,7 +120,7 @@ See targets/TARGETS.md for cloud and desktop deployment target policy.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.2.0`. Canonical machine sources:
+Blueprint `3.3.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -124,6 +128,8 @@ Foundations:
 - Inspect the consuming repository before proposing dependencies or file changes.
 - Run Impact Preflight before official CLIs or non-trivial writes.
 - Activate only profiles and capabilities supported by explicit project evidence.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

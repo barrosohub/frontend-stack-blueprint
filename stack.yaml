@@ -3,8 +3,8 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.2"
-blueprint_version: "3.2.0"
-updated: "2026-12-06"
+blueprint_version: "3.3.0"
+updated: "2026-12-11"
 
 core:
   typescript:
@@ -26,20 +26,29 @@ core:
       install: "@tanstack/react-router @tanstack/router-devtools"
     react_router:
       min: ">=8.0.0 <9.0.0"
-      current: "8.5.3"
+      current: "8.5.4"
       install: "react-router"
       note: "React Router 8 is ESM-only and requires React >=19.2.7 and Node.js >=22.22.0."
 
 build:
   vite:
+    status: "mandatory-top-priority"
+    priority: 1
     min: ">=8.0.0 <9.0.0"
-    current: "8.4.1"
+    current: "8.4.2"
+    evaluated: "2026-12-11"
     install: "vite"
+    scaffold: "pnpm create vite@9.4.0 <project> --template react-ts"
     plugins: "@vitejs/plugin-react"
     plugin_react_current: "6.3.1"
-    bundler: "Rolldown"
-    transformer: "Oxc"
+    bundler: "Rolldown (bundled with Vite 8; Rust)"
+    transformer: "Oxc (bundled with Vite 8; Rust)"
+    css_minifier: "Lightning CSS (Rust)"
     node_requires: ">=22.22.0"
+    policy: "Vite-First Build Policy: Vite is the mandatory dev server, build tool, and plugin host for every web UI, desktop renderer (Electron/Tauri), PWA, and Cloudflare Workers frontend; Vitest is the mandatory unit/integration runner on the same Vite pipeline."
+    ssr_policy: "SSR/SSG is optional and must stay Vite-based (React Router 8 framework mode today; TanStack Start and Void remain under evaluation). Non-Vite meta-frameworks (Next.js) and other bundlers are banned unless a time-boxed waiver records explicit developer approval."
+    performance_policy: "Native-Speed Tooling Policy: prefer GA, Rust/native-compiled tooling (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12) on the build and test critical path; pre-1.0 or beta native tools stay in backlog/under-evaluation.md until they pass the promotion gates."
+    note: "Do not add @vitejs/plugin-react-oxc (deprecated; @vitejs/plugin-react 6 already uses Oxc) or build.minify: 'esbuild' (Vite 8 no longer installs esbuild; use the default Oxc minifier)."
 
 tooling:
   package_manager:
@@ -80,7 +89,7 @@ test:
   playwright:
     status: "required-for-user-facing-deployed-apps"
     min: ">=1.61.0 <2.0.0"
-    current: "1.65.2"
+    current: "1.66.0"
     install: "@playwright/test"
     note: "Run critical journeys against the production build. Match projects to the declared browser/runtime matrix and retain traces on first retry in CI."
   accessibility:
@@ -93,14 +102,14 @@ test:
     msw:
       status: "capability-gated"
       min: ">=3.0.0 <4.0.0"
-      current: "3.0.9"
+      current: "3.0.10"
       install: "msw"
       note: "MSW 3 is ESM-only and requires Node.js >=22.12.0 and TypeScript >=5.9. Activate when the project consumes HTTP or GraphQL APIs and reuse canonical handlers across integration and browser scenarios."
   component_platform:
     storybook:
       status: "optional-capability-gated"
       min: ">=11.0.0 <12.0.0"
-      current: "11.0.2"
+      current: "11.0.5"
       install: "storybook @storybook/react-vite @storybook/addon-a11y"
       note: "Activate for shared design systems, reusable component platforms, or complex state matrices; not a base dependency."
 
@@ -114,9 +123,9 @@ quality:
     install: "lint-staged"
   eslint:
     min: ">=10.0.0 <11.0.0"
-    current: "10.16.0"
+    current: "10.17.0"
     eslint_js_current: "10.0.1"
-    typescript_eslint_current: "8.74.0"
+    typescript_eslint_current: "8.75.0"
     react_hooks_current: "7.1.1"
     react_refresh_current: "0.5.8"
     install: "eslint @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-react-refresh"
@@ -181,7 +190,7 @@ ui:
     note: "Default primitive base for new shadcn/ui projects. Use the official shadcn CLI rather than installing this package manually when shadcn owns setup."
   radix:
     status: "supported-alternative"
-    current: "1.3.2"
+    current: "1.3.4"
     install: "@radix-ui/react-dialog @radix-ui/react-popover @radix-ui/react-select @radix-ui/react-tabs"
     note: "Mature supported alternative. Pin shadcn initialization with --base radix when selected."
   react_aria:
@@ -210,6 +219,8 @@ styling:
     min: ">=4.0.0 <5.0.0"
     current: "4.3.5"
     install: "tailwindcss @tailwindcss/vite"
+    engine: "Oxide (Rust) + Lightning CSS"
+    note: "Integrate only through the first-party @tailwindcss/vite plugin; do not add PostCSS-based Tailwind pipelines to Vite projects."
   clsx:
     current: "2.1.1"
     install: "clsx"
@@ -220,7 +231,7 @@ styling:
     note: "Resolves Tailwind class conflicts"
   motion:
     min: ">=15.0.0 <16.0.0"
-    current: "15.0.1"
+    current: "15.0.2"
     install: "motion"
     note: "Successor to framer-motion. Import from 'motion/react' (or 'motion/react-sync' for single-file bundles; call preloadFeatures() in tests exercising drag/layout)."
 
@@ -244,7 +255,7 @@ forms:
   zod:
     min: ">=4.0.0 <5.0.0"
     current: "4.6.7"
-    resolvers_current: "7.0.12"
+    resolvers_current: "7.0.13"
     install: "zod @hookform/resolvers"
 
 data_access:
@@ -262,7 +273,7 @@ auth:
   better_auth:
     status: "recommended-optional"
     min: ">=1.0.0 <2.0.0"
-    current: "1.7.29"
+    current: "1.7.30"
     install: "better-auth"
     tooling: "@better-auth/cli"
     tooling_current: "1.4.21"
@@ -361,7 +372,7 @@ state:
     note: "Pre-1.0 (v0.x). Not GA yet. Re-evaluate against Zustand when v1 ships; no automatic replacement is pre-decided."
   tanstack_query:
     min: ">=5.60.0 <6.0.0"
-    current: "5.108.6"
+    current: "5.108.7"
     install: "@tanstack/react-query @tanstack/react-query-devtools"
 
 content:
@@ -374,7 +385,7 @@ content:
     current: "state 1.4.4; view 1.44.1; model 1.25.13"
     install: "prosemirror-state prosemirror-view prosemirror-model"
   shiki:
-    current: "4.6.0"
+    current: "4.6.1"
     install: "shiki"
 
 advanced_capabilities:
@@ -412,7 +423,7 @@ advanced_capabilities:
   code_editor:
     codemirror:
       min: ">=6.0.0 <7.0.0"
-      current_view: "6.44.2"
+      current_view: "6.44.3"
       install: "@codemirror/state @codemirror/view @codemirror/commands @codemirror/language"
   terminal:
     xterm:
@@ -445,7 +456,7 @@ observability:
   sentry:
     status: "recommended-optional"
     min: ">=11.0.0 <12.0.0"
-    current: "11.23.0"
+    current: "11.27.0"
     install: "@sentry/react"
     note: "Activate when a deployed application needs error operations and release correlation."
   opentelemetry:
@@ -455,7 +466,7 @@ observability:
     note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pairs with Cloudflare Workers Observability / Traces OTel export (including local wrangler/vite dev traces). Pin @opentelemetry/api <1.10.0 because @opentelemetry/sdk-trace-web 2.12.0 declares peer @opentelemetry/api >=1.0.0 <1.10.0."
   statsig:
     status: "capability-gated"
-    current: "3.33.8"
+    current: "3.33.9"
     install: "@statsig/react-bindings"
     note: "Activate for staged rollouts, experimentation, or dynamic configuration."
   cloudflare_web_analytics:
@@ -466,13 +477,13 @@ observability:
 icons:
   default: "lucide"
   lucide:
-    current: "1.88.0"
+    current: "1.90.0"
     install: "lucide-react"
   phosphor:
     current: "2.1.10"
     install: "@phosphor-icons/react"
   tabler:
-    current: "3.55.0"
+    current: "3.57.0"
     install: "@tabler/icons-react"
   iconoir:
     min: ">=7.11.0 <8.0.0"
@@ -490,16 +501,16 @@ targets:
     type: "cloud-frontend-hosting"
     evaluated: "2026-12-06"
     tooling: "wrangler"
-    tooling_current: "4.171.0"
+    tooling_current: "4.173.1"
     vite_plugin: "@cloudflare/vite-plugin"
-    vite_plugin_current: "1.72.0"
+    vite_plugin_current: "1.72.2"
     note: "Default for new Cloudflare frontend projects. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
   cloudflare_pages:
     status: "supported-existing-or-explicit"
     type: "cloud-frontend-hosting"
     evaluated: "2026-12-06"
     tooling: "wrangler"
-    tooling_current: "4.171.0"
+    tooling_current: "4.173.1"
     note: "Keep existing Pages projects or select Pages explicitly for its Git-integrated static workflow. Do not migrate automatically."
   cloudflare_platform_capabilities:
     status: "optional-capability-gated"
@@ -577,7 +588,7 @@ targets:
     note: "Alternative cloud frontend deployment target when explicitly requested or when Cloudflare is not a fit."
   electron:
     min: ">=45.0.0 <46.0.0"
-    current: "45.6.1"
+    current: "45.7.0"
     forge_current: "8.0.1"
     updater_current: "6.8.11"
     install: "electron"
@@ -637,3 +648,24 @@ banned:
       reason: "Use functional components; class-based Error Boundaries are the explicit infrastructure exception",
     }
   - { name: "deep relative imports", reason: "Use @/* path aliases" }
+  - {
+      name: "webpack",
+      reason: "Use Vite (Rolldown/Oxc)",
+      packages: ["webpack", "webpack-cli", "webpack-dev-server"],
+    }
+  - {
+      name: "rspack",
+      reason: "Use Vite (Rolldown/Oxc)",
+      packages: ["@rspack/core", "@rspack/cli", "@rsbuild/core"],
+    }
+  - { name: "parcel", reason: "Use Vite (Rolldown/Oxc)", packages: ["parcel"] }
+  - {
+      name: "create-react-app",
+      reason: "Deprecated by the React team; use pnpm create vite",
+      packages: ["react-scripts"],
+    }
+  - {
+      name: "next.js",
+      reason: "Non-Vite meta-framework (Turbopack/webpack); use a Vite SPA or Vite-based SSR (React Router 8 framework mode)",
+      packages: ["next"],
+    }

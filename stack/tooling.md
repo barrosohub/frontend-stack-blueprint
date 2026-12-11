@@ -1,7 +1,7 @@
 ---
 title: "Tooling"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -35,6 +35,14 @@ optionality.
   through the official standalone installer or `npm install --global pnpm@12.26.0`
 - In GitHub Actions, use `pnpm/action-setup` before `actions/setup-node`
 
+## Native-Speed Tooling
+
+The blueprint follows the
+[Native-Speed Tooling Policy](build-and-test.md#native-speed-tooling-policy):
+GA tooling compiled to native code is preferred on the install, build, and test
+critical path. pnpm 12 (Rust CLI, pnpm 11 lockfile compatible) and Vite 8
+(Rolldown + Oxc) already satisfy it. Pre-1.0 native tools stay under evaluation.
+
 ## Runtime (default): Node.js
 
 | Attribute | Value                      |
@@ -52,6 +60,7 @@ optionality.
 - Maintained Node.js 22 LTS, 24 LTS, and 26 LTS lines MAY be used when the deployment target supports them
 - Default scripts, CI assumptions, and baseline compatibility should target Node.js first
 - Runtime changes do not change the blueprint package manager default
+- Node.js 27 is in alpha (`v27.0.0-alpha`, December 2026); do not select it until it reaches Active LTS (expected October 2027)
 
 ## Runtime (alternative): Bun
 

@@ -1,7 +1,7 @@
 ---
 title: "State & Data"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -71,7 +71,7 @@ function ThemeToggle(): React.JSX.Element {
 | Attribute   | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Role        | Server state, cache, data fetching                              |
-| Min Version | ≥5.60 (`5.108.6`)                                               |
+| Min Version | ≥5.60 (`5.108.7`)                                               |
 | Status      | ✅ Core                                                         |
 | Install     | `pnpm add @tanstack/react-query @tanstack/react-query-devtools` |
 
