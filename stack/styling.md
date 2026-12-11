@@ -1,7 +1,7 @@
 ---
 title: "Styling & Animation"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -16,8 +16,11 @@ tier: 1
 | Current     | `4.3.5`                                     |
 | Status      | ✅ Core                                     |
 | Install     | `pnpm add -D tailwindcss @tailwindcss/vite` |
+| Engine      | Oxide (Rust) + Lightning CSS                |
 
 ### Rules
+
+- Integrate Tailwind only through the first-party `@tailwindcss/vite` plugin; do not add a PostCSS-based Tailwind pipeline to Vite projects
 
 - Tailwind is the ONLY styling solution — no CSS-in-JS, ever
 - No styled-components, no Emotion, no CSS modules for components
@@ -102,10 +105,10 @@ validation, and stability rules.
 | Attribute   | Value                                   |
 | ----------- | --------------------------------------- |
 | Role        | Declarative animations and gestures     |
-| Min Version | ≥15.0 (`15.0.1`)                        |
+| Min Version | ≥15.0 (`15.0.2`)                        |
 | Status      | ✅ Core                                 |
 | Package     | `motion` (successor to `framer-motion`) |
-| Install     | `pnpm add motion@^15.0.1`               |
+| Install     | `pnpm add motion@^15.0.2`               |
 
 > **Migration note:** The official package was renamed from `framer-motion`
 > to `motion`. New projects should use `motion` with imports from

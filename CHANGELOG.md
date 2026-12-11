@@ -7,11 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] — 2026-12-11
+
+### Added
+
+- **Vite-First Build Policy (ADR-030):** Vite ≥8 (Rolldown + Oxc) + Vitest is now the mandatory, top-priority build foundation for every web UI, documented in [ADR-030](docs/adr/0004-vite-first-native-speed-tooling.md), `stack.yaml` (`build.vite` priority, scaffold, SSR policy), `stack/build-and-test.md`, `stack/STACK.md`, `rationale/why-vite.md`, and every agent entry point. SSR stays optional and Vite-based (React Router 8 framework mode; TanStack Start and Void under evaluation).
+- **Native-Speed Tooling Policy:** GA Rust/native tooling (Rolldown, Oxc, Lightning CSS, Tailwind CSS 4 Oxide, pnpm 12) is preferred on the build and test critical path; pre-1.0 tools (Oxfmt, tsrs, Vite+) stay gated, with a new native-speed evaluation criterion in `backlog/under-evaluation.md`.
+- **Agent-Native Contract foundations:** `foundation.vite-first` and `foundation.native-speed` in `agent-contract.json`, regenerated into all entry points.
+- **Banned bundlers:** `webpack`, Rspack/Rsbuild, Parcel, Create React App (`react-scripts`), and Next.js (`next`) in `stack.yaml` `banned`, so `core.no-banned-packages` fails unless a time-boxed waiver records explicit developer approval. Added matching rows to `stack/STACK.md` and `backlog/deprecated.md`.
+- **Conformance and evals:** `banned-bundler-fail` and `banned-next-fail` conformance cases and the 7th golden scenario `migrate-webpack-spa-to-vite`.
+- **Integrity checks:** `scripts/check-blueprint.mjs` now requires the "Vite-First Build Policy" and "Native-Speed Tooling Policy" terms, bans the new bundler terms, flags documented installs of the deprecated `@vitejs/plugin-react-oxc` and esbuild minifier overrides, and requires the new ADR and research files.
+- **Migration paths:** Blueprint 3.2 → 3.3, webpack/Rspack/Parcel → Vite, and Next.js → Vite in `guides/migration-paths.md`.
+- **2027 horizon:** tracked items with promotion criteria (Vite 9, Vite bundled dev mode for SSR, Vitest 5.2, TypeScript 7.1, Node.js 27, Vercel CLI 69, pnpm 12.29, Lighthouse CI 0.17, Biome 2.6) in `backlog/under-evaluation.md` and `backlog/ROADMAP.md`, backed by the [Vite ecosystem and 2027 horizon research](docs/research/2026-12-vite-ecosystem-and-2027-horizon.md).
+
 ### Changed
 
 - Clarified the optional, vendor-neutral visual prototyping workflow in the
   [design contract](stack/design-system.md#from-visual-reference-to-implementation).
   Stitch and its MCP are examples, not stack dependencies.
+- **Patch refresh (npm, 2026-12-11):** Vite `8.4.2`, React Router `8.5.4`, Playwright `1.66.0`, MSW `3.0.10`, Storybook `11.0.5`, ESLint `10.17.0`, typescript-eslint `8.75.0`, Radix Dialog `1.3.4`, Motion `15.0.2`, `@hookform/resolvers` `7.0.13`, Better Auth `1.7.30`, TanStack Query `5.108.7`, Shiki `4.6.1`, `@codemirror/view` `6.44.3`, Sentry `11.27.0`, Statsig `3.33.9`, Lucide `1.90.0`, Tabler `3.57.0`, Wrangler `4.173.1`, `@cloudflare/vite-plugin` `1.72.2`, Electron `45.7.0`.
+- **Under evaluation:** refreshed Vite+ (`1.10.0`), Oxlint (`1.97.0` GA) / Oxfmt (`0.82.0`), tsrs (`7.1.0-rc.3`), TanStack Start (GA `1.x`), `@cloudflare/vite-plugin` v2 (`2.0.3` npm latest), Cloudflare Agents SDK (`0.36.0`), and Prisma 8 (`rc.43`). Extended Targets moved to v3.4.0 on the roadmap.
+- Tailwind CSS docs now name the Oxide (Rust) engine and the `@tailwindcss/vite`-only integration.
+
+### Fixed
+
+- `guides/package-versions.md` drift: CodeMirror (`6.43.7` → `6.44.3`) and Yjs (`13.6.31` → `13.6.33`) now match `stack.yaml` and npm.
 
 ## [3.2.0] — 2026-12-06
 

@@ -1,7 +1,7 @@
 ---
 title: "Template: Cloudflare Workers Static Assets (wrangler.jsonc)"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -12,7 +12,7 @@ Static Assets. Install Wrangler as a project development dependency rather than
 relying on an unpinned global binary:
 
 ```bash
-pnpm add -D wrangler@^4.171.0
+pnpm add -D wrangler@^4.173.1
 ```
 
 Add scripts to `package.json` so preview and deploy align with [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json):

@@ -17,7 +17,7 @@ frontend stack for any new project. For the complete reference, see:
 1. Use TypeScript ≥7 with `strict: true` — no `any`
 2. Use React ≥19.2.9 function product components; class Error Boundaries are allowed
 3. Use pnpm ≥12 as the default package manager
-4. Use Vite ≥8 with Node.js 26 LTS (minimum >=22.22)
+4. Use Vite ≥8 (Rolldown + Oxc) with Node.js 26 LTS (minimum >=22.22) as the mandatory, top-priority build foundation (Vite-First Build Policy); SSR/SSG only through Vite-based frameworks; never add webpack, Rspack, Parcel, CRA, or Next.js without a recorded waiver. Follow the Native-Speed Tooling Policy: prefer GA Rust/native tooling and keep pre-1.0 tools under evaluation
 5. Treat Bun ≥1 as an alternative runtime only
 6. Structure by feature (`src/features/`), never by file type
 7. Use `@/*` path aliases, never `../../../`
@@ -65,12 +65,13 @@ frontend stack for any new project. For the complete reference, see:
 ## Banned
 
 redux, mobx, styled-components, emotion, jest, moment, dayjs,
-formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports
+formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports,
+webpack, rspack, parcel, react-scripts (CRA), next.js (non-Vite meta-framework)
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.2.0`. Canonical machine sources:
+Blueprint `3.3.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -78,6 +79,8 @@ Foundations:
 - Inspect the consuming repository before proposing dependencies or file changes.
 - Run Impact Preflight before official CLIs or non-trivial writes.
 - Activate only profiles and capabilities supported by explicit project evidence.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

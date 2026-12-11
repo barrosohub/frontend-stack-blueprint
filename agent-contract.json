@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
   "schema_version": "1.0",
-  "blueprint_version": "3.2.0",
+  "blueprint_version": "3.3.0",
   "source": "stack.yaml",
   "foundations": [
     {
@@ -15,6 +15,14 @@
     {
       "id": "foundation.scope",
       "rule": "Activate only profiles and capabilities supported by explicit project evidence."
+    },
+    {
+      "id": "foundation.vite-first",
+      "rule": "Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval."
+    },
+    {
+      "id": "foundation.native-speed",
+      "rule": "Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass."
     },
     {
       "id": "foundation.verify",

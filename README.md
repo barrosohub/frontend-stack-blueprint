@@ -2,7 +2,7 @@
 
 > **The canonical frontend stack reference for AI coding agents.**
 
-[![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.3.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -39,7 +39,7 @@ A **public repository** that serves as the **single source of truth** for modern
 │  ROUTING        TanStack Router ≥1 (default)                │
 │                 React Router ≥8 (alternative)                │
 │  TOOLING        pnpm ≥12 · Node 26 LTS · Bun alt            │
-│  BUILD          Vite ≥8 (Node.js ≥22.22)                    │
+│  BUILD          Vite ≥8 · Rolldown/Oxc (mandatory, top)     │
 │  TEST           Vitest ≥5 · Playwright ≥1.61                │
 │  QUALITY        CI merge gate · Husky · ESLint · Prettier   │
 │  RELIABILITY    WCAG 2.2 AA · Web Vitals · rollback         │
@@ -160,7 +160,7 @@ frontend-stack-blueprint/
 │   ├── architecture.md   Mandatory principles
 │   ├── core.md           TypeScript, React, Routing
 │   ├── tooling.md        pnpm, Node.js, Bun
-│   ├── build-and-test.md Vite, Vitest, Quality
+│   ├── build-and-test.md Vite-First, Native-Speed, Vitest, Quality
 │   ├── reliability.md    Production Definition of Done
 │   ├── security.md       Environment, browser, supply chain
 │   ├── api-boundaries.md Fetch, validation, cancellation, MSW

@@ -1,7 +1,7 @@
 ---
 title: "Icons"
-version: "3.2.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -12,7 +12,7 @@ tier: 1
 | Attribute | Value                               |
 | --------- | ----------------------------------- |
 | Role      | Icon library — clean, minimal style |
-| Current   | `1.88.0`                            |
+| Current   | `1.90.0`                            |
 | Status    | ⭐ Default                          |
 | Install   | `pnpm add lucide-react`             |
 | Best for  | Professional apps, dashboards, SaaS |
@@ -61,7 +61,7 @@ use Lucide. It's the default for all projects.
 | Attribute | Value                                         |
 | --------- | --------------------------------------------- |
 | Role      | Large icon catalog — 5400+ stroke-based icons |
-| Current   | `3.55.0`                                      |
+| Current   | `3.57.0`                                      |
 | Status    | ✅ Alternative                                |
 | Install   | `pnpm add @tabler/icons-react`                |
 | Best for  | Projects needing maximum icon variety         |

@@ -1,4 +1,4 @@
-# Frontend Stack Blueprint v3.2.0
+# Frontend Stack Blueprint v3.3.0
 
 This repository defines the canonical frontend stack for any new
 frontend project. It is platform-agnostic — the same stack applies
@@ -10,7 +10,7 @@ whether the project targets browser, desktop, or anything else.
 - **UI:** React ≥19.2.9 (function product components; class Error Boundaries allowed)
 - **Routing:** TanStack Router ≥1 (default) or React Router ≥8
 - **Tooling:** pnpm ≥12, Node.js 26 LTS (minimum 22.22), Bun ≥1 (alternative runtime)
-- **Build:** Vite ≥8
+- **Build:** Vite ≥8 (Rolldown + Oxc) — mandatory, top priority (Vite-First Build Policy)
 - **Test:** Vitest ≥5; Playwright ≥1.61 for user-facing deployed applications
 - **Quality:** protected CI merge gate + Husky + lint-staged + ESLint + Prettier
 - **Components:** Base UI default; Radix UI/React Aria alternatives; Floating UI, Embla Carousel, cmdk
@@ -42,6 +42,13 @@ whether the project targets browser, desktop, or anything else.
 - YAGNI: No speculative features or abstractions.
 - REACT COMPILER: Stable 1.x; enable incrementally after compatibility checks.
 
+## Vite-First Build Policy (MANDATORY, top priority)
+
+- Vite ≥8 is the dev server, build tool, and plugin host for every web UI, desktop renderer (Electron/Tauri), PWA, and Cloudflare frontend; Vitest runs on the same Vite pipeline.
+- SSR/SSG is optional and must stay Vite-based (React Router 8 framework mode; TanStack Start and Void remain under evaluation).
+- Never introduce webpack, Rspack/Rsbuild, Parcel, Create React App, or Next.js without a time-boxed waiver that records explicit developer approval.
+- **Native-Speed Tooling Policy:** prefer GA Rust/native-compiled tooling on the build and test critical path (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12). Pre-1.0 tools (Oxfmt, tsrs) and Vite+ adoption stay under evaluation until their promotion gates pass.
+
 ## Universal Governance Protocol (technology-agnostic)
 
 - Define one canonical source of truth for rules and versions.
@@ -66,6 +73,7 @@ whether the project targets browser, desktop, or anything else.
 ## Rules
 
 - Husky + lint-staged are optional local feedback; protected CI is mandatory
+- ALWAYS build web UIs with Vite ≥8 + Vitest (Vite-First Build Policy); NEVER add webpack, Rspack, Parcel, CRA, or Next.js without a recorded waiver
 - ALWAYS write tests (Vitest) for hooks and utils
 - ALWAYS run the applicable Production Reliability gate before merge
 - ALWAYS structure code by feature (`src/features/`)
@@ -94,7 +102,8 @@ whether the project targets browser, desktop, or anything else.
 ## Banned Technologies
 
 redux, mobx, styled-components, emotion, jest, moment, dayjs,
-formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports
+formik, yup, product UI class components (Error Boundaries excepted), CSS-in-JS, deep relative imports,
+webpack, rspack, parcel, react-scripts (CRA), next.js (non-Vite meta-framework)
 
 ## Deployment Targets (ONLY if the project needs one)
 
@@ -141,7 +150,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.2.0`. Canonical machine sources:
+Blueprint `3.3.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -149,6 +158,8 @@ Foundations:
 - Inspect the consuming repository before proposing dependencies or file changes.
 - Run Impact Preflight before official CLIs or non-trivial writes.
 - Activate only profiles and capabilities supported by explicit project evidence.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

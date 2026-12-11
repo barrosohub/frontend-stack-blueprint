@@ -1,7 +1,7 @@
 ---
 title: "Package Versions"
-version: "3.2.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -16,20 +16,20 @@ tier: 2
 | TypeScript      | ≥7.0        | 7.0.2   | `typescript`             |
 | React           | ≥19.2.9     | 19.3.1  | `react react-dom`        |
 | TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router` |
-| React Router    | ≥8.0        | 8.5.3   | `react-router`           |
-| Vite            | ≥8.0        | 8.4.1   | `vite`                   |
+| React Router    | ≥8.0        | 8.5.4   | `react-router`           |
+| Vite            | ≥8.0        | 8.4.2   | `vite`                   |
 | Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                 |
 
 ## Production Reliability
 
-| Capability              | Package                                           | Policy                                                     | Current (2026-12-06) |
+| Capability              | Package                                           | Policy                                                     | Current (2026-12-11) |
 | ----------------------- | ------------------------------------------------- | ---------------------------------------------------------- | -------------------- |
-| E2E                     | `@playwright/test`                                | Required for user-facing deployed apps                     | 1.65.2               |
+| E2E                     | `@playwright/test`                                | Required for user-facing deployed apps                     | 1.66.0               |
 | Automated accessibility | `@axe-core/playwright`                            | Required with Playwright                                   | 4.14.1               |
-| Network mocks           | `msw`                                             | Required when deterministic API scenarios apply (≥3.0)     | 3.0.9                |
+| Network mocks           | `msw`                                             | Required when deterministic API scenarios apply (≥3.0)     | 3.0.10               |
 | Field Web Vitals        | `web-vitals`                                      | Optional when the telemetry provider does not collect them | 6.2.3                |
 | Lab performance         | `@lhci/cli`                                       | Optional CI implementation for documented budgets          | 0.16.1               |
-| Component platform      | `@storybook/react-vite` + `@storybook/addon-a11y` | Optional, capability-gated (≥11.0)                         | 11.0.2               |
+| Component platform      | `@storybook/react-vite` + `@storybook/addon-a11y` | Optional, capability-gated (≥11.0)                         | 11.0.5               |
 
 Playwright, axe, MSW, and performance tooling are development dependencies.
 Storybook is activated only for a shared design system, reusable component
@@ -48,9 +48,9 @@ platform, or complex state matrix. See
 
 | Package                       | Min Version | Current | Install                       |
 | ----------------------------- | ----------- | ------- | ----------------------------- |
-| ESLint                        | ≥10.0       | 10.16.0 | `eslint`                      |
+| ESLint                        | ≥10.0       | 10.17.0 | `eslint`                      |
 | `@eslint/js`                  | ≥10.0       | 10.0.1  | `@eslint/js`                  |
-| `typescript-eslint`           | ≥8.0        | 8.74.0  | `typescript-eslint`           |
+| `typescript-eslint`           | ≥8.0        | 8.75.0  | `typescript-eslint`           |
 | `eslint-plugin-react-hooks`   | ≥7.0        | 7.1.1   | `eslint-plugin-react-hooks`   |
 | `eslint-plugin-react-refresh` | ≥0.5        | 0.5.8   | `eslint-plugin-react-refresh` |
 | Prettier                      | ≥3.0        | 3.10.2  | `prettier`                    |
@@ -62,7 +62,7 @@ platform, or complex state matrix. See
 | Package        | Current | Install                                           |
 | -------------- | ------- | ------------------------------------------------- |
 | Base UI        | 1.9.0   | `@base-ui/react` or shadcn `--base base`          |
-| Radix Dialog   | 1.3.2   | `@radix-ui/react-dialog` or shadcn `--base radix` |
+| Radix Dialog   | 1.3.4   | `@radix-ui/react-dialog` or shadcn `--base radix` |
 | React Aria     | 1.23.0  | `react-aria-components` or shadcn `--base aria`   |
 | shadcn/ui CLI  | 4.24.1  | `pnpm dlx shadcn@4.24.1 init --base base`         |
 | Floating UI    | 0.27.20 | `@floating-ui/react`                              |
@@ -76,11 +76,11 @@ platform, or complex state matrix. See
 | Tailwind CSS   | ≥4.x        | 4.3.5   | `tailwindcss @tailwindcss/vite` |
 | clsx           | ≥2.1        | 2.1.1   | `clsx`                          |
 | tailwind-merge | ≥3.0        | 3.7.3   | `tailwind-merge`                |
-| Motion         | ≥15.0       | 15.0.1  | `motion`                        |
+| Motion         | ≥15.0       | 15.0.2  | `motion`                        |
 
 ## Design Contract (provisional, optional)
 
-| Package             | Spec    | Current (2026-12-06) | Install                   |
+| Package             | Spec    | Current (2026-12-11) | Install                   |
 | ------------------- | ------- | -------------------- | ------------------------- |
 | `@google/design.md` | pre-1.0 | 0.4.0                | `@google/design.md@0.4.0` |
 
@@ -103,16 +103,16 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 | Package     | Min Version | Current | Install                                     |
 | ----------- | ----------- | ------- | ------------------------------------------- |
-| Better Auth | ≥1.0        | 1.7.29  | `better-auth` (`@better-auth/cli` `1.4.21`) |
+| Better Auth | ≥1.0        | 1.7.30  | `better-auth` (`@better-auth/cli` `1.4.21`) |
 
 ## Data & State
 
 | Package         | Min Version | Current | Install                                                |
 | --------------- | ----------- | ------- | ------------------------------------------------------ |
 | Zustand         | ≥5.0        | 5.1.0   | `zustand`                                              |
-| TanStack Query  | ≥5.60       | 5.108.6 | `@tanstack/react-query @tanstack/react-query-devtools` |
+| TanStack Query  | ≥5.60       | 5.108.7 | `@tanstack/react-query @tanstack/react-query-devtools` |
 | React Hook Form | ≥7.55       | 7.93.0  | `react-hook-form`                                      |
-| Zod             | ≥4.0        | 4.6.7   | `zod @hookform/resolvers` (`7.0.12`)                   |
+| Zod             | ≥4.0        | 4.6.7   | `zod @hookform/resolvers` (`7.0.13`)                   |
 | date-fns        | ≥4.1        | 4.4.0   | `date-fns`                                             |
 | @date-fns/tz    | ≥1.5        | 1.5.0   | `@date-fns/tz`                                         |
 
@@ -125,7 +125,7 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 | ----------- | ----------- | ------------------------------------------------------ |
 | Lexical     | 0.54.0      | `lexical @lexical/react`                               |
 | ProseMirror | state 1.4.4 | `prosemirror-state prosemirror-view prosemirror-model` |
-| Shiki       | 4.6.0       | `shiki`                                                |
+| Shiki       | 4.6.1       | `shiki`                                                |
 
 ## i18n
 
@@ -137,9 +137,9 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 | Package       | Min / Policy                                       | Current                    | Install                                                          |
 | ------------- | -------------------------------------------------- | -------------------------- | ---------------------------------------------------------------- |
-| Sentry        | ≥11.0; recommended when production error ops apply | 11.23.0                    | `@sentry/react`                                                  |
+| Sentry        | ≥11.0; recommended when production error ops apply | 11.27.0                    | `@sentry/react`                                                  |
 | OpenTelemetry | Capability-gated distributed tracing               | API `1.9.1` / SDK `2.12.0` | `@opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0` |
-| Statsig       | ≥3.0; capability-gated rollouts/experiments        | 3.33.8                     | `@statsig/react-bindings`                                        |
+| Statsig       | ≥3.0; capability-gated rollouts/experiments        | 3.33.9                     | `@statsig/react-bindings`                                        |
 
 Pin `@opentelemetry/api@^1.9.1` (`<1.10.0` peer cap required by
 `@opentelemetry/sdk-trace-web` `2.12.0`). Do not install all three during base
@@ -150,7 +150,7 @@ privacy, retention, and cost policy.
 
 Install only the row required by an explicit product capability.
 
-| Capability    | Package                 | Min | Current (2026-12-06)      |
+| Capability    | Package                 | Min | Current (2026-12-11)      |
 | ------------- | ----------------------- | --- | ------------------------- |
 | Markdown      | `react-markdown`        | ≥10 | 10.1.0                    |
 | GFM           | `remark-gfm`            | ≥4  | 4.0.1                     |
@@ -158,10 +158,10 @@ Install only the row required by an explicit product capability.
 | Data tables   | `@tanstack/react-table` | ≥9  | 9.3.1                     |
 | Charts        | `recharts`              | ≥3  | 3.11.3                    |
 | Diagrams      | `mermaid`               | ≥12 | 12.4.1                    |
-| Code editor   | `@codemirror/*`         | ≥6  | `@codemirror/view` 6.43.7 |
+| Code editor   | `@codemirror/*`         | ≥6  | `@codemirror/view` 6.44.3 |
 | Terminal UI   | `@xterm/xterm`          | ≥6  | 6.0.0                     |
 | PTY host      | `node-pty`              | ≥1  | 1.1.0                     |
-| Collaboration | `yjs`                   | ≥13 | 13.6.31                   |
+| Collaboration | `yjs`                   | ≥13 | 13.6.33                   |
 | PDF viewing   | `pdfjs-dist`            | ≥6  | 6.5.438                   |
 
 See [Advanced Capabilities](../stack/advanced-capabilities.md) for activation
@@ -171,19 +171,19 @@ gates and security/runtime boundaries.
 
 | Package          | Current | Install                 |
 | ---------------- | ------- | ----------------------- |
-| Lucide (default) | 1.88.0  | `lucide-react`          |
+| Lucide (default) | 1.90.0  | `lucide-react`          |
 | Phosphor         | 2.1.10  | `@phosphor-icons/react` |
-| Tabler           | 3.55.0  | `@tabler/icons-react`   |
+| Tabler           | 3.57.0  | `@tabler/icons-react`   |
 | Iconoir          | 7.12.2  | `iconoir-react`         |
 
 ## Deployment Targets (optional)
 
 | Target / Package              | Min Version | Current | Install                   |
 | ----------------------------- | ----------- | ------- | ------------------------- |
-| Cloudflare Workers / Wrangler | ≥4.0        | 4.171.0 | `wrangler`                |
-| Cloudflare Vite plugin        | ≥1.0        | 1.72.0  | `@cloudflare/vite-plugin` |
+| Cloudflare Workers / Wrangler | ≥4.0        | 4.173.1 | `wrangler`                |
+| Cloudflare Vite plugin        | ≥1.0        | 1.72.2  | `@cloudflare/vite-plugin` |
 | Vercel CLI (secondary)        | ≥68.0       | 68.6.0  | `vercel`                  |
-| Electron (desktop)            | ≥45.0       | 45.6.1  | `electron`                |
+| Electron (desktop)            | ≥45.0       | 45.7.0  | `electron`                |
 | Electron Forge                | ≥8.0        | 8.0.1   | `@electron-forge/cli`     |
 | Electron auto-update          | ≥6.0        | 6.8.11  | `electron-updater`        |
 | Tauri CLI (desktop)           | ≥2.0        | 2.13.0  | `@tauri-apps/cli`         |

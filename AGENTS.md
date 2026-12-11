@@ -7,7 +7,7 @@
 
 TypeScript ≥7 strict · React ≥19.2.9 · TanStack Router ≥1 (or React Router ≥8)
 pnpm ≥12 · Node.js 26 LTS (minimum 22.22) · Bun ≥1 (runtime alternative)
-Vite ≥8 · Vitest ≥5 · Playwright ≥1.61 for deployed UI · protected CI merge gate
+Vite ≥8 (Rolldown + Oxc, mandatory top priority) · Vitest ≥5 · Playwright ≥1.61 for deployed UI · protected CI merge gate
 Husky + lint-staged + ESLint + Prettier
 Base UI (default) · Radix/React Aria (alternatives) · shadcn/ui · Floating UI · Embla · cmdk
 Tailwind CSS ≥4 + clsx + tailwind-merge · Motion (`import from 'motion/react'`)
@@ -38,6 +38,12 @@ Browser target: Baseline Widely Available by default + explicit matrix and progr
 Networked UI: typed env · fetch + AbortSignal/timeout · Zod responses · MSW degraded scenarios
 Production operation: preview smoke · immutable release ID · privacy policy · rollout + rollback runbook
 
+## Vite-First Build Policy (MANDATORY, top priority)
+
+Vite ≥8 is the dev server, build tool, and plugin host for every web UI, desktop renderer, PWA, and Cloudflare frontend · Vitest runs on the same Vite pipeline
+SSR/SSG only through Vite-based frameworks (React Router 8 framework mode; TanStack Start/Void under evaluation) · no other bundler or non-Vite meta-framework without a time-boxed waiver
+Native-Speed Tooling Policy: prefer GA Rust/native tooling (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12); pre-1.0 tools (Oxfmt, tsrs, Vite+ adoption) stay under evaluation
+
 ## Universal Foundations (MANDATORY)
 
 - ALWAYS define and honor one source of truth for rules/versions
@@ -54,6 +60,7 @@ Production operation: preview smoke · immutable release ID · privacy policy ·
 
 - ALWAYS structure by feature (`src/features/`), NEVER by file type
 - Husky + lint-staged are optional local feedback; protected CI is mandatory
+- ALWAYS build web UIs with Vite ≥8 + Vitest (Vite-First Build Policy); NEVER add webpack, Rspack, Parcel, CRA, or Next.js without a recorded waiver
 - ALWAYS write tests (Vitest) for hooks and utils
 - ALWAYS run the applicable Production Reliability gate before merge
 - ALWAYS use cn() helper for conditional Tailwind classes
@@ -81,7 +88,7 @@ Production operation: preview smoke · immutable release ID · privacy policy ·
 ## Banned
 
 redux · mobx · styled-components · emotion · jest · moment · dayjs
-formik · yup · product UI class components (Error Boundaries excepted) · CSS-in-JS · deep relative imports
+formik · yup · product UI class components (Error Boundaries excepted) · CSS-in-JS · deep relative imports · webpack · rspack · parcel · react-scripts (CRA) · next.js (non-Vite meta-framework)
 
 ## Targets (optional)
 
@@ -112,7 +119,7 @@ Tauri → targets/tauri.md · PWA → targets/pwa.md
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 ## Agent-Native Contract (generated)
 
-Blueprint `3.2.0`. Canonical machine sources:
+Blueprint `3.3.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -120,6 +127,8 @@ Foundations:
 - Inspect the consuming repository before proposing dependencies or file changes.
 - Run Impact Preflight before official CLIs or non-trivial writes.
 - Activate only profiles and capabilities supported by explicit project evidence.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 

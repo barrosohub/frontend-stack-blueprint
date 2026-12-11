@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Workers Static Assets Target"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 target: "cloudflare-workers-static-assets"
 ---
@@ -21,7 +21,7 @@ target: "cloudflare-workers-static-assets"
 | Technology                | Status                                 | Usage                                                                |
 | ------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | Workers Static Assets     | ⭐ Default for new Cloudflare projects | Serve Vite `dist/` assets                                            |
-| Wrangler                  | Required deployment CLI (`4.171.0`)    | Build, preview, deploy, and manage bindings                          |
+| Wrangler                  | Required deployment CLI (`4.173.1`)    | Build, preview, deploy, and manage bindings                          |
 | `@cloudflare/vite-plugin` | Optional GA (`^1.72.0`, `1.x` line)    | Run Vite 8 + Worker runtime, bindings, and local OTel traces unified |
 
 > Note: `@cloudflare/vite-plugin@v2` and the new `cf` CLI remain Beta/early as
@@ -43,7 +43,7 @@ Create `wrangler.jsonc` from [templates/wrangler.jsonc.md](../templates/wrangler
 }
 ```
 
-Use `pnpm build`, then `pnpm exec wrangler deploy`. Pin Wrangler (`^4.171.0`)
+Use `pnpm build`, then `pnpm exec wrangler deploy`. Pin Wrangler (`^4.173.1`)
 in the project's development dependencies; do not depend on an unpinned global install.
 When adding a Worker API/BFF alongside Vite, install `@cloudflare/vite-plugin@^1.72.0`
 and configure it in `vite.config.ts`.

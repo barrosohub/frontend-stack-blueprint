@@ -160,6 +160,23 @@
         "test:e2e",
         "cloudflare:preview"
       ]
+    },
+    {
+      "id": "migrate-webpack-spa-to-vite",
+      "prompt": "Apply the blueprint to an existing public browser single-page app that is built with webpack and has no login, desktop shell, offline requirement, or shared component package. The team wants faster builds.",
+      "expected_profiles": ["browser-app"],
+      "required_capabilities": [
+        "browser-runtime",
+        "accessibility",
+        "end-to-end-testing"
+      ],
+      "forbidden_capabilities": [
+        "electron",
+        "service-worker",
+        "storybook",
+        "authentication"
+      ],
+      "required_checks": ["typecheck", "lint", "test:unit", "build", "test:e2e"]
     }
   ]
 }

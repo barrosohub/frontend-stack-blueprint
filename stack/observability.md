@@ -1,7 +1,7 @@
 ---
 title: "Observability"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -12,9 +12,9 @@ tier: 1
 | Attribute   | Value                                                               |
 | ----------- | ------------------------------------------------------------------- |
 | Role        | Error tracking and crash reporting                                  |
-| Min Version | ≥11.0 (`11.23.0`)                                                   |
+| Min Version | ≥11.0 (`11.27.0`)                                                   |
 | Status      | ⭐ Recommended when a production application needs error operations |
-| Install     | `pnpm add @sentry/react@^11.23.0`                                   |
+| Install     | `pnpm add @sentry/react@^11.27.0`                                   |
 
 ### When to Use
 

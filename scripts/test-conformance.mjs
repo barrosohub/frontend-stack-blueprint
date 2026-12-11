@@ -146,6 +146,30 @@ try {
   );
 
   check(
+    "banned-bundler-fail",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.devDependencies.webpack = "5.101.0";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    },
+    1,
+    /core\.no-banned-packages/,
+  );
+
+  check(
+    "banned-next-fail",
+    (project) => {
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      pkg.dependencies.next = "16.0.0";
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    },
+    1,
+    /core\.no-banned-packages/,
+  );
+
+  check(
     "banned-package-waived",
     (project) => {
       const pkgPath = resolve(project, "package.json");
@@ -190,7 +214,7 @@ try {
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     2,
-    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.2\.0/,
+    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.3\.0/,
   );
 
   check(

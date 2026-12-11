@@ -1,7 +1,7 @@
 ---
 title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "3.2.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 tokens: "~3000"
 ---
@@ -34,10 +34,21 @@ This stack is the **reusable base** for any frontend project. It defines:
 15. **How agents consume it** — validated profiles, generated contracts, conformance, and evals
 16. **How to extend** — icons and future complements
 
+Two cross-cutting build policies apply to every layer:
+
+- **Vite-First Build Policy (mandatory, top priority):** Vite ≥8 (Rolldown +
+  Oxc) is the dev server, build tool, and plugin host for every web UI, and
+  Vitest runs on the same pipeline. SSR/SSG stays Vite-based; other bundlers and
+  non-Vite meta-frameworks are banned unless a time-boxed waiver records explicit
+  developer approval.
+- **Native-Speed Tooling Policy:** prefer GA Rust/native-compiled tooling on the
+  build and test critical path (Rolldown, Oxc, Lightning CSS, Tailwind Oxide,
+  pnpm 12). Pre-1.0 tools stay under evaluation until their promotion gates pass.
+
 What this stack **does NOT define** (project-dependent):
 
 - Where the frontend runs (browser, Electron, Tauri, mobile webview)
-- Whether it needs SSR/SSG
+- Whether it needs SSR/SSG (when it does, the SSR framework must be Vite-based)
 - Which backend/API it consumes
 - Which hosting/deploy to use unless a deployment target is explicitly in scope
 
@@ -56,33 +67,33 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | Language                                   | TypeScript                                                               | ≥7.0 (`7.0.2`)         | ✅ Core                                                              |
 | UI Framework                               | React                                                                    | ≥19.2.9 (`19.3.1`)     | ✅ Core                                                              |
 | Routing (default)                          | TanStack Router                                                          | ≥1.0 (`1.171.0`)       | ✅ Core                                                              |
-| Routing (alt)                              | React Router                                                             | ≥8.0 (`8.5.3`)         | ✅ Core                                                              |
+| Routing (alt)                              | React Router                                                             | ≥8.0 (`8.5.4`)         | ✅ Core                                                              |
 | Package Manager                            | pnpm                                                                     | ≥12.0 (`12.26.0`)      | ⭐ Default                                                           |
 | Runtime (default)                          | Node.js                                                                  | 26 LTS; ≥22.22         | ✅ Core                                                              |
 | Runtime (alt)                              | Bun                                                                      | ≥1.0                   | ✅ Alternative                                                       |
-| Build                                      | Vite                                                                     | ≥8.0 (`8.4.1`)         | ✅ Core                                                              |
+| Build                                      | Vite                                                                     | ≥8.0 (`8.4.2`)         | ⭐ Mandatory (top priority)                                          |
 | Unit/integration test                      | Vitest                                                                   | ≥5.0.5 (`5.1.2`)       | ✅ Core                                                              |
-| Production E2E                             | Playwright                                                               | ≥1.61 (`1.65.2`)       | ✅ Required for deployed user-facing apps                            |
+| Production E2E                             | Playwright                                                               | ≥1.61 (`1.66.0`)       | ✅ Required for deployed user-facing apps                            |
 | Accessibility                              | WCAG 2.2 AA + axe + manual evaluation                                    | `4.14.1`               | ✅ Required by applicable profile                                    |
-| Quality                                    | Protected CI + Husky + lint-staged + ESLint + Prettier                   | ESLint `10.16.0`       | ✅ Core                                                              |
+| Quality                                    | Protected CI + Husky + lint-staged + ESLint + Prettier                   | ESLint `10.17.0`       | ✅ Core                                                              |
 | Browser policy                             | Baseline Widely Available + explicit exceptions                          | current baseline       | ✅ Core                                                              |
-| API boundary                               | fetch + AbortSignal + Zod + MSW                                          | MSW ≥3 (`3.0.9`)       | ✅ Required when networked                                           |
+| API boundary                               | fetch + AbortSignal + Zod + MSW                                          | MSW ≥3 (`3.0.10`)      | ✅ Required when networked                                           |
 | Performance                                | Core Web Vitals + route budgets                                          | field + lab            | ✅ Required for production services                                  |
 | Security                                   | Typed env + supply-chain gates + CSP                                     | policy                 | ✅ Core                                                              |
 | UI (headless)                              | Base UI                                                                  | ≥1.6 (`1.9.0`)         | ⭐ New-project default                                               |
-| UI (headless alternatives)                 | Radix UI / React Aria Components                                         | `1.3.2` / `1.23.0`     | ✅ Supported                                                         |
+| UI (headless alternatives)                 | Radix UI / React Aria Components                                         | `1.3.4` / `1.23.0`     | ✅ Supported                                                         |
 | UI (headless)                              | Floating UI                                                              | 0.27.20                | ✅ Core                                                              |
 | UI (headless)                              | Embla Carousel                                                           | 8.6.0                  | ✅ Core                                                              |
 | UI (headless)                              | cmdk                                                                     | 1.1.1                  | ✅ Core                                                              |
 | UI (pre-styled)                            | shadcn/ui CLI                                                            | 4.24.1                 | ⭐ Recommended                                                       |
 | Styling                                    | Tailwind CSS                                                             | ≥4.0 (`4.3.5`)         | ✅ Core                                                              |
 | Styling                                    | clsx + tailwind-merge                                                    | 2.1.1 / 3.7.3          | ✅ Core                                                              |
-| Animation                                  | Motion (`motion`)                                                        | ≥15.0 (`15.0.1`)       | ✅ Core                                                              |
+| Animation                                  | Motion (`motion`)                                                        | ≥15.0 (`15.0.2`)       | ✅ Core                                                              |
 | Design contract (optional)                 | DESIGN.md                                                                | pre-1.0 / CLI 0.4.0    | 🧪 Provisional                                                       |
 | Forms                                      | React Hook Form                                                          | ≥7.55 (`7.93.0`)       | ✅ Core                                                              |
 | Validation                                 | Zod                                                                      | ≥4.0 (`4.6.7`)         | ✅ Core                                                              |
 | Data Access (optional)                     | Prisma                                                                   | ≥7.0 (`7.10.1` pinned) | ⭐ Recommended when ORM/server-side relational data access is needed |
-| Authentication (optional)                  | Better Auth                                                              | ≥1.0 (`1.7.29`)        | ⭐ Recommended when authentication is needed                         |
+| Authentication (optional)                  | Better Auth                                                              | ≥1.0 (`1.7.30`)        | ⭐ Recommended when authentication is needed                         |
 | Managed DB (optional)                      | Neon Postgres                                                            | Managed service        | ⭐ Recommended when Postgres is needed                               |
 | Managed DB (optional, Cloudflare-specific) | Cloudflare D1                                                            | Managed service        | ⭐ Recommended when Cloudflare-native serverless SQL is needed       |
 | Object Storage (optional)                  | Cloudflare R2                                                            | Managed service        | ⭐ Recommended when object storage is needed                         |
@@ -95,19 +106,19 @@ alternative, without making cloud hosting part of the mandatory core stack.
 | Dates                                      | date-fns                                                                 | ≥4.1 (`4.4.0`)         | ✅ Core                                                              |
 | Dates (tz)                                 | @date-fns/tz                                                             | 1.5.0                  | ✅ Core (when needed)                                                |
 | Client State                               | Zustand                                                                  | ≥5.0 (`5.1.0`)         | ✅ Core                                                              |
-| Server State                               | TanStack Query                                                           | ≥5.60 (`5.108.6`)      | ✅ Core                                                              |
+| Server State                               | TanStack Query                                                           | ≥5.60 (`5.108.7`)      | ✅ Core                                                              |
 | Rich Text                                  | Lexical                                                                  | 0.54.0                 | ✅ Core                                                              |
 | Rich Text                                  | ProseMirror                                                              | state 1.4.4            | ⚠️ Secondary                                                         |
-| Syntax                                     | Shiki                                                                    | 4.6.0                  | ✅ Core                                                              |
+| Syntax                                     | Shiki                                                                    | 4.6.1                  | ✅ Core                                                              |
 | Advanced capabilities                      | Markdown, tables, charts, diagrams, editor, terminal, collaboration, PDF | capability-gated       | ✅ Optional                                                          |
 | i18n                                       | Format.js + react-intl                                                   | ≥12.0 (`12.2.3`)       | ✅ Core                                                              |
-| Error Tracking                             | Sentry                                                                   | ≥11.0 (`11.23.0`)      | ⭐ Recommended when operated                                         |
+| Error Tracking                             | Sentry                                                                   | ≥11.0 (`11.27.0`)      | ⭐ Recommended when operated                                         |
 | Tracing                                    | OpenTelemetry                                                            | API 1.9.1 / SDK 2.12.0 | ✅ Capability-gated                                                  |
 | Web Analytics (optional RUM)               | Cloudflare Web Analytics                                                 | Managed service        | ✅ Capability-gated lightweight Core Web Vitals telemetry            |
-| Feature Flags                              | Statsig                                                                  | 3.33.8                 | ✅ Capability-gated                                                  |
-| Icons (default)                            | Lucide                                                                   | 1.88.0                 | ⭐ Default                                                           |
+| Feature Flags                              | Statsig                                                                  | 3.33.9                 | ✅ Capability-gated                                                  |
+| Icons (default)                            | Lucide                                                                   | 1.90.0                 | ⭐ Default                                                           |
 | Icons (alt)                                | Phosphor                                                                 | 2.1.10                 | ✅ Alternative                                                       |
-| Icons (alt)                                | Tabler                                                                   | 3.55.0                 | ✅ Alternative                                                       |
+| Icons (alt)                                | Tabler                                                                   | 3.57.0                 | ✅ Alternative                                                       |
 | Icons (alt)                                | Iconoir                                                                  | ≥7.11 (`7.12.2`)       | ✅ Alternative                                                       |
 
 ## Detailed Specs
@@ -117,7 +128,7 @@ Each layer has its own document:
 - [Architecture](architecture.md) — Mandatory principles
 - [Core](core.md) — TypeScript, React, Routing
 - [Tooling](tooling.md) — pnpm, Node.js, Bun
-- [Build & Test](build-and-test.md) — Vite, Vitest, Quality
+- [Build & Test](build-and-test.md) — Vite-First Build Policy, Native-Speed Tooling Policy, Vitest, Quality
 - [Production Reliability](reliability.md) — Definition of Done, E2E, accessibility, performance, release recovery
 - [Frontend Security](security.md) — Environment, supply chain, CSP, privacy
 - [API Boundaries](api-boundaries.md) — fetch, runtime validation, cancellation, retry, MSW
@@ -193,3 +204,8 @@ See [Agent-Native Consumption](../guides/agent-consumption.md).
 | Product UI class components | Function components; class Error Boundaries are allowed |
 | CSS-in-JS (any)             | Tailwind CSS                                            |
 | Deep relative imports       | Path aliases (@/\*)                                     |
+| webpack                     | Vite (Rolldown/Oxc)                                     |
+| Rspack / Rsbuild            | Vite (Rolldown/Oxc)                                     |
+| Parcel                      | Vite (Rolldown/Oxc)                                     |
+| Create React App            | `pnpm create vite`                                      |
+| Next.js                     | Vite SPA or Vite-based SSR (React Router 8 framework)   |

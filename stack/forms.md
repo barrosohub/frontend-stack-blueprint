@@ -1,7 +1,7 @@
 ---
 title: "Forms & Validation"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
@@ -21,7 +21,7 @@ tier: 1
 | Attribute   | Value                                            |
 | ----------- | ------------------------------------------------ |
 | Role        | Schema validation with TypeScript type inference |
-| Min Version | ≥4.0 (`4.6.7`, `@hookform/resolvers 7.0.12`)     |
+| Min Version | ≥4.0 (`4.6.7`, `@hookform/resolvers 7.0.13`)     |
 | Status      | ✅ Core                                          |
 | Install     | `pnpm add zod @hookform/resolvers`               |
 

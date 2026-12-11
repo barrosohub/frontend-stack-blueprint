@@ -1,11 +1,52 @@
 ---
 title: "Build & Test"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 1
 ---
 
 # Build & Test
+
+## Vite-First Build Policy (MANDATORY, top priority)
+
+Vite is the **mandatory, top-priority build foundation** of this blueprint. It
+is the dev server, production build tool, and plugin host for every web UI,
+desktop renderer (Electron and Tauri), PWA, and Cloudflare frontend. Vitest is
+the mandatory unit and integration runner on the same Vite pipeline.
+
+- Scaffold new projects with the official CLI:
+  `pnpm create vite@9.4.0 <project> --template react-ts`.
+- Integrate frameworks and services through Vite plugins: `@vitejs/plugin-react`
+  (Oxc Fast Refresh), `@tailwindcss/vite`, `@cloudflare/vite-plugin`,
+  `vite-plugin-pwa`, and `@storybook/react-vite`.
+- SSR/SSG is optional and must stay Vite-based. React Router 8 framework mode is
+  the supported path today; TanStack Start and Void remain under evaluation.
+- webpack, Rspack/Rsbuild, Parcel, Create React App (`react-scripts`), and
+  Next.js are banned in `stack.yaml` and fail conformance. An exception requires
+  explicit developer approval recorded as a time-boxed `core.no-banned-packages`
+  waiver with an owner and expiry date.
+
+### Native-Speed Tooling Policy
+
+Build and test speed is a product requirement. Prefer GA tooling compiled to
+native code, mostly Rust, on the critical path:
+
+| Stage              | Native-speed default              | Status        |
+| ------------------ | --------------------------------- | ------------- |
+| Bundling           | Rolldown (bundled with Vite 8)    | ✅ GA         |
+| Transform/minify   | Oxc (bundled with Vite 8)         | ✅ GA         |
+| CSS minify         | Lightning CSS                     | ✅ GA         |
+| Tailwind engine    | Tailwind CSS 4 Oxide              | ✅ GA         |
+| Package management | pnpm 12 (Rust CLI)                | ✅ GA         |
+| Lint / format      | Oxlint / Oxfmt (Oxfmt is pre-1.0) | 🔬 Evaluating |
+| Type checking      | tsrs (release candidate)          | 🔬 Evaluating |
+| Unified toolchain  | Vite+ (`vp`)                      | 🔬 Evaluating |
+
+Speed never overrides the evidence bar: a native tool replaces an approved tool
+only after it is GA and passes the parity gates in
+[backlog/under-evaluation.md](../backlog/under-evaluation.md). Do not install
+`@vitejs/plugin-react-oxc` (deprecated; `@vitejs/plugin-react` 6 already uses
+Oxc) and do not reintroduce esbuild as the Vite 8 minifier.
 
 ## Vite ≥8
 
@@ -14,7 +55,7 @@ tier: 1
 | Role        | Dev server + production build           |
 | Min Version | ≥8.0                                    |
 | Requires    | Node.js >=22.22                         |
-| Status      | ✅ Core                                 |
+| Status      | ⭐ Mandatory (top priority)             |
 | Install     | `pnpm add -D vite @vitejs/plugin-react` |
 
 ### Why Vite
@@ -137,9 +178,9 @@ Use MSW ≥3 when a project consumes network APIs.
 | Attribute   | Value                                                    |
 | ----------- | -------------------------------------------------------- |
 | Role        | Deterministic network mocks in browser and Node.js tests |
-| Min Version | ≥3.0 (`3.0.9`)                                           |
+| Min Version | ≥3.0 (`3.0.10`)                                          |
 | Status      | ⭐ Capability-gated                                      |
-| Install     | `pnpm add -D msw@^3.0.9`                                 |
+| Install     | `pnpm add -D msw@^3.0.10`                                |
 
 Reuse canonical handlers across Vitest integration tests, isolated component
 development, and deterministic browser scenarios. Cover success, empty, slow,

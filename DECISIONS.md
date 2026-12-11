@@ -37,6 +37,7 @@ the `rationale/` directory.
 | ADR-027 | Frontend Stack Blueprint 2.0 modernization                      | 2026-07-30 | [0001-frontend-stack-2-modernization.md](docs/adr/0001-frontend-stack-2-modernization.md)           |
 | ADR-028 | Frontend Stack Blueprint 3.0 modernization                      | 2026-12-06 | [0002-frontend-stack-3-modernization.md](docs/adr/0002-frontend-stack-3-modernization.md)           |
 | ADR-029 | Cloudflare 2026 GA portfolio and Worker profile expansion       | 2026-12-06 | [0003-cloudflare-2026-ecosystem-expansion.md](docs/adr/0003-cloudflare-2026-ecosystem-expansion.md) |
+| ADR-030 | Vite-First Build Policy and Native-Speed Tooling Policy         | 2026-12-11 | [0004-vite-first-native-speed-tooling.md](docs/adr/0004-vite-first-native-speed-tooling.md)         |
 
 ## Principles
 

@@ -1,7 +1,7 @@
 ---
 title: "New Project Setup"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "3.3.0"
+updated: "2026-12-11"
 tier: 2
 ---
 
@@ -15,7 +15,10 @@ tier: 2
 - `pnpm` ≥12 as the default package manager
 - Bun is optional and runtime-only; Node.js remains the default runtime
 
-## Step 1: Scaffold with Vite
+## Step 1: Scaffold with Vite (mandatory)
+
+Vite is the mandatory, top-priority build foundation (Vite-First Build Policy).
+Do not scaffold with Create React App, Next.js, webpack, Rspack, or Parcel.
 
 ```bash
 node --version  # Verify >=22.22
@@ -35,7 +38,7 @@ Create `.nvmrc` with a maintained Node.js release satisfying the Vite constraint
 ```bash
 # The Vite template owns React, TypeScript, and Vite. Add only the packages
 # activated by explicit project evidence. Typical core quality packages:
-pnpm add -D vitest@^5.1.2 eslint@^10.16.0 prettier@^3.10.2
+pnpm add -D vitest@^5.1.2 eslint@^10.17.0 prettier@^3.10.2
 ```
 
 Routing, server/client state, UI primitives, forms, timezone handling,
@@ -46,7 +49,7 @@ validated versions from `stack.yaml`; do not install the whole catalog.
 
 ```bash
 # ESLint + Prettier
-pnpm add -D eslint@^10.16.0 @eslint/js@^10.0.1 typescript-eslint@^8.74.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 prettier@^3.10.2
+pnpm add -D eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 prettier@^3.10.2
 
 # Husky + lint-staged
 pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
@@ -195,7 +198,7 @@ is public client configuration and MUST NOT contain a secret.
 For every user-facing deployed application:
 
 ```bash
-pnpm add -D @playwright/test@^1.65.2 @axe-core/playwright@^4.14.1
+pnpm add -D @playwright/test@^1.66.0 @axe-core/playwright@^4.14.1
 pnpm exec playwright install
 ```
 
@@ -207,7 +210,7 @@ the browser/runtime matrix, and add the critical journeys before launch.
 When the project consumes an API:
 
 ```bash
-pnpm add -D msw@^3.0.9
+pnpm add -D msw@^3.0.10
 ```
 
 Create the typed fetch boundary from
@@ -241,7 +244,7 @@ pnpm test:e2e    # Critical journeys against the artifact
 Use Better Auth as the default auth layer only when the project needs login/session management.
 
 - See [stack/auth.md](../stack/auth.md) for the canonical auth rules
-- Install `better-auth` with `pnpm add better-auth@^1.7.29` only in projects that actually need authentication
+- Install `better-auth` with `pnpm add better-auth@^1.7.30` only in projects that actually need authentication
 - Better Auth requires a server-side runtime/auth handler; do not add it to purely static apps
 - If client and server are separate, install Better Auth in both parts as directed by the official docs
 - Apply **Official CLI-First + Impact Preflight** before any Better Auth CLI command
