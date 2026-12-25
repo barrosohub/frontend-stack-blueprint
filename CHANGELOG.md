@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Logo:** a prompt chevron that fits into a stack of slabs, with [files and usage rules](assets/brand/README.md).
+
+### Changed
+
+- **README:** shorter, with a quick start in three steps, and tables instead of the ASCII diagram and the file tree.
+- **`AGENTS.md` for every agent:** the README now gives one setup for all agents, instead of a separate import for Claude Code.
+
+### Removed
+
+- **`CLAUDE.md`:** Claude Code v2.1.277 and later reads `AGENTS.md` directly, so the import is no longer needed ([ADR-037](docs/adr/0011-agents-md-only.md)). Maintainers with an older version must upgrade.
+
 ## [4.2.0] — 2026-12-25
 
 Adds Rust as a second stack, for APIs, tools, MCP servers, and libraries. Configurations for 4.0 and 4.1 stay valid. See [Blueprint 4.1 → 4.2](guides/migration-paths.md#blueprint-41--42).

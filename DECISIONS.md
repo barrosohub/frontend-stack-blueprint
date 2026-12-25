@@ -44,6 +44,7 @@ the `rationale/` directory.
 | ADR-034 | ESLint preset and installable skill                             | 2026-12-24 | [0008-eslint-preset-and-installable-skill.md](docs/adr/0008-eslint-preset-and-installable-skill.md)                                         |
 | ADR-035 | Rust stack                                                      | 2026-12-25 | [0009-rust-stack.md](docs/adr/0009-rust-stack.md)                                                                                           |
 | ADR-036 | Security review with an external skill                          | 2026-12-25 | [0010-security-review.md](docs/adr/0010-security-review.md)                                                                                 |
+| ADR-037 | AGENTS.md as the only root entry point                          | 2026-12-25 | [0011-agents-md-only.md](docs/adr/0011-agents-md-only.md)                                                                                   |
 
 ## Principles
 
