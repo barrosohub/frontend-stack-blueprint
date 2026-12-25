@@ -128,6 +128,7 @@ try {
           "playwright.config",
           "cn-utility",
           "zod-form-example",
+          "loading-skeleton",
         ]),
         // This checkout, packed like the release that the template pins.
         "stack-blueprint": `file:${root}`,
@@ -159,6 +160,14 @@ try {
     "src/features/contact/ContactForm.tsx",
     block("zod-form-example", "import { useForm }"),
   );
+
+  for (const path of [
+    "src/shared/components/ui/skeleton.tsx",
+    "src/features/users/components/UserList.tsx",
+    "src/features/users/components/UserList.test.tsx",
+  ]) {
+    write(path, block("loading-skeleton", `// ${path}`));
+  }
 
   write(
     "index.html",

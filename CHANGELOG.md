@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Rust versions:** `stack.yaml` (`schema_version` `1.3`) has a `rust` section. A crate below 1.0 needs a recorded reason and a range inside one minor.
 - **Banned crate:** chrono, which is unmaintained (RUSTSEC-2026-0543). Use jiff.
 
+- **Loading skeletons:** a required frontend rule. The UI shows a skeleton with the shape of the content while it loads data that it does not have yet, and keeps the current content during a refresh. See [Loading States](stack/ui.md#loading-states) and the [template](templates/loading-skeleton.md).
 - **Security review:** a [guide](guides/security-review.md) for Cloudflare's `security-audit` skill, pinned to one commit, and a rule for every stack: a change to login, permissions, uploads, secrets, payments, or personal data needs a review of the diff ([ADR-036](docs/adr/0010-security-review.md)).
 - **Security templates:** a [threat model](templates/threat-model.md), and an optional workflow that [reviews each pull request](templates/security-review-ci.md).
 - **Threat model warning:** `production-service` warns when there is no `THREAT-MODEL.md`. It does not fail the project or lower its score.

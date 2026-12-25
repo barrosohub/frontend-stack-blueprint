@@ -72,6 +72,7 @@ page for the layer you are changing.
 - [Template: ESLint Flat Config](templates/eslint.config.md)
 - [Template: GitHub Actions Production CI](templates/github-actions-ci.md)
 - [Template: Husky + lint-staged Setup](templates/husky-setup.md)
+- [Template: Loading Skeleton](templates/loading-skeleton.md)
 - [Template: Performance Budgets](templates/performance-budgets.md)
 - [Template: Playwright Configuration](templates/playwright.config.md)
 - [Template: Project Structure](templates/project-structure.md)

@@ -91,7 +91,7 @@ function ThemeToggle(): React.JSX.Element {
 - Query keys must be consistent and descriptive; keep reusable keys alongside
   the feature's hooks (see [Project Structure](../guides/project-structure.md#co-location-for-changes-and-review))
 - Custom hooks wrap queries: `useUsers()`, not inline `useQuery()`
-- Always handle loading, error, and success states
+- Always handle loading, empty, error, and success states; loading without data shows a [skeleton](ui.md#loading-states)
 
 ### Pattern
 
