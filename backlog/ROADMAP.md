@@ -87,8 +87,9 @@ rather than executable application boilerplate.
 
 ### v4.2.0 — Rust Backend
 
-- [ ] Rust stack profiles, documentation, and templates for standalone APIs
-- [ ] Conformance checks that read `Cargo.toml`
+- [x] Rust stack profiles
+- [x] Conformance checks that read `Cargo.toml`
+- [ ] Guide, documentation, and templates for standalone APIs
 - [ ] CI that compiles the Rust templates
 
 ### v4.3.0 — React and Rust in One Repository

@@ -3,6 +3,7 @@ import {
   profileGraphFailures,
   requirementIdFailures,
 } from "./lib/profile-graph.mjs";
+import { rustContractFailures } from "./lib/rust-contract.mjs";
 import { versionDrift } from "./lib/version-drift.mjs";
 
 function profile(id, parents = []) {
@@ -57,6 +58,66 @@ assert.match(
   /requirement id core\.x is already used in profiles\/core\.json/,
 );
 
+const axum = {
+  min: ">=0.8.0 <0.9.0",
+  current: "0.8.9",
+  pre_1_0: "Maintained by the tokio team.",
+};
+const usesAxum = {
+  id: "rust-api.framework",
+  ecosystem: "cargo",
+  any_of: ["axum"],
+};
+const edition = {
+  id: "rust.edition",
+  key: "package.edition",
+  any_of: ["2024"],
+};
+
+function rustFailures({
+  crate = axum,
+  requirement = usesAxum,
+  setting = edition,
+} = {}) {
+  return rustContractFailures(
+    {
+      rust: {
+        toolchain: { min: ">=1.94.0 <2.0.0", edition: "2024" },
+        crates: { axum: crate },
+        tools: {},
+      },
+    },
+    [
+      [
+        "profiles/rust.json",
+        { requirements: { packages: [requirement], settings: [setting] } },
+      ],
+    ],
+  ).join("\n");
+}
+
+assert.equal(rustFailures(), "");
+assert.match(
+  rustFailures({ crate: { ...axum, pre_1_0: undefined } }),
+  /below 1\.0 and needs a reason/,
+);
+assert.match(
+  rustFailures({ crate: { ...axum, min: ">=0.8.0 <1.0.0" } }),
+  /must stay inside the 0\.8 minor/,
+);
+assert.match(
+  rustFailures({ crate: { ...axum, current: "1.0.0" } }),
+  /so pre_1_0 must go/,
+);
+assert.match(
+  rustFailures({ requirement: { ...usesAxum, any_of: ["rocket"] } }),
+  /names rocket, which stack\.yaml lacks/,
+);
+assert.match(
+  rustFailures({ setting: { ...edition, any_of: ["2021"] } }),
+  /expects 2021, but stack\.yaml says 2024/,
+);
+
 const versions = {
   packages: new Map([
     ["vite", new Set(["8.4.2"])],
@@ -89,5 +150,5 @@ for (const text of [
 }
 
 console.log(
-  "Machine-contract graph tests OK: valid, cycle, parent, duplicate, requirement ids, version drift.",
+  "Machine-contract graph tests OK: valid, cycle, parent, duplicate, requirement ids, Rust versions, version drift.",
 );

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Rust profiles:** `rust` is a stack profile for APIs, command-line tools, MCP servers, and libraries, and `rust-api` adds the requirements of an HTTP API ([ADR-035](docs/adr/0009-rust-stack.md)). The guide, documentation, and templates follow before the release.
+- **Cargo in the checker:** it reads `Cargo.toml`, `Cargo.lock`, and `rust-toolchain.toml`, resolves workspaces, and does not need Rust installed. With `--run` it executes the five cargo checks.
+- **Rust versions:** `stack.yaml` (`schema_version` `1.3`) has a `rust` section. A crate below 1.0 needs a recorded reason and a range inside one minor.
+- **Banned crate:** chrono, which is unmaintained (RUSTSEC-2026-0543). Use jiff.
+
+### Changed
+
+- A project without `package.json` can satisfy `production.script-ci` with a `ci` recipe in a `justfile` or a `Makefile`.
+
 ### Fixed
 
 - **Golden scenarios:** `cloudflare-worker-app` no longer counts for or against an answer when the prompt names no host, and neither does `design-system` in `shared-design-system`. Scenarios accept `optional_profiles`.

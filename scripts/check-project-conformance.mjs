@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import YAML from "yaml";
+import { readCargoProject, readToml } from "./lib/cargo.mjs";
+import { globToRegExp } from "./lib/glob.mjs";
 
 const blueprintRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -54,17 +56,12 @@ function loadProfiles() {
   return profiles;
 }
 
-function loadBannedPackages() {
-  const stack = YAML.parse(
-    readFileSync(resolve(blueprintRoot, "stack.yaml"), "utf8"),
-  );
-  const packages = [];
-  for (const entry of stack.banned ?? []) {
-    for (const pkg of entry.packages ?? []) {
-      packages.push(pkg);
-    }
-  }
-  return [...new Set(packages)];
+const stack = YAML.parse(
+  readFileSync(resolve(blueprintRoot, "stack.yaml"), "utf8"),
+);
+
+function bannedNames(field) {
+  return [...new Set(stack.banned.flatMap((entry) => entry[field] ?? []))];
 }
 
 function resolveProfiles(selected, available) {
@@ -106,22 +103,28 @@ function withCurrentIds(waivers, catalog) {
 
 // In a monorepo, some evidence (lockfile, CI, runbooks) lives in the workspace
 // root. Only the nearest ancestor that declares a workspace counts.
-function workspaceRootOf(projectRoot) {
+function workspaceRootOf(projectRoot, declaresWorkspace) {
   let directory = projectRoot;
   while (!existsSync(resolve(directory, ".git"))) {
     const parent = dirname(directory);
     if (parent === directory) return null;
     directory = parent;
-    if (existsSync(resolve(directory, "pnpm-workspace.yaml"))) return directory;
-    const manifest = resolve(directory, "package.json");
-    if (
-      existsSync(manifest) &&
-      JSON.parse(readFileSync(manifest, "utf8")).workspaces
-    ) {
-      return directory;
-    }
+    if (declaresWorkspace(directory)) return directory;
   }
   return null;
+}
+
+function declaresPackageWorkspace(directory) {
+  if (existsSync(resolve(directory, "pnpm-workspace.yaml"))) return true;
+  const manifest = resolve(directory, "package.json");
+  return (
+    existsSync(manifest) &&
+    Boolean(JSON.parse(readFileSync(manifest, "utf8")).workspaces)
+  );
+}
+
+function declaresCargoWorkspace(directory) {
+  return Boolean(readToml(resolve(directory, "Cargo.toml"))?.workspace);
 }
 
 // A script that only prints or succeeds proves nothing.
@@ -139,42 +142,138 @@ const packageManagerByLockfile = {
   "bun.lockb": "bun",
 };
 
-function runChecks(projectRoot, workspaceRoot, profiles, scripts) {
+// Files where a project keeps the commands that its checks run.
+const automationFiles = [
+  "justfile",
+  "Justfile",
+  ".justfile",
+  "Makefile",
+  "mise.toml",
+  "package.json",
+];
+const automationDirectories = [
+  [".github/workflows", /\.ya?ml$/],
+  ["scripts", /\.sh$/],
+];
+
+// Comments and printed text do not run anything.
+function executableText(content) {
+  return content
+    .replace(/\\\r?\n\s*/g, " ")
+    .split("\n")
+    .filter(
+      (line) =>
+        !/^\s*#/.test(line) &&
+        !/^\s*(?:-\s+)?(?:run:\s*)?[@-]?(?:echo|printf)\b[^&|;]*$/.test(line),
+    )
+    .join("\n");
+}
+
+function readAutomation(roots) {
+  return roots.flatMap((root) => {
+    const paths = [
+      ...automationFiles,
+      ...automationDirectories.flatMap(([directory, pattern]) =>
+        existsSync(resolve(root, directory))
+          ? readdirSync(resolve(root, directory))
+              .filter((name) => pattern.test(name))
+              .map((name) => `${directory}/${name}`)
+          : [],
+      ),
+    ];
+    return paths
+      .filter((path) => existsSync(resolve(root, path)))
+      .map((path) => ({
+        path,
+        text: executableText(readFileSync(resolve(root, path), "utf8")),
+      }));
+  });
+}
+
+// A project without package.json keeps its commands in a justfile or a Makefile.
+function readRecipes(projectRoot) {
+  const path = ["justfile", "Justfile", ".justfile", "Makefile"]
+    .map((name) => resolve(projectRoot, name))
+    .find((candidate) => existsSync(candidate));
+  const recipes = {};
+  let current = null;
+  for (const line of path ? readFileSync(path, "utf8").split("\n") : []) {
+    const header = line.match(/^@?([A-Za-z_][\w-]*)[^:=]*:(?!=)\s*([^#]*)/);
+    if (header) {
+      current = header[1];
+      recipes[current] = header[2].trim();
+    } else if (/^\s+\S/.test(line) && current) {
+      const command = line.trim().replace(/^[@-]+/, "");
+      if (command.startsWith("#") || isPlaceholderScript(command)) continue;
+      recipes[current] = [recipes[current], command].filter(Boolean).join("; ");
+    } else if (/^\S/.test(line)) {
+      current = null;
+    }
+  }
+  return recipes;
+}
+
+function appliesTo(command, cargoProject) {
+  return (
+    command.when !== "library" ||
+    Boolean(cargoProject?.crates.some(({ library }) => library))
+  );
+}
+
+function execute(name, program, args, command, cwd) {
+  console.error(`Running ${program} ${args.join(" ")}...`);
+  const started = Date.now();
+  const { status, error } = spawnSync(program, args, {
+    cwd,
+    // Script output goes to stderr so stdout stays a valid report.
+    stdio: ["ignore", 2, 2],
+    shell: process.platform === "win32",
+  });
+  if (error) console.error(`Could not start ${program}: ${error.message}`);
+  return {
+    script: name,
+    command,
+    status: status === 0 ? "pass" : "fail",
+    exit_code: status,
+    duration_ms: Date.now() - started,
+  };
+}
+
+function runChecks(roots, profiles, scripts, cargoProject) {
+  const [projectRoot] = roots;
   const lockfile = Object.keys(packageManagerByLockfile).find((name) =>
-    [projectRoot, workspaceRoot].some(
-      (root) => root && existsSync(resolve(root, name)),
-    ),
+    roots.some((root) => existsSync(resolve(root, name))),
   );
   const manager = packageManagerByLockfile[lockfile] ?? "pnpm";
   const names = profiles.flatMap(({ requirements }) =>
     requirements.scripts.filter(({ run }) => run).map(({ name }) => name),
   );
-  return [...new Set(names)]
-    .filter((name) => scripts[name])
-    .map((name) => {
-      console.error(`Running ${manager} run ${name}...`);
-      const started = Date.now();
-      const { status } = spawnSync(manager, ["run", name], {
-        cwd: projectRoot,
-        // Script output goes to stderr so stdout stays a valid report.
-        stdio: ["ignore", 2, 2],
-        shell: process.platform === "win32",
-      });
-      return {
-        script: name,
-        command: scripts[name],
-        status: status === 0 ? "pass" : "fail",
-        exit_code: status,
-        duration_ms: Date.now() - started,
-      };
-    });
+  const commands = cargoProject
+    ? profiles.flatMap(({ requirements }) => requirements.commands ?? [])
+    : [];
+  return [
+    ...[...new Set(names)]
+      .filter((name) => scripts[name])
+      .map((name) =>
+        execute(name, manager, ["run", name], scripts[name], projectRoot),
+      ),
+    ...commands
+      .filter((command) => appliesTo(command, cargoProject))
+      .map(({ name, command }) => {
+        const [program, ...args] = command.split(" ");
+        return execute(name, program, args, command, projectRoot);
+      }),
+  ];
 }
 
 function walkProjectFiles(projectRoot) {
   const files = [];
 
   function walk(directory) {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entries = readdirSync(directory, { withFileTypes: true });
+    // Build caches, such as Cargo's target directory, mark themselves.
+    if (entries.some(({ name }) => name === "CACHEDIR.TAG")) return;
+    for (const entry of entries) {
       if (entry.name === ".git" || entry.name === "node_modules") continue;
       const absolutePath = resolve(directory, entry.name);
       if (entry.isDirectory()) {
@@ -189,28 +288,6 @@ function walkProjectFiles(projectRoot) {
     walk(projectRoot);
   }
   return files.sort();
-}
-
-function globToRegExp(pattern) {
-  let regex = "^";
-  let index = 0;
-  while (index < pattern.length) {
-    if (pattern.slice(index, index + 3) === "**/") {
-      regex += "(?:.*/)?";
-      index += 3;
-    } else if (pattern.slice(index, index + 2) === "**") {
-      regex += ".*";
-      index += 2;
-    } else if (pattern[index] === "*") {
-      regex += "[^/]*";
-      index += 1;
-    } else {
-      regex += pattern[index].replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-      index += 1;
-    }
-  }
-  regex += "$";
-  return new RegExp(regex);
 }
 
 function fileMatchesRequirement(absolutePath, contentAnyOf) {
@@ -341,25 +418,62 @@ function observedMatches(matches) {
   return matches.length === 1 ? matches[0] : matches;
 }
 
-function inspectProject(
-  projectRoot,
-  workspaceRoot,
+function valueAt(table, key) {
+  const value = key.split(".").reduce((node, part) => node?.[part], table);
+  // A Cargo lint is either "forbid" or { level = "forbid", priority = 1 }.
+  return value?.level ?? value;
+}
+
+function settingValues(requirement, roots, cargoProject) {
+  if (requirement.file === "Cargo.toml") {
+    return (cargoProject?.crates ?? []).map(({ name, manifest }) => ({
+      owner: name,
+      value: valueAt(manifest, requirement.key),
+    }));
+  }
+  const root = roots.find((directory) =>
+    existsSync(resolve(directory, requirement.file)),
+  );
+  return root
+    ? [
+        {
+          owner: requirement.file,
+          value: valueAt(
+            readToml(resolve(root, requirement.file)),
+            requirement.key,
+          ),
+        },
+      ]
+    : [];
+}
+
+// "lints.rust.unsafe_code = not set (api, worker)"
+function describeSettings(key, entries) {
+  const owners = new Map();
+  for (const { owner, value } of entries) {
+    const label = `${key} = ${value ?? "not set"}`;
+    owners.set(label, [...(owners.get(label) ?? []), owner]);
+  }
+  return [...owners].map(([label, names]) => `${label} (${names.join(", ")})`);
+}
+
+function inspectProject({
+  roots,
+  projectFiles,
+  packageJson,
+  cargoProject,
   profiles,
   waivers,
   decisions,
-  bannedPackages,
-) {
-  const packagePath = resolve(projectRoot, "package.json");
-  const packageJson = existsSync(packagePath)
-    ? JSON.parse(readFileSync(packagePath, "utf8"))
-    : {};
+}) {
+  const [projectRoot, ...workspaceRoots] = roots;
   // Keyed by the package that is really installed, so `npm:` aliases count as
   // their target instead of the local name.
   const installedVersions = new Map();
   for (const section of [
-    packageJson.peerDependencies,
-    packageJson.devDependencies,
-    packageJson.dependencies,
+    packageJson?.peerDependencies,
+    packageJson?.devDependencies,
+    packageJson?.dependencies,
   ]) {
     if (!section || typeof section !== "object") continue;
     for (const [name, version] of Object.entries(section)) {
@@ -370,8 +484,19 @@ function inspectProject(
       }
     }
   }
-  const scripts = packageJson.scripts ?? {};
-  const projectFiles = walkProjectFiles(projectRoot);
+  const crateVersions = new Map();
+  for (const { dependencies } of cargoProject?.crates ?? []) {
+    for (const { name, version } of dependencies) {
+      const versions = crateVersions.get(name) ?? [];
+      const value = version ?? "unknown version";
+      if (!versions.includes(value)) versions.push(value);
+      crateVersions.set(name, versions);
+    }
+  }
+  const scripts = packageJson
+    ? (packageJson.scripts ?? {})
+    : readRecipes(projectRoot);
+  const automation = readAutomation(roots);
   const decisionById = new Map(
     decisions.map((decision) => [decision.id, decision]),
   );
@@ -410,12 +535,11 @@ function inspectProject(
     for (const category of ["files", "evidence"]) {
       for (const requirement of profile.requirements[category]) {
         let matches = matchingPaths(projectRoot, projectFiles, requirement);
-        if (
-          matches.length === 0 &&
-          requirement.scope === "workspace" &&
-          workspaceRoot
-        ) {
-          matches = matchingPaths(workspaceRoot, [], requirement);
+        if (requirement.scope === "workspace") {
+          for (const root of workspaceRoots) {
+            if (matches.length > 0) break;
+            matches = matchingPaths(root, [], requirement);
+          }
         }
         add(
           profile.id,
@@ -426,11 +550,47 @@ function inspectProject(
         );
       }
     }
-    for (const requirement of profile.requirements.packages) {
-      const present = requirement.any_of.filter((name) =>
-        installedVersions.has(name),
+    for (const requirement of profile.requirements.settings ?? []) {
+      const values = settingValues(requirement, roots, cargoProject);
+      const accepted = ({ value }) =>
+        requirement.any_of
+          ? requirement.any_of.includes(value)
+          : typeof value === "string" &&
+            specifierSatisfiesRange(value, requirement.min_version);
+      const rejected = values.filter((entry) => !accepted(entry));
+      add(
+        profile.id,
+        "settings",
+        {
+          ...requirement,
+          expected: [
+            `${requirement.file}: ${requirement.key} = ${(requirement.any_of ?? [requirement.min_version]).join(" or ")}`,
+          ],
+        },
+        values.length > 0 && rejected.length === 0,
+        observedMatches(
+          describeSettings(
+            requirement.key,
+            rejected.length > 0 ? rejected : values,
+          ),
+        ),
       );
-      if (!requirement.min_version) {
+    }
+    for (const requirement of profile.requirements.packages) {
+      const isCrate = requirement.ecosystem === "cargo";
+      const versionsOf = (name) =>
+        isCrate
+          ? (crateVersions.get(name) ?? [])
+          : installedVersions.has(name)
+            ? [installedVersions.get(name)]
+            : [];
+      // The range of a crate comes from stack.yaml; an npm range from the profile.
+      const rangeOf = (name) =>
+        isCrate ? stack.rust.crates[name].min : requirement.min_version;
+      const present = requirement.any_of.filter(
+        (name) => versionsOf(name).length > 0,
+      );
+      if (!isCrate && !requirement.min_version) {
         add(
           profile.id,
           "packages",
@@ -444,13 +604,13 @@ function inspectProject(
       const valid = [];
       const outdated = [];
       for (const name of present) {
-        const specifier = installedVersions.get(name);
-        if (specifierSatisfiesRange(specifier, requirement.min_version)) {
-          valid.push(name);
-        } else {
-          outdated.push(
-            `${name}@${specifier} (expected ${requirement.min_version})`,
-          );
+        const range = rangeOf(name);
+        const rejected = versionsOf(name).filter(
+          (version) => !specifierSatisfiesRange(version, range),
+        );
+        if (rejected.length === 0) valid.push(name);
+        for (const version of rejected) {
+          outdated.push(`${name}@${version} (expected ${range})`);
         }
       }
 
@@ -464,7 +624,7 @@ function inspectProject(
         {
           ...requirement,
           expected: requirement.any_of.map(
-            (name) => `${name} (${requirement.min_version})`,
+            (name) => `${name} (${rangeOf(name)})`,
           ),
         },
         satisfied,
@@ -481,11 +641,28 @@ function inspectProject(
         command ? `${requirement.name}: ${command}` : null,
       );
     }
+    for (const requirement of profile.requirements.commands ?? []) {
+      if (!appliesTo(requirement, cargoProject)) continue;
+      const pattern = new RegExp(requirement.pattern);
+      const matches = automation.filter(({ text }) => pattern.test(text));
+      add(
+        profile.id,
+        "commands",
+        { ...requirement, expected: [requirement.command] },
+        matches.length > 0,
+        observedMatches([...new Set(matches.map(({ path }) => path))]),
+      );
+    }
   }
 
-  const installedBanned = bannedPackages.filter((name) =>
-    installedVersions.has(name),
-  );
+  const installedBanned = [
+    ...bannedNames("packages")
+      .filter((name) => installedVersions.has(name))
+      .map((name) => `${name}@${installedVersions.get(name)}`),
+    ...bannedNames("crates").flatMap((name) =>
+      (crateVersions.get(name) ?? []).map((version) => `${name}@${version}`),
+    ),
+  ];
   add(
     "core",
     "packages",
@@ -496,9 +673,7 @@ function inspectProject(
       expected: ["no banned packages"],
     },
     installedBanned.length === 0,
-    observedMatches(
-      installedBanned.map((name) => `${name}@${installedVersions.get(name)}`),
-    ),
+    observedMatches(installedBanned),
   );
 
   return findings;
@@ -601,7 +776,7 @@ try {
   const options = argumentsFrom(process.argv.slice(2));
   if (options.help) {
     console.log(
-      "Usage: stack-blueprint check [--project <path>] [--config <path>] [--format json|markdown] [--run]\n\n--run also executes the project's typecheck, lint, unit test, and build scripts.",
+      "Usage: stack-blueprint check [--project <path>] [--config <path>] [--format json|markdown] [--run]\n\n--run also executes the project's own checks: the typecheck, lint, unit test, and build scripts, and the cargo checks of a Rust project.",
     );
     process.exit(0);
   }
@@ -668,26 +843,37 @@ try {
       "Invalid consumer config: core.no-banned-packages accepts only an expiring waiver",
     );
   }
-  const bannedPackages = loadBannedPackages();
-  const workspaceRoot = workspaceRootOf(projectRoot);
-  const findings = inspectProject(
-    projectRoot,
-    workspaceRoot,
+  const packagePath = resolve(projectRoot, "package.json");
+  const packageJson = existsSync(packagePath)
+    ? JSON.parse(readFileSync(packagePath, "utf8"))
+    : null;
+  const projectFiles = walkProjectFiles(projectRoot);
+  // A Cargo.toml says nothing about a project that did not select a Rust profile.
+  const usesRust = profiles.some(({ id }) => id === "rust");
+  const cargoRoot = usesRust
+    ? workspaceRootOf(projectRoot, declaresCargoWorkspace)
+    : null;
+  const cargoProject = usesRust
+    ? readCargoProject(projectRoot, cargoRoot, projectFiles)
+    : null;
+  const roots = [
+    ...new Set([
+      projectRoot,
+      workspaceRootOf(projectRoot, declaresPackageWorkspace),
+      cargoRoot,
+    ]),
+  ].filter(Boolean);
+  const findings = inspectProject({
+    roots,
+    projectFiles,
+    packageJson,
+    cargoProject,
     profiles,
     waivers,
     decisions,
-    bannedPackages,
-  );
-  const packagePath = resolve(projectRoot, "package.json");
+  });
   const checks = options.run
-    ? runChecks(
-        projectRoot,
-        workspaceRoot,
-        profiles,
-        existsSync(packagePath)
-          ? (JSON.parse(readFileSync(packagePath, "utf8")).scripts ?? {})
-          : {},
-      )
+    ? runChecks(roots, profiles, packageJson?.scripts ?? {}, cargoProject)
     : null;
   const report = reportFor(
     projectRoot,
