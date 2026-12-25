@@ -40,6 +40,7 @@ the `rationale/` directory.
 | ADR-030 | Vite-First Build Policy and Native-Speed Tooling Policy         | 2026-12-11 | [0004-vite-first-native-speed-tooling.md](docs/adr/0004-vite-first-native-speed-tooling.md)                                                 |
 | ADR-031 | Cloudflare-First Deployment Policy and entry-point streamlining | 2026-12-11 | [0005-cloudflare-first-deployment-and-entrypoint-streamlining.md](docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md) |
 | ADR-032 | Stack Blueprint rename and language-neutral core                | 2026-12-24 | [0006-stack-blueprint-rename-and-neutral-core.md](docs/adr/0006-stack-blueprint-rename-and-neutral-core.md)                                 |
+| ADR-033 | Generated agent guides and rule levels                          | 2026-12-24 | [0007-generated-guides-and-rule-levels.md](docs/adr/0007-generated-guides-and-rule-levels.md)                                               |
 
 ## Principles
 

@@ -4,8 +4,8 @@
 
 Stack Blueprint 4.0 (formerly Frontend Stack Blueprint) is a
 documentation-and-contract repository, not an application starter. It covers the
-frontend stack; a Rust backend stack is planned for 4.1.0. `stack.yaml` and `agent-contract.json` are canonical machine
-surfaces; generated blocks in agent entry points must remain synchronized.
+frontend stack; a Rust backend stack is planned for 4.2.0. `stack.yaml` and `agent-contract.json` are canonical machine
+surfaces; the generated agent files must remain synchronized.
 
 ## Active Decisions
 
@@ -16,7 +16,8 @@ surfaces; generated blocks in agent entry points must remain synchronized.
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and ESLint 10 form the baseline toolchain.
-- Agent entry points: `AGENTS.md` is canonical; `CLAUDE.md` is the one-line `@AGENTS.md` import; the Agent-Native Contract is generated into `AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, and `llms-full.txt`.
+- Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
+- Rules have a level: **required**, or **default**, which an existing project may replace with a recorded decision.
 - Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
   mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,
   Create React App, and Next.js are banned without a time-boxed waiver, and SSR
@@ -38,7 +39,7 @@ surfaces; generated blocks in agent entry points must remain synchronized.
 
 ## Constraints
 
-- Keep human documentation, schemas, profiles, fixtures, generated entry points,
+- Keep human documentation, schemas, profiles, fixtures, generated agent files,
   and version markers synchronized.
 - Do not expose production source maps publicly.
 - Do not add backend, observability, UI, or managed-service capabilities unless
@@ -48,7 +49,7 @@ surfaces; generated blocks in agent entry points must remain synchronized.
 ## Verification
 
 Run `pnpm check` from a clean frozen install. The command validates schemas,
-generated entry points, fixtures, conformance scenarios, evals, versions,
+generated agent files, fixtures, conformance scenarios, evals, versions,
 terminology, banned lists, frontmatter, stale references, required files, and
 internal links.
 

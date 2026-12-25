@@ -50,5 +50,7 @@ were valid now fail, and the skill and Cursor rule paths change.
 - Consumers follow [Blueprint 3.4 → 4.0](../../guides/migration-paths.md#blueprint-34--40).
 - Old GitHub links redirect after the repository rename, as long as no new repository
   takes the former name.
-- Rust arrives as additive stack profiles in `4.1.0`, and React with Rust in one
-  repository in `4.2.0`.
+- Rust arrives as additive stack profiles in a later MINOR release, followed by React
+  with Rust in one repository. **Updated 2026-12-24:** `4.1.0` is now the release that
+  makes the blueprint easier for agents to use, so Rust moves to `4.2.0` and React with
+  Rust to `4.3.0`.

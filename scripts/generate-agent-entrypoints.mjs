@@ -1,4 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+// Renders every agent-facing file from stack.yaml, agent-contract.json, and
+// profiles/. Nothing in the generated files is written by hand.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
@@ -13,82 +15,240 @@ if (!new Set(["--write", "--check"]).has(mode)) {
   process.exit(2);
 }
 
-const targets = [
-  "AGENTS.md",
-  ".cursor/rules/stack-blueprint.mdc",
-  "llms.txt",
-  "llms-full.txt",
-];
-const begin = "<!-- BEGIN GENERATED: AGENT CONTRACT -->";
-const end = "<!-- END GENERATED: AGENT CONTRACT -->";
-const stack = YAML.parse(readFileSync(resolve(root, "stack.yaml"), "utf8"));
-const contract = JSON.parse(
-  readFileSync(resolve(root, "agent-contract.json"), "utf8"),
-);
+const read = (path) => readFileSync(resolve(root, path), "utf8");
+const stack = YAML.parse(read("stack.yaml"));
+const contract = JSON.parse(read("agent-contract.json"));
 
 if (stack.blueprint_version !== contract.blueprint_version) {
   throw new Error("stack.yaml and agent-contract.json versions differ");
 }
 
+const repository = "https://github.com/barrosohub/stack-blueprint";
+const notice =
+  "Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.";
 const bullets = (items) => items.map(({ rule }) => `- ${rule}`).join("\n");
-const block = `${begin}
 
-## Agent-Native Contract (generated)
+function at(path) {
+  const value = path.split(".").reduce((node, key) => node?.[key], stack);
+  if (value === undefined) throw new Error(`stack.yaml: ${path} is missing`);
+  return value;
+}
 
-Blueprint \`${contract.blueprint_version}\`. Canonical machine sources:
-\`stack.yaml\`, \`agent-contract.json\`, \`schemas/\`, and \`profiles/\`.
+// Technology, stack.yaml path, and when it applies. Versions come from the path.
+const technologies = [
+  ["TypeScript", "core.typescript", "Always"],
+  ["React", "core.react", "Always"],
+  ["Vite", "build.vite", "Always"],
+  ["Vitest", "test.vitest", "Always"],
+  ["pnpm", "tooling.pnpm", "Always"],
+  ["ESLint", "quality.eslint", "Always"],
+  ["Prettier", "quality.prettier", "Always"],
+  ["TanStack Router", "core.routing.tanstack_router", "Routing, default"],
+  ["React Router", "core.routing.react_router", "Routing, or SSR"],
+  ["Playwright", "test.playwright", "Deployed UI"],
+  ["axe for Playwright", "test.accessibility.axe_playwright", "Deployed UI"],
+  ["TanStack Query", "state.tanstack_query", "Server state"],
+  ["Zod", "forms.zod", "Forms and external data"],
+  ["MSW", "test.network_mocking.msw", "Tests against APIs"],
+  ["Zustand", "state.zustand", "Shared client state"],
+  ["React Hook Form", "forms.react_hook_form", "Forms"],
+  ["Base UI", "ui.base_ui", "UI primitives, default"],
+  ["Tailwind CSS", "styling.tailwind", "Styling"],
+  ["Motion", "styling.motion", "Animation"],
+  ["date-fns", "dates.date_fns", "Dates"],
+  ["Lucide", "icons.lucide", "Icons, default"],
+  ["react-intl", "i18n.formatjs", "Translation"],
+  ["Lexical", "content.lexical", "Rich text"],
+  ["Prisma", "data_access.prisma", "Relational data on a server or edge"],
+  ["Better Auth", "auth.better_auth", "Login"],
+  ["Sentry", "observability.sentry", "Production errors"],
+  ["Storybook", "test.component_platform.storybook", "Shared components"],
+  ["Electron", "targets.electron", "Desktop app"],
+  ["vite-plugin-pwa", "targets.pwa", "Installable or offline app"],
+];
 
-Foundations:
+function table(headers, rows) {
+  const line = (cells) => `| ${cells.join(" | ")} |`;
+  const widths = headers.map((header, column) =>
+    Math.max(3, header.length, ...rows.map((row) => row[column].length)),
+  );
+  const pad = (cells) => cells.map((cell, i) => cell.padEnd(widths[i]));
+  return [
+    line(pad(headers)),
+    line(widths.map((width) => "-".repeat(width))),
+    ...rows.map((row) => line(pad(row))),
+  ].join("\n");
+}
+
+const profiles = readdirSync(resolve(root, "profiles"))
+  .filter((name) => name.endsWith(".json"))
+  .sort()
+  .map((name) => JSON.parse(read(`profiles/${name}`)));
+
+function rulesFor(stackId, level) {
+  return contract.rules.filter(
+    (rule) => rule.stack === stackId && rule.level === level,
+  );
+}
+
+function guide(stackId, title) {
+  return `# ${title}
+
+> Rules for projects that use the Stack Blueprint \`${stack.blueprint_version}\` (${stack.updated}).
+> The project's own instructions and the user's requests come first. When they
+> conflict with this guide, follow them and say so.
+
+## Before you change anything
 
 ${bullets(contract.foundations)}
 
-Profile activation:
+## Required
+
+${bullets(rulesFor(stackId, "required"))}
+
+## Defaults
+
+Use these in a new project. In an existing project, keep a different choice that
+works and suggest recording it as a decision, instead of migrating without being asked.
+
+${bullets(rulesFor(stackId, "default"))}
+
+## Never
+
+${bullets(contract.prohibited)}
+- Do not add a banned technology: ${stack.banned.map(({ name }) => name).join(", ")}.
+
+## Technologies
+
+Install a row only when the project needs it. "Tested" is the version the blueprint
+was verified with, not necessarily the newest one.
+
+${table(
+  ["Technology", "Range", "Tested", "When", "Install"],
+  technologies.map(([name, path, when]) => {
+    const { min, current, install } = at(path);
+    return [
+      name,
+      min ? `\`${min}\`` : "any",
+      String(current),
+      when,
+      install ? `\`${install}\`` : "",
+    ];
+  }),
+)}
+
+Details and examples for each layer: ${repository}/tree/main/stack
+
+## Profiles
 
 ${bullets(contract.activation_rules)}
 
-Prohibited behavior:
+${table(
+  ["Profile", "Use it when"],
+  profiles.map(({ id, activation }) => [`\`${id}\``, activation.when]),
+)}
 
-${bullets(contract.prohibited)}
+## Check the project
 
-Apply or audit the contract with \`skills/apply-stack-blueprint/SKILL.md\` and
-\`node scripts/check-project-conformance.mjs --project <path> --format json\`.
-${end}`;
+\`\`\`sh
+npx --yes github:barrosohub/stack-blueprint check --project <path>
+\`\`\`
 
-function generated(content) {
-  const start = content.indexOf(begin);
-  const finish = content.indexOf(end);
-
-  if (start >= 0 || finish >= 0) {
-    if (start < 0 || finish < start)
-      throw new Error("Malformed generated markers");
-    return `${content.slice(0, start)}${block}${content.slice(finish + end.length)}`;
-  }
-
-  return `${content.trimEnd()}\n\n${block}\n`;
+Add \`--run\` to also execute the project's typecheck, lint, unit test, and build
+scripts. Without it, the score only shows that files, versions, and scripts exist.
+`;
 }
 
-const drift = [];
-for (const path of targets) {
-  const absolutePath = resolve(root, path);
-  const current = readFileSync(absolutePath, "utf8");
-  const expected = generated(current);
+function titles(directory, skip = []) {
+  return readdirSync(resolve(root, directory))
+    .filter((name) => name.endsWith(".md") && !skip.includes(name))
+    .sort()
+    .map((name) => {
+      const path = `${directory}/${name}`;
+      const title =
+        read(path).match(/^title: "?(.+?)"?$/m)?.[1] ??
+        read(path).match(/^# (.+)$/m)?.[1];
+      return `- [${title}](${path})`;
+    })
+    .join("\n");
+}
 
+const frontend = guide("frontend", "Stack Blueprint: Frontend Guide");
+
+const outputs = new Map([
+  ["agents/frontend.md", `<!-- ${notice} -->\n\n${frontend}`],
+  [
+    "llms-full.txt",
+    `STACK BLUEPRINT v${stack.blueprint_version} (${stack.updated})
+Repository: ${repository}
+${notice}
+
+${frontend}`,
+  ],
+  [
+    "llms.txt",
+    `# Stack Blueprint
+
+> Technology decisions, rules, and checks for coding agents. Version ${stack.blueprint_version}
+> (${stack.updated}). It covers the frontend stack. ${notice}
+
+Using the blueprint in a project? Read only the frontend guide first, then open the
+page for the layer you are changing.
+
+## Start here
+
+- [Frontend guide](agents/frontend.md): rules, defaults, versions, and profiles
+- [stack.yaml](stack.yaml): versions and install commands, the source of truth
+- [Apply the blueprint](skills/apply-stack-blueprint/SKILL.md): agent skill
+- [Changing this repository](AGENTS.md): for maintainers only
+
+## Stack
+
+${titles("stack")}
+
+## Deployment targets
+
+${titles("targets")}
+
+## Guides
+
+${titles("guides")}
+
+## Templates
+
+${titles("templates")}
+
+## Optional
+
+${titles("rationale")}
+${titles("backlog")}
+`,
+  ],
+]);
+
+const drift = [];
+for (const [path, expected] of outputs) {
+  const target = resolve(root, path);
   if (mode === "--write") {
-    writeFileSync(
-      absolutePath,
-      expected.endsWith("\n") ? expected : `${expected}\n`,
-    );
-  } else if (current !== expected) {
-    drift.push(path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, expected);
+    continue;
   }
+  let current = null;
+  try {
+    current = readFileSync(target, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  if (current !== expected) drift.push(path);
 }
 
 if (drift.length > 0) {
-  console.error("Generated agent contract is stale. Run pnpm generate:agents:");
+  console.error("Generated files are stale. Run pnpm generate:agents:");
   for (const path of drift) console.error(`- ${path}`);
   process.exit(1);
 }
 
 console.log(
-  `${mode === "--write" ? "Generated" : "Verified"} agent contract in ${targets.length} entry points.`,
+  `${mode === "--write" ? "Generated" : "Verified"} ${outputs.size} agent files.`,
 );

@@ -1,6 +1,8 @@
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import YAML from "yaml";
+import { documentedVersions, versionDrift } from "./lib/version-drift.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -36,8 +38,6 @@ if (version !== packageVersion || version !== contractVersion) {
 
 const versionSurfaces = [
   ["README.md", `version-${version}-blue.svg`],
-  ["llms-full.txt", `STACK BLUEPRINT v${version} (${updated})`],
-  ["llms-full.txt", `VERSION: ${version} | DATE: ${updated}`],
   ["backlog/ROADMAP.md", `## Current: v${version} (${updated})`],
 ];
 
@@ -45,84 +45,30 @@ for (const [path, expected] of versionSurfaces) {
   requireText(path, expected, `version marker ${expected}`);
 }
 
-const agentEntryPoints = [
+const agentFiles = [
   "AGENTS.md",
-  ".cursor/rules/stack-blueprint.mdc",
+  "agents/frontend.md",
   "llms.txt",
   "llms-full.txt",
 ];
+
+requireText(
+  "AGENTS.md",
+  "(agents/frontend.md)",
+  "pointer to the project guide",
+);
 
 // CLAUDE.md is a one-line pointer: Claude Code imports AGENTS.md through it.
 if (read("CLAUDE.md").trim() !== "@AGENTS.md") {
   failures.push("CLAUDE.md: must contain only the `@AGENTS.md` import");
 }
-for (const removed of [".cursorrules", ".github/copilot-instructions.md"]) {
+for (const removed of [
+  ".cursorrules",
+  ".github/copilot-instructions.md",
+  ".cursor/rules/stack-blueprint.mdc",
+]) {
   if (existsSync(resolve(root, removed))) {
     failures.push(`${removed}: removed legacy entry point must not return`);
-  }
-}
-
-const parityTerms = [
-  "Advanced Capabilities",
-  "DESIGN.md Design Contract",
-  "Production Reliability",
-  "Agent-Native Contract",
-  "Vite-First Build Policy",
-  "Cloudflare-First Deployment Policy",
-];
-
-for (const path of agentEntryPoints) {
-  for (const term of parityTerms) {
-    requireText(path, term, `canonical term ${term}`);
-  }
-}
-
-const operationalEntryPoints = agentEntryPoints.filter(
-  (path) => path !== "llms.txt",
-);
-
-const operationalParityTerms = [
-  "motion/react",
-  "@date-fns/tz",
-  "TanStack Store",
-  "WCAG 2.2",
-  "Baseline Widely Available",
-  "Vitest ≥5",
-  "pnpm ≥12",
-  "Node.js 26 LTS",
-  "Workers Static Assets",
-  "Native-Speed Tooling Policy",
-];
-
-for (const path of operationalEntryPoints) {
-  for (const term of operationalParityTerms) {
-    requireText(path, term, `canonical term ${term}`);
-  }
-}
-
-const bannedTerms = [
-  "redux",
-  "mobx",
-  "styled-components",
-  "emotion",
-  "jest",
-  "moment",
-  "dayjs",
-  "formik",
-  "yup",
-  "webpack",
-  "rspack",
-  "parcel",
-  "react-scripts",
-  "next.js",
-];
-
-for (const path of operationalEntryPoints) {
-  const content = read(path).toLowerCase();
-  for (const term of bannedTerms) {
-    if (!content.includes(term)) {
-      failures.push(`${path}: banned-list drift for ${term}`);
-    }
   }
 }
 
@@ -172,6 +118,7 @@ const requiredFiles = [
   "scripts/check-project-conformance.mjs",
   "scripts/run-agent-evals.mjs",
   "scripts/lib/profile-graph.mjs",
+  "scripts/lib/version-drift.mjs",
   "scripts/test-conformance.mjs",
   "scripts/test-machine-contracts.mjs",
   "scripts/test-templates.mjs",
@@ -183,6 +130,7 @@ const requiredFiles = [
   "docs/adr/0004-vite-first-native-speed-tooling.md",
   "docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md",
   "docs/adr/0006-stack-blueprint-rename-and-neutral-core.md",
+  "docs/adr/0007-generated-guides-and-rule-levels.md",
   "CLAUDE.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];
@@ -244,7 +192,7 @@ for (const dir of frontmatterDirs) {
 }
 
 const staleScanFiles = [
-  ...agentEntryPoints,
+  ...agentFiles,
   ...[
     "stack",
     "targets",
@@ -299,8 +247,16 @@ const stalePatterns = [
   },
 ];
 
+const versions = documentedVersions(YAML.parse(stackYaml));
+
 for (const relPath of staleScanFiles) {
   const content = read(relPath);
+  // Rationale and backlog pages record what was true on their date.
+  if (!/^(?:rationale|backlog)\//.test(relPath)) {
+    for (const drift of versionDrift(content, versions)) {
+      failures.push(`${relPath}: ${drift}`);
+    }
+  }
   for (const { label, regex } of stalePatterns) {
     if (regex.test(content)) {
       failures.push(`${relPath}: stale reference (${label})`);
@@ -374,5 +330,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `Blueprint integrity OK: v${version}, ${agentEntryPoints.length} entry points, internal links valid.`,
+  `Blueprint integrity OK: v${version}, ${agentFiles.length} agent files, internal links valid.`,
 );

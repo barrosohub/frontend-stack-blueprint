@@ -1,0 +1,127 @@
+<!-- Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents. -->
+
+# Stack Blueprint: Frontend Guide
+
+> Rules for projects that use the Stack Blueprint `4.0.0` (2026-12-24).
+> The project's own instructions and the user's requests come first. When they
+> conflict with this guide, follow them and say so.
+
+## Before you change anything
+
+- Inspect the consuming repository before proposing dependencies or file changes.
+- Prefer the official CLI when the official docs recommend one. Before you run it, or make any non-trivial write, do an Impact Preflight: list the files it will change, the overwrite risk, and configuration conflicts. If the impact is not trivial, ask first.
+- Activate only profiles and capabilities supported by explicit project evidence.
+- Run the applicable project checks and the conformance checker after changes.
+- Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
+
+## Required
+
+- Write strict TypeScript. Never use `any`; use `unknown` with type guards.
+- Organize code by feature in `src/features/`, not by file type.
+- Import across folders with the `@/*` alias, never with deep relative paths.
+- Keep business logic in hooks and plain functions, not in components.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
+- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
+- Write tests for hooks and utilities, and make CI run typecheck, lint, unit tests, and the production build.
+- Validate external API data and public environment variables at runtime, and never put a secret in client code.
+- Give every request a timeout and cancellation, and show loading, error, and retry states.
+- Meet WCAG 2.2 AA in deployed UI, with automated checks plus manual keyboard, focus, zoom, and screen-reader checks.
+- Before a production release, document browser support, performance budgets (LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75), and a tested rollback.
+- Ask before you install a package that is not in this guide or the layer pages.
+- If the project has a root `DESIGN.md`, read it before UI work and regenerate its tokens after you change it.
+
+## Defaults
+
+Use these in a new project. In an existing project, keep a different choice that
+works and suggest recording it as a decision, instead of migrating without being asked.
+
+- Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.
+- Routing: TanStack Router. Use React Router for teams that already have it or need SSR.
+- State: TanStack Query for server data and Zustand for shared client state.
+- Forms with two or more fields: React Hook Form with Zod.
+- UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
+- Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
+- Dates: date-fns, with `@date-fns/tz` for time zones.
+- Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.
+- Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend.
+- Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.
+- React Compiler: opt in gradually after compatibility checks.
+
+## Never
+
+- Do not install the full catalog by default.
+- Do not place secrets in client-visible environment variables or generated reports.
+- Do not infer optional profiles from preference alone.
+- Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
+- Do not add a banned technology: any (type), redux, mobx, styled-components, emotion, css-in-js (any), jest, moment, dayjs, formik, yup, product UI class components, deep relative imports, webpack, rspack, parcel, create-react-app, next.js.
+
+## Technologies
+
+Install a row only when the project needs it. "Tested" is the version the blueprint
+was verified with, not necessarily the newest one.
+
+| Technology         | Range              | Tested  | When                                | Install                                                                                     |
+| ------------------ | ------------------ | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| TypeScript         | `>=7.0.0 <8.0.0`   | 7.0.2   | Always                              | `@typescript/native@npm:typescript@^7.0.2 typescript@npm:@typescript/typescript6@^6.0.2`    |
+| React              | `>=19.2.9 <20.0.0` | 19.3.1  | Always                              | `react react-dom`                                                                           |
+| Vite               | `>=8.0.0 <9.0.0`   | 8.4.2   | Always                              | `vite`                                                                                      |
+| Vitest             | `>=5.0.5 <6.0.0`   | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom`              |
+| pnpm               | `>=12.0.0 <13.0.0` | 12.29.0 | Always                              |                                                                                             |
+| ESLint             | `>=10.0.0 <11.0.0` | 10.17.0 | Always                              | `eslint @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-react-refresh` |
+| Prettier           | any                | 3.10.2  | Always                              | `prettier`                                                                                  |
+| TanStack Router    | `>=1.0.0 <2.0.0`   | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                                    |
+| React Router       | `>=8.0.0 <9.0.0`   | 8.5.4   | Routing, or SSR                     | `react-router`                                                                              |
+| Playwright         | `>=1.61.0 <2.0.0`  | 1.66.0  | Deployed UI                         | `@playwright/test`                                                                          |
+| axe for Playwright | any                | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                                      |
+| TanStack Query     | `>=5.60.0 <6.0.0`  | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                                      |
+| Zod                | `>=4.0.0 <5.0.0`   | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                                   |
+| MSW                | `>=3.0.0 <4.0.0`   | 3.0.10  | Tests against APIs                  | `msw`                                                                                       |
+| Zustand            | `>=5.0.0 <6.0.0`   | 5.1.0   | Shared client state                 | `zustand`                                                                                   |
+| React Hook Form    | `>=7.55.0 <8.0.0`  | 7.93.0  | Forms                               | `react-hook-form`                                                                           |
+| Base UI            | any                | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                                            |
+| Tailwind CSS       | `>=4.0.0 <5.0.0`   | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                             |
+| Motion             | `>=15.0.0 <16.0.0` | 15.0.2  | Animation                           | `motion`                                                                                    |
+| date-fns           | `>=4.1.0 <5.0.0`   | 4.4.0   | Dates                               | `date-fns`                                                                                  |
+| Lucide             | any                | 1.90.0  | Icons, default                      | `lucide-react`                                                                              |
+| react-intl         | `>=12.0.0 <13.0.0` | 12.2.3  | Translation                         | `react-intl`                                                                                |
+| Lexical            | any                | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                                    |
+| Prisma             | `>=7.0.0 <8.0.0`   | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                                     |
+| Better Auth        | `>=1.0.0 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                               |
+| Sentry             | `>=11.0.0 <12.0.0` | 11.27.0 | Production errors                   | `@sentry/react`                                                                             |
+| Storybook          | `>=11.0.0 <12.0.0` | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                                     |
+| Electron           | `>=45.0.0 <46.0.0` | 45.7.0  | Desktop app                         | `electron`                                                                                  |
+| vite-plugin-pwa    | `>=2.0.0 <3.0.0`   | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                                           |
+
+Details and examples for each layer: https://github.com/barrosohub/stack-blueprint/tree/main/stack
+
+## Profiles
+
+- The core profile applies to every consuming project and holds only language-neutral rules.
+- Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
+- Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
+
+| Profile                 | Use it when                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `browser-app`           | The project renders an interactive user interface in a browser.                                                                         |
+| `cloudflare-worker-app` | The product deploys static assets or an edge BFF/runtime to Cloudflare Workers.                                                         |
+| `component-platform`    | The repository owns a reusable design system or a large shared component surface.                                                       |
+| `core`                  | Every consuming project.                                                                                                                |
+| `design-system`         | The product activates a root DESIGN.md visual identity and token source.                                                                |
+| `electron-app`          | The product requires Electron desktop APIs or trusted native integrations.                                                              |
+| `frontend`              | The project ships or builds a React user interface. Every UI profile extends it, so select it directly only when no UI profile applies. |
+| `networked-app`         | The frontend consumes HTTP, GraphQL, realtime, or other remote data.                                                                    |
+| `production-service`    | The project is deployed for real users or business operations.                                                                          |
+| `pwa`                   | The product explicitly requires installability, offline behavior, or service-worker caching.                                            |
+| `tauri-app`             | The product requires Tauri native desktop or mobile capabilities with a Rust backend.                                                   |
+
+## Check the project
+
+```sh
+npx --yes github:barrosohub/stack-blueprint check --project <path>
+```
+
+Add `--run` to also execute the project's typecheck, lint, unit test, and build
+scripts. Without it, the score only shows that files, versions, and scripts exist.

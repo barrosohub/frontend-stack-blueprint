@@ -9,6 +9,18 @@ tier: 2
 
 > How to migrate from common legacy setups to the Stack Blueprint.
 
+## Blueprint 4.0 → 4.1
+
+Configurations for 4.0 stay valid.
+
+1. **Agent instructions:** if your project imports the blueprint's root `AGENTS.md` or
+   copied `.cursor/rules/stack-blueprint.mdc`, use `agents/frontend.md` instead. The
+   root `AGENTS.md` is now only for maintainers of the blueprint.
+2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
+3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
+4. **CI:** you can drop the clone and run
+   `npx --yes github:barrosohub/stack-blueprint#<tag> check --project .`.
+
 ## Blueprint 3.4 → 4.0
 
 No technology changes. The project is now called Stack Blueprint, and the React and

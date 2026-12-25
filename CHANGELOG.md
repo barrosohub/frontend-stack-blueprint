@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Project guide:** `agents/frontend.md` has the rules, defaults, versions, and profiles for projects that use the blueprint ([ADR-033](docs/adr/0007-generated-guides-and-rule-levels.md)).
+- **Rule levels:** `agent-contract.json` (`schema_version` `1.1`) holds every rule as `required` or `default`, with how it is verified.
+- **Version drift check:** `pnpm check` fails when a document shows a version that disagrees with `stack.yaml`.
 - **Checker without a clone:** `npx --yes github:barrosohub/stack-blueprint check --project <path>`.
 - **`--run`:** the checker also executes the project's `typecheck`, `lint`, `test:unit`, and `build` scripts. The report now separates the evidence score from executed checks, in `verification` and `checks`.
 - **Permanent decisions:** `blueprint.config.json` accepts `decisions`, which have a reason, an owner, and a date and never expire. `core.no-banned-packages` still needs an expiring waiver.
@@ -16,8 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `agents/frontend.md`, `llms.txt`, and `llms-full.txt` are now generated completely. The root `AGENTS.md` is only for maintainers; projects that import it must import `agents/frontend.md`.
+- The Vite-First, Native-Speed, and Cloudflare-First rules moved from `foundations` to the frontend rules in `agent-contract.json`. Their content did not change.
 - Scripts that only print or return success, such as `echo ok`, no longer satisfy a script requirement.
 - The JSON report is `schema_version` `1.1`, with the new fields `verification`, `summary.decided`, and, with `--run`, `checks`.
+
+### Removed
+
+- `.cursor/rules/stack-blueprint.mdc`. Cursor reads `AGENTS.md`; use `agents/frontend.md` in projects.
 
 ## [4.0.0] — 2026-12-24
 

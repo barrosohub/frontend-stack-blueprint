@@ -1,150 +1,113 @@
 # Stack Blueprint
 
-> Canonical stack reference for AI coding agents. Covers the frontend
-> stack today; a Rust backend stack is planned for 4.1.0. Cloudflare Workers Static
-> Assets is the mandatory #1 web deployment target (Cloudflare-First
-> Deployment Policy); desktop and PWA targets are optional layers.
+> Technology decisions, rules, and checks for coding agents. Version 4.0.0
+> (2026-12-24). It covers the frontend stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
-## Consumer Contract (read first)
+Using the blueprint in a project? Read only the frontend guide first, then open the
+page for the layer you are changing.
 
-- Audience: external coding agents consuming this repository as reference.
-- This file is a navigation index for fast retrieval.
-- For full operational rules, use `llms-full.txt`.
-- If any document conflicts, treat `stack.yaml` as the source of truth.
-- Local maintenance workflow lives in `.claude/skills/blueprint-maintenance/SKILL.md`.
+## Start here
 
-## Universal Governance (technology-agnostic)
+- [Frontend guide](agents/frontend.md): rules, defaults, versions, and profiles
+- [stack.yaml](stack.yaml): versions and install commands, the source of truth
+- [Apply the blueprint](skills/apply-stack-blueprint/SKILL.md): agent skill
+- [Changing this repository](AGENTS.md): for maintainers only
 
-- Keep one canonical source of truth for rules and versions.
-- Keep machine-readable artifacts and narrative docs synchronized.
-- Classify changes by impact/risk before implementation.
-- Apply **Official CLI-First** when official docs recommend a CLI.
-- Run **Impact Preflight** before any official CLI execution.
-- If Impact Preflight is non-trivial or uncertain, ask developer confirmation before running CLI.
-- Never silently remove consolidated decisions; deprecate with migration path.
-- Use explicit dates and absolute versions for temporal claims.
-- If context is ambiguous, ask the developer instead of guessing.
+## Stack
 
-## Stack (applies to every project)
+- [Stack Blueprint — Complete Manifesto](stack/STACK.md)
+- [Advanced Capabilities (optional)](stack/advanced-capabilities.md)
+- [API & Network Boundaries](stack/api-boundaries.md)
+- [Architecture Principles](stack/architecture.md)
+- [Authentication (optional)](stack/auth.md)
+- [Build & Test](stack/build-and-test.md)
+- [Content & Editing](stack/content.md)
+- [Core — TypeScript, React, Routing](stack/core.md)
+- [Data Access (optional)](stack/data-access.md)
+- [Dates & Time](stack/dates.md)
+- [DESIGN.md Design Contract](stack/design-system.md)
+- [Forms & Validation](stack/forms.md)
+- [Internationalization](stack/i18n.md)
+- [Icons](stack/icons.md)
+- [Managed Services (optional)](stack/managed-services.md)
+- [Observability](stack/observability.md)
+- [Production Reliability](stack/reliability.md)
+- [Frontend Security & Supply Chain](stack/security.md)
+- [State & Data](stack/state-and-data.md)
+- [Styling & Animation](stack/styling.md)
+- [Tooling](stack/tooling.md)
+- [UI Components](stack/ui.md)
 
-- [Full Spec](stack/STACK.md): Complete manifest
-- [Architecture](stack/architecture.md): Modular, DRY, KISS, YAGNI
-- [Core](stack/core.md): TypeScript, React, TanStack Router / React Router
-- [Tooling](stack/tooling.md): pnpm (priority), Node.js default, Bun alternative
-- [Build & Test](stack/build-and-test.md): Vite-First Build Policy (Vite 8 + Rolldown/Oxc, mandatory top priority; Node.js 26 LTS / >=22.22), Native-Speed Tooling Policy, Vitest ≥5, Husky
-- [Production Reliability](stack/reliability.md): CI, Playwright, WCAG 2.2, Web Vitals, rollout and rollback
-- [Frontend Security](stack/security.md): Typed environment, supply chain, CSP, privacy
-- [API Boundaries](stack/api-boundaries.md): fetch, Zod, cancellation, retry, MSW
-- [UI](stack/ui.md): Base UI default, Radix/React Aria alternatives, shadcn/ui, Floating UI, Embla, cmdk
-- [Forms](stack/forms.md): React Hook Form + Zod
-- [Data Access](stack/data-access.md): Prisma ≥7 (recommended when ORM-backed server-side or edge data access is needed)
-- [Authentication](stack/auth.md): Better Auth ≥1 (recommended when the project needs authentication)
-- [Managed Services](stack/managed-services.md): Neon Postgres, Cloudflare D1/R2/KV/Hyperdrive/Turnstile/Images/Stream/AI Gateway, Resend (optional, capability-based)
-- [Styling](stack/styling.md): Tailwind CSS, Motion
-- [DESIGN.md Design Contract](stack/design-system.md): Provisional project visual intent and source tokens
-- [State](stack/state-and-data.md): Zustand + TanStack Query (TanStack Store under evaluation)
-- [Dates](stack/dates.md): date-fns
-- [Content](stack/content.md): Lexical, ProseMirror, Shiki
-- [Advanced Capabilities](stack/advanced-capabilities.md): Capability-gated Markdown, tables, charts, diagrams, editor, terminal, collaboration, and PDF surfaces
-- [i18n](stack/i18n.md): Format.js, react-intl
-- [Observability](stack/observability.md): Sentry, OTel, Cloudflare Web Analytics, Statsig
-- [Icons](stack/icons.md): Lucide (default), Phosphor, Tabler, Iconoir
-- [Machine-readable](stack.yaml): Versions and install commands
-- [Agent contract](agent-contract.json): Generated execution and safety rules
-- [Project profiles](profiles/README.md): Capability activation and evidence
+## Deployment targets
 
-## Deployment Targets
-
-- [Overview](targets/TARGETS.md): When to use each
-- [Browser](targets/browser.md)
-- [Cloudflare Workers Static Assets](targets/cloudflare-workers-static-assets.md): Cloudflare-First Deployment Policy, mandatory #1 default for every web front-end (`@cloudflare/vite-plugin` when a Worker runtime is needed)
-- [Cloudflare Platform Capabilities](targets/cloudflare-platform-capabilities.md): Capability-gated Workers GA extensions (DO SQLite, Queues, Workflows, AI, Realtime, Browser Run, Containers)
-- [Cloudflare Pages](targets/cloudflare-pages.md): existing projects only
-- [Vercel](targets/vercel.md): only on explicit request or a recorded Cloudflare non-fit
-- [Electron](targets/electron.md)
-- [Tauri](targets/tauri.md)
-- [PWA](targets/pwa.md)
+- [Deployment Targets — Overview](targets/TARGETS.md)
+- [Browser Target](targets/browser.md)
+- [Cloudflare Pages Target](targets/cloudflare-pages.md)
+- [Cloudflare Platform Capabilities (optional)](targets/cloudflare-platform-capabilities.md)
+- [Cloudflare Workers Static Assets Target](targets/cloudflare-workers-static-assets.md)
+- [Electron Target](targets/electron.md)
+- [PWA Target](targets/pwa.md)
+- [Tauri Target](targets/tauri.md)
+- [Vercel Target](targets/vercel.md)
 
 ## Guides
 
 - [Agent-Native Consumption](guides/agent-consumption.md)
-- [Setup](guides/new-project-setup.md)
-- [Versions](guides/package-versions.md)
-- [Structure](guides/project-structure.md)
-- [Migration](guides/migration-paths.md)
+- [Migration Paths](guides/migration-paths.md)
+- [New Project Setup](guides/new-project-setup.md)
+- [Package Versions](guides/package-versions.md)
+- [Project Structure](guides/project-structure.md)
 
-## Rationale
+## Templates
 
-- [Why React](rationale/why-react.md)
-- [Why Vite](rationale/why-vite.md)
-- [Why Vitest](rationale/why-vitest.md)
-- [Why TanStack](rationale/why-tanstack.md)
-- [Why TanStack Router](rationale/why-tanstack-router.md)
-- [Why Radix](rationale/why-radix.md)
-- [Why shadcn/ui](rationale/why-shadcn-ui.md)
-- [Why Tailwind](rationale/why-tailwind.md)
-- [Why RHF + Zod](rationale/why-rhf-zod.md)
-- [Why Better Auth](rationale/why-better-auth.md)
-- [Why Prisma](rationale/why-prisma.md)
-- [Why pnpm](rationale/why-pnpm.md)
-- [Why Bun Runtime](rationale/why-bun-runtime.md)
-- [Cloudflare Workers vs Pages vs Vercel](rationale/cloudflare-pages-vs-vercel.md)
-- [Why Cloudflare D1](rationale/why-cloudflare-d1.md)
-- [Why Cloudflare KV](rationale/why-cloudflare-kv.md)
-- [Why Cloudflare Hyperdrive](rationale/why-cloudflare-hyperdrive.md)
-- [Why Cloudflare Turnstile](rationale/why-cloudflare-turnstile.md)
-- [Why Neon](rationale/why-neon.md)
-- [Why Cloudflare R2](rationale/why-cloudflare-r2.md)
-- [Why Resend](rationale/why-resend.md)
-- [ADR-029 Cloudflare 2026 Expansion](docs/adr/0003-cloudflare-2026-ecosystem-expansion.md)
-- [Why Advanced Capabilities](rationale/why-advanced-capabilities.md)
-- [Why DESIGN.md](rationale/why-design-md.md)
-- [Why Production Reliability](rationale/why-production-reliability.md)
-- [Why Agent-Native Contracts](rationale/why-agent-native-contracts.md)
-- [Why date-fns](rationale/why-date-fns.md)
-- [Why Lexical](rationale/why-lexical-over-prosemirror.md)
-- [Electron vs Tauri](rationale/electron-vs-tauri.md)
+- [Replace With Product Design System](templates/DESIGN.example.md)
+- [Template: Typed Fetch Boundary](templates/api-client.md)
+- [Template: cn() Utility](templates/cn-utility.md)
+- [Template: Dependabot Configuration](templates/dependabot.yml.md)
+- [Template: Typed Environment Contract](templates/env-contract.md)
+- [Template: ESLint Flat Config](templates/eslint.config.md)
+- [Template: GitHub Actions Production CI](templates/github-actions-ci.md)
+- [Template: Husky + lint-staged Setup](templates/husky-setup.md)
+- [Template: Performance Budgets](templates/performance-budgets.md)
+- [Template: Playwright Configuration](templates/playwright.config.md)
+- [Template: Project Structure](templates/project-structure.md)
+- [Template: Tailwind CSS v4](templates/tailwind.config.md)
+- [Template: TypeScript 7 project references](templates/tsconfig.json.md)
+- [Template: Vite 8 configuration](templates/vite.config.md)
+- [Template: vitest.config.ts](templates/vitest.config.md)
+- [Template: Cloudflare Workers Static Assets (wrangler.jsonc)](templates/wrangler.jsonc.md)
+- [Template: React Hook Form + Zod Example](templates/zod-form-example.md)
 
 ## Optional
 
+- [Cloudflare Workers Static Assets vs Pages vs Vercel](rationale/cloudflare-pages-vs-vercel.md)
+- [Electron vs Tauri](rationale/electron-vs-tauri.md)
+- [Why Capability-Gated Advanced Frontend Libraries](rationale/why-advanced-capabilities.md)
+- [Why Agent-Native Contracts](rationale/why-agent-native-contracts.md)
+- [Why Better Auth](rationale/why-better-auth.md)
+- [Why Bun Runtime](rationale/why-bun-runtime.md)
+- [Why Cloudflare D1](rationale/why-cloudflare-d1.md)
+- [Why Cloudflare Hyperdrive](rationale/why-cloudflare-hyperdrive.md)
+- [Why Cloudflare KV](rationale/why-cloudflare-kv.md)
+- [Why Cloudflare R2](rationale/why-cloudflare-r2.md)
+- [Why Cloudflare Turnstile](rationale/why-cloudflare-turnstile.md)
+- [Why date-fns](rationale/why-date-fns.md)
+- [Why DESIGN.md](rationale/why-design-md.md)
+- [Why Lexical over ProseMirror](rationale/why-lexical-over-prosemirror.md)
+- [Why Neon](rationale/why-neon.md)
+- [Why pnpm](rationale/why-pnpm.md)
+- [Why Prisma](rationale/why-prisma.md)
+- [Why Production Reliability](rationale/why-production-reliability.md)
+- [Why Radix UI](rationale/why-radix.md)
+- [Why React](rationale/why-react.md)
+- [Why Resend](rationale/why-resend.md)
+- [Why React Hook Form + Zod](rationale/why-rhf-zod.md)
+- [Why shadcn/ui](rationale/why-shadcn-ui.md)
+- [Why Tailwind CSS](rationale/why-tailwind.md)
+- [Why TanStack Router](rationale/why-tanstack-router.md)
+- [Why TanStack](rationale/why-tanstack.md)
+- [Why Vite](rationale/why-vite.md)
+- [Why Vitest](rationale/why-vitest.md)
 - [Roadmap](backlog/ROADMAP.md)
+- [Deprecated / Decided Against](backlog/deprecated.md)
 - [Under Evaluation](backlog/under-evaluation.md)
-- [Deprecated](backlog/deprecated.md)
-
-<!-- BEGIN GENERATED: AGENT CONTRACT -->
-
-## Agent-Native Contract (generated)
-
-Blueprint `4.0.0`. Canonical machine sources:
-`stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
-
-Foundations:
-
-- Inspect the consuming repository before proposing dependencies or file changes.
-- Run Impact Preflight before official CLIs or non-trivial writes.
-- Activate only profiles and capabilities supported by explicit project evidence.
-- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
-- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
-- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
-- Run the applicable project checks and the conformance checker after changes.
-- Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
-
-Profile activation:
-
-- The core profile applies to every consuming project and holds only language-neutral rules.
-- Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
-- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
-- Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
-- Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
-
-Prohibited behavior:
-
-- Do not install the full catalog by default.
-- Do not place secrets in client-visible environment variables or generated reports.
-- Do not infer optional profiles from preference alone.
-- Do not edit generated agent blocks manually; regenerate them from this contract.
-- Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
-
-Apply or audit the contract with `skills/apply-stack-blueprint/SKILL.md` and
-`node scripts/check-project-conformance.mjs --project <path> --format json`.
-<!-- END GENERATED: AGENT CONTRACT -->
