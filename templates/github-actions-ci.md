@@ -1,7 +1,7 @@
 ---
 title: "Template: GitHub Actions Production CI"
 version: "3.4.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -101,7 +101,7 @@ Expected `package.json` scripts:
 ```json
 {
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings=0",
     "test:unit": "vitest run",
     "build": "vite build",

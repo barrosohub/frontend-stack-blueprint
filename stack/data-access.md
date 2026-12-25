@@ -1,7 +1,7 @@
 ---
 title: "Data Access (optional)"
 version: "3.1.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 1
 ---
 
@@ -22,10 +22,10 @@ of the mandatory frontend stack.
 | Install     | `pnpm add prisma@^7.10.1 @prisma/client@^7.10.1` |
 | Tooling     | `pnpm exec prisma <command>`                     |
 
-> **Version pin notice:** As of `2026-12-06`, npm `prisma@latest` points to
-> release candidate `8.0.0-rc.40` while `@prisma/client@latest` points to
-> `7.10.1`. Always install Prisma 7 explicitly with `^7.10.1` until Prisma 8
-> reaches GA.
+> **Version pin notice:** As of `2026-12-24`, npm `prisma@latest` points to
+> `8.0.1` (GA since `2026-12-22`) while `@prisma/client@latest` still points to
+> `7.10.1`, so an unpinned install mixes majors. Always install Prisma 7
+> explicitly with `^7.10.1` until Prisma 8 passes evaluation.
 
 ### When to Use
 
@@ -54,9 +54,9 @@ of the mandatory frontend stack.
 
 ### Prisma vs Drizzle ORM
 
-- Prisma is approved on its stable `v7` release line (`7.10.1`); Prisma 8 (`8.0.0-rc.40`) remains an unpromoted RC
+- Prisma is approved on its stable `v7` release line (`7.10.1`); Prisma 8 (`8.0.1`) is GA but not yet promoted
 - Drizzle ORM remains under evaluation until `1.0` (`1.0.0-rc.6`) reaches GA (`0.45.4` is the `latest` stable tag)
-- This blueprint does not promote Prisma 8 RC or Drizzle 1.0 RC into the approved stack yet
+- This blueprint does not promote Prisma 8 or Drizzle 1.0 RC into the approved stack yet
 
 ### Official CLI-First + Impact Preflight
 

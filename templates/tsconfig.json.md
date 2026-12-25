@@ -1,7 +1,7 @@
 ---
 title: "Template: TypeScript 7 project references"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -29,7 +29,7 @@ into application code.
   "compilerOptions": {
     "target": "ES2025",
     "lib": ["ES2025", "DOM"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "vitest/globals"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -38,6 +38,7 @@ into application code.
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "jsx": "react-jsx",
 
     "strict": true,
@@ -64,7 +65,7 @@ into application code.
 {
   "compilerOptions": {
     "target": "ES2025",
-    "lib": ["ES2025"],
+    "lib": ["ES2025", "DOM"],
     "types": ["node"],
     "module": "ESNext",
     "moduleResolution": "bundler",
@@ -72,14 +73,35 @@ into application code.
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "strict": true,
     "skipLibCheck": true,
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.*"],
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "e2e",
+  ],
 }
 ```
 
-Install `@types/node` as a development dependency for the tooling config.
+## Install
+
+```bash
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" @types/node@^26.6.12
+```
+
+TypeScript 7 provides `tsc`. The `typescript` name resolves to the official
+TypeScript 6 compatibility package because `typescript-eslint` still needs the
+TypeScript 6 API and fails at startup on TypeScript 7. Remove the aliases and
+install `typescript@^7` directly once `typescript-eslint` lists TypeScript 7 in
+its peer range ([tracking issue](https://github.com/typescript-eslint/typescript-eslint/issues/13457)).
+
+## Type-check command
+
+Use `tsc -b`. The root `tsconfig.json` only holds project references, so
+`tsc --noEmit` checks zero files and always succeeds.
 
 ## TypeScript 7 notes
 
@@ -87,6 +109,9 @@ Install `@types/node` as a development dependency for the tooling config.
   supported TypeScript 7 configuration path.
 - Declare `types` explicitly. TypeScript 7 does not implicitly load every
   package under `@types`.
+- `vitest/globals` types the `describe`/`it`/`expect` globals enabled by
+  [`vitest.config.ts`](vitest.config.md).
+- `DOM` in the tooling config serves Playwright callbacks that run in the page.
 - `DOM.Iterable` is no longer needed separately because iterable DOM types are
   included by `DOM`.
 - Keep the browser/runtime matrix authoritative. Change `target` and `lib` only

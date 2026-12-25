@@ -1,7 +1,7 @@
 ---
 title: "Template: React Hook Form + Zod Example"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -10,7 +10,7 @@ tier: 2
 ## Install
 
 ```bash
-pnpm add react-hook-form zod @hookform/resolvers
+pnpm add react-hook-form@^7.93.0 zod@^4.6.7 @hookform/resolvers@^7.0.13
 ```
 
 ## Complete Example: Contact Form

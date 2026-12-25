@@ -1,7 +1,7 @@
 ---
 title: "Migration Paths"
 version: "3.4.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -58,7 +58,7 @@ When upgrading an existing Blueprint 2.0 project to 3.0.0 (`2026-12-06`):
    - `storybook` **≥11.0.2** (`component-platform` profile)
    - `@tanstack/react-table` **≥9.3.1**, `mermaid` **≥12.4.1**, `react-intl` **≥12.2.3**, `@sentry/react` **≥11.23.0**
    - `electron` **≥45** (`45.6.1`), `@electron-forge/cli` **8.0.1** (use `release` workflows), and `vite-plugin-pwa` **≥2.0** (`2.0.0`, prefer `registerType: "prompt"`)
-8. **Version pins to preserve:** Keep explicit `prisma@^7.10.1` / `@prisma/client@^7.10.1` (because npm `latest` currently points to `8.0.0-rc.40`) and `@opentelemetry/api@^1.9.1` (`<1.10.0` peer cap required by `@opentelemetry/sdk-trace-web` 2.12.0).
+8. **Version pins to preserve:** Keep explicit `prisma@^7.10.1` / `@prisma/client@^7.10.1` (because npm `prisma@latest` points to Prisma 8, not yet promoted) and `@opentelemetry/api@~1.10.0` (peer range of `@opentelemetry/sdk-trace` 3.2.0, which replaces the deprecated `@opentelemetry/sdk-trace-web`).
 9. **Conformance & profiles:** Update `blueprint.config.json` `blueprint_version` to `"3.0.0"`. Opt into `tauri-app` or `design-system` profiles only when active, and re-run `node scripts/check-project-conformance.mjs --project <path> --format json`.
 
 ## Blueprint 1.9 → 2.0

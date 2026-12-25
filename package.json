@@ -17,6 +17,7 @@
     "generate:agents": "node scripts/generate-agent-entrypoints.mjs --write",
     "test:conformance": "node scripts/test-conformance.mjs",
     "test:contracts": "node scripts/test-machine-contracts.mjs",
+    "test:templates": "node scripts/test-templates.mjs",
     "validate:contracts": "node scripts/validate-machine-contracts.mjs"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 ---
 title: "Core — TypeScript, React, Routing"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 1
 ---
 
@@ -9,16 +9,20 @@ tier: 1
 
 ## TypeScript ≥7
 
-| Attribute   | Value                                |
-| ----------- | ------------------------------------ |
-| Role        | Primary language for ALL source code |
-| Min Version | ≥7.0                                 |
-| Status      | ✅ Core                              |
-| Install     | `pnpm add -D typescript`             |
+| Attribute   | Value                                                                |
+| ----------- | -------------------------------------------------------------------- |
+| Role        | Primary language for ALL source code                                 |
+| Min Version | ≥7.0                                                                 |
+| Status      | ✅ Core                                                              |
+| Install     | See [the TypeScript template](../templates/tsconfig.json.md#install) |
 
 ### Rules
 
 - `strict: true` in tsconfig — non-negotiable
+- Type-check with `tsc -b`; `tsc --noEmit` checks nothing when the root config only
+  holds project references
+- Until `typescript-eslint` supports TypeScript 7, keep `tsc` on 7 and alias
+  `typescript` to `@typescript/typescript6` for linting
 - `any` is **PROHIBITED** — use `unknown` + type guards
 - Exported/public boundaries and complex functions require explicit types;
   allow clear local inference
@@ -38,7 +42,7 @@ tier: 1
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "types": ["vite/client"],
+    "types": ["vite/client", "vitest/globals"],
     "paths": { "@/*": ["./src/*"] },
   },
 }
@@ -108,11 +112,11 @@ class Dashboard extends React.Component { ... }
 
 ### TanStack Router ≥1 (Default)
 
-| Attribute | Value                                                       |
-| --------- | ----------------------------------------------------------- |
-| Role      | Type-safe client-side routing                               |
-| Status    | ✅ Core (default)                                           |
-| Install   | `pnpm add @tanstack/react-router @tanstack/router-devtools` |
+| Attribute | Value                                                             |
+| --------- | ----------------------------------------------------------------- |
+| Role      | Type-safe client-side routing                                     |
+| Status    | ✅ Core (default)                                                 |
+| Install   | `pnpm add @tanstack/react-router @tanstack/react-router-devtools` |
 
 **Why default:** Superior type-safety, native integration with TanStack
 Query/Store, file-based route generation, built-in search params validation.

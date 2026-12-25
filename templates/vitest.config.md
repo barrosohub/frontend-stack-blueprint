@@ -1,7 +1,7 @@
 ---
 title: "Template: vitest.config.ts"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -37,7 +37,7 @@ Install the Vitest 5 test stack (`@testing-library/jest-dom` 8 requires Vitest 5
 and `@testing-library/dom`):
 
 ```bash
-pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0 jsdom
+pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0 jsdom@^31.3.0
 ```
 
 ```typescript
@@ -48,7 +48,7 @@ import "@testing-library/jest-dom/vitest";
 ## Key Points
 
 - `resolve.tsconfigPaths: true` aligns `@/*` aliases with `tsconfig.json` without duplicating CommonJS `__dirname`
-- `globals: true` enables `describe`, `it`, `expect` without imports
+- `globals: true` enables `describe`, `it`, `expect` without imports; `tsconfig.app.json` types them through `vitest/globals`
 - `environment: "jsdom"` provides a DOM environment for React component tests
 - Vitest 5 clears mocks between tests (`clearMocks: true`) and fails unhandled/unawaited async assertions by default
 - Coverage uses the V8 provider

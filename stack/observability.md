@@ -1,7 +1,7 @@
 ---
 title: "Observability"
 version: "3.3.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 1
 ---
 
@@ -42,16 +42,22 @@ Sentry.init({
 
 ## OpenTelemetry
 
-| Attribute | Value                                                                     |
-| --------- | ------------------------------------------------------------------------- |
-| Role      | Distributed tracing and metrics                                           |
-| Current   | `api 1.9.1` / `sdk-trace-web 2.12.0`                                      |
-| Status    | ⭐ Capability-gated                                                       |
-| Install   | `pnpm add @opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0` |
+| Attribute | Value                                                                 |
+| --------- | --------------------------------------------------------------------- |
+| Role      | Distributed tracing and metrics                                       |
+| Current   | `api 1.10.0` / `sdk-trace 3.2.0`                                      |
+| Status    | ⭐ Capability-gated                                                   |
+| Install   | `pnpm add @opentelemetry/api@~1.10.0 @opentelemetry/sdk-trace@^3.2.0` |
 
-> **Peer constraint:** Pin `@opentelemetry/api` below `1.10.0` (`^1.9.1`)
-> because `@opentelemetry/sdk-trace-web@2.12.0` declares peer dependency
-> `@opentelemetry/api: >=1.0.0 <1.10.0`.
+> **Peer constraint:** Pin `@opentelemetry/api@~1.10.0` because
+> `@opentelemetry/sdk-trace@3.2.0` declares peer dependency
+> `@opentelemetry/api: >=1.10.0 <1.11.0`.
+>
+> **Migration:** `@opentelemetry/sdk-trace-web` is deprecated and has no 3.x
+> release. `WebTracerProvider` becomes `TracerProvider`, and its `.register()` is
+> replaced by registering the provider, context manager, and propagators through
+> `@opentelemetry/api`
+> ([official guide](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/3.x/migration-guide.md)).
 
 ### When to Use
 

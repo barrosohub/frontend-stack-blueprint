@@ -205,6 +205,91 @@ try {
     /vitest@4\.1\.10 \(expected >=5\.0\.5 <6\.0\.0\)/,
   );
 
+  for (const [name, specifier] of [
+    ["latest", "latest"],
+    ["dist-tag", "next"],
+    ["wildcard", "*"],
+    ["empty", ""],
+  ]) {
+    check(
+      `unbounded-${name}-fail`,
+      (project) => {
+        const pkgPath = resolve(project, "package.json");
+        const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+        pkg.dependencies.react = specifier;
+        writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+      },
+      1,
+      /react@(?:latest|next|\*)? \(expected >=19\.2\.9 <20\.0\.0\)/,
+    );
+  }
+
+  for (const [name, mutatePackage, status, expected] of [
+    [
+      "typescript-side-by-side-pass",
+      (pkg) => {
+        pkg.devDependencies["@typescript/native"] = "npm:typescript@^7.0.2";
+        pkg.devDependencies.typescript = "npm:@typescript/typescript6@^6.0.2";
+      },
+      0,
+      /"status": "pass"/,
+    ],
+    [
+      "typescript-6-only-fail",
+      (pkg) => {
+        pkg.devDependencies.typescript = "npm:@typescript/typescript6@^6.0.2";
+      },
+      1,
+      /core\.typescript/,
+    ],
+    [
+      "aliased-latest-fail",
+      (pkg) => {
+        pkg.dependencies.react = "npm:react@latest";
+      },
+      1,
+      /react@latest \(expected/,
+    ],
+    [
+      "aliased-banned-package-fail",
+      (pkg) => {
+        pkg.dependencies.store = "npm:redux@5.0.1";
+      },
+      1,
+      /redux@5\.0\.1/,
+    ],
+  ]) {
+    check(
+      name,
+      (project) => {
+        const pkgPath = resolve(project, "package.json");
+        const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+        mutatePackage(pkg);
+        writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+      },
+      status,
+      expected,
+    );
+  }
+
+  for (const [name, specifier] of [
+    ["catalog", "catalog:"],
+    ["workspace", "workspace:*"],
+    ["git", "github:facebook/react"],
+  ]) {
+    check(
+      `indirect-${name}-pass`,
+      (project) => {
+        const pkgPath = resolve(project, "package.json");
+        const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+        pkg.dependencies.react = specifier;
+        writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+      },
+      0,
+      /"status": "pass"/,
+    );
+  }
+
   check(
     "major-mismatch",
     (project) => {

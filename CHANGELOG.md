@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm test:templates` builds a throwaway project from the documented templates and versions, runs its `typecheck`, `lint`, `test:unit`, and `build` scripts, and confirms that type and lint errors are rejected. CI runs it as a separate `templates` job.
+- Stale-reference checks for the `tsc --noEmit` script, `@better-auth/cli`, `@opentelemetry/sdk-trace-web`, and `@tanstack/router-devtools`.
+
+### Changed
+
+- **TypeScript 7 with typescript-eslint:** installs now follow the official side-by-side setup (`@typescript/native` for `tsc` 7, `typescript` aliased to `@typescript/typescript6`), because `typescript-eslint` fails at startup on TypeScript 7.
+- **Deprecated packages replaced:** `@better-auth/cli` → `auth`, `@opentelemetry/sdk-trace-web` 2.x → `@opentelemetry/sdk-trace` 3.x with `@opentelemetry/api` `~1.10.0`, and `@tanstack/router-devtools` → `@tanstack/react-router-devtools`.
+- The conformance checker resolves `npm:` aliases to the package they install, so aliased banned packages and aliased `latest` versions now fail.
+- `backlog/under-evaluation.md` records the GA releases of TypeScript 7.1, tsrs 7.1, Prisma 8, Mermaid 13, and react-intl 13; none is promoted.
+
+### Fixed
+
+- **Type checking checked nothing:** the CI template ran `tsc --noEmit` against a root `tsconfig.json` that only holds project references. It now runs `tsc -b`. Projects created from the template should change their `typecheck` script; hidden type errors may surface.
+- The form and API client templates now pass the blueprint's own ESLint template. The API client uses `AbortSignal.timeout` and `AbortSignal.any` instead of manual timers and listeners.
+- `templates/tsconfig.json.md` types the Vitest globals, covers `playwright.config.ts` and `e2e/`, and keeps build info out of the project root.
+- `scripts/check-project-conformance.mjs` no longer accepts unbounded specifiers (`latest`, other dist-tags, `*`, or an empty value) for packages that declare a `min_version`. Indirect specifiers such as `catalog:` and `workspace:` are still accepted, because `package.json` alone cannot resolve them.
+
 ## [3.4.0] — 2026-12-11
 
 ### Added
