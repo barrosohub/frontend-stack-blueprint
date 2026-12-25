@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Checker without a clone:** `npx --yes github:barrosohub/stack-blueprint check --project <path>`.
+- **`--run`:** the checker also executes the project's `typecheck`, `lint`, `test:unit`, and `build` scripts. The report now separates the evidence score from executed checks, in `verification` and `checks`.
+- **Permanent decisions:** `blueprint.config.json` accepts `decisions`, which have a reason, an owner, and a date and never expire. `core.no-banned-packages` still needs an expiring waiver.
+- **Monorepos:** the lockfile, CI workflow, and runbooks may live in the workspace root.
+
+### Changed
+
+- Scripts that only print or return success, such as `echo ok`, no longer satisfy a script requirement.
+- The JSON report is `schema_version` `1.1`, with the new fields `verification`, `summary.decided`, and, with `--run`, `checks`.
+
 ## [4.0.0] — 2026-12-24
 
 **Breaking release.** No technology is swapped. See [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).

@@ -1,5 +1,5 @@
 {
-  "name": "stack-blueprint-tooling",
+  "name": "stack-blueprint",
   "version": "4.0.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,16 @@
   "engines": {
     "node": ">=22.22.0",
     "pnpm": ">=12.0.0"
+  },
+  "files": [
+    "agent-contract.json",
+    "profiles",
+    "schemas",
+    "scripts",
+    "stack.yaml"
+  ],
+  "bin": {
+    "stack-blueprint": "scripts/check-project-conformance.mjs"
   },
   "scripts": {
     "check": "pnpm validate:contracts && pnpm test:contracts && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
@@ -20,10 +30,12 @@
     "test:templates": "node scripts/test-templates.mjs",
     "validate:contracts": "node scripts/validate-machine-contracts.mjs"
   },
-  "devDependencies": {
+  "dependencies": {
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "prettier": "3.10.2",
     "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
   }
 }

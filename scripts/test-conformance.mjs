@@ -8,9 +8,9 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,28 +20,50 @@ const fixture = resolve(
 );
 const checker = resolve(root, "scripts/check-project-conformance.mjs");
 const temporaryRoot = mkdtempSync(resolve(tmpdir(), "blueprint-conformance-"));
-let cases = 0;
+const cases = [];
 
-function run(project) {
-  return spawnSync(
-    process.execPath,
-    [checker, "--project", project, "--format", "json"],
-    { encoding: "utf8" },
-  );
+function run(project, flags) {
+  return new Promise((done, fail) => {
+    const child = spawn(process.execPath, [
+      checker,
+      "check",
+      "--project",
+      project,
+      "--format",
+      "json",
+      ...flags,
+    ]);
+    let output = "";
+    child.stdout.on("data", (chunk) => (output += chunk));
+    child.stderr.on("data", (chunk) => (output += chunk));
+    child.on("error", fail);
+    child.on("close", (status) => done({ status, output }));
+  });
 }
 
-function check(name, mutate, expectedStatus, expectedText) {
-  const project = resolve(temporaryRoot, name);
-  cpSync(fixture, project, { recursive: true });
-  mutate(project);
-  const result = run(project);
-  assert.equal(
-    result.status,
-    expectedStatus,
-    `${name}: expected exit ${expectedStatus}\n${result.stdout}\n${result.stderr}`,
+function check(name, mutate, expectedStatus, expectedText, flags = []) {
+  cases.push(async () => {
+    const project = resolve(temporaryRoot, name);
+    cpSync(fixture, project, { recursive: true });
+    mutate(project);
+    const { status, output } = await run(project, flags);
+    assert.equal(
+      status,
+      expectedStatus,
+      `${name}: expected exit ${expectedStatus}\n${output}`,
+    );
+    assert.match(output, expectedText, name);
+  });
+}
+
+// Every case has its own project copy, so cases can run side by side.
+async function runCases() {
+  const queue = [...cases];
+  await Promise.all(
+    Array.from({ length: availableParallelism() }, async () => {
+      while (queue.length > 0) await queue.shift()();
+    }),
   );
-  assert.match(`${result.stdout}\n${result.stderr}`, expectedText, name);
-  cases += 1;
 }
 
 try {
@@ -451,10 +473,113 @@ try {
     1,
     /cf\.wrangler-config/,
   );
+
+  function decision(id) {
+    return { id, reason: "Test", owner: "test", decided: "2026-12-24" };
+  }
+
+  check(
+    "decision-does-not-expire",
+    withConfig({ decisions: [decision("core.react")] }, withoutReact),
+    0,
+    /"decided": 1[\s\S]*"id": "frontend\.react",\s*"severity": "error",\s*"status": "decided"/,
+  );
+
+  check(
+    "decision-and-waiver-conflict",
+    withConfig({
+      decisions: [decision("frontend.react")],
+      waivers: [waiver("core.react")],
+    }),
+    2,
+    /cannot have both a waiver and a decision/,
+  );
+
+  check(
+    "banned-package-needs-waiver",
+    withConfig({ decisions: [decision("core.no-banned-packages")] }),
+    2,
+    /accepts only an expiring waiver/,
+  );
+
+  for (const command of ["echo ok", "true", "exit 0", "echo 'no tests yet'"]) {
+    check(
+      `placeholder-script-${command.replaceAll(/\W+/g, "-")}`,
+      withConfig({}, (pkg) => (pkg.scripts["test:unit"] = command)),
+      1,
+      /"id": "frontend\.script-unit",\s*"severity": "error",\s*"status": "fail"/,
+    );
+  }
+
+  check(
+    "script-with-echo-prefix-pass",
+    withConfig({}, (pkg) => (pkg.scripts.lint = "echo linting && eslint .")),
+    0,
+    /"verification": "evidence-only"/,
+  );
+
+  // The app sits in <name>/apps/web and the only lockfile is in the root.
+  const inMonorepo = (declaresWorkspace) => (project) => {
+    const root = resolve(project, "../..");
+    mkdirSync(resolve(root, ".git"));
+    renameSync(
+      resolve(project, "pnpm-lock.yaml"),
+      resolve(root, "pnpm-lock.yaml"),
+    );
+    rmSync(resolve(project, "pnpm-workspace.yaml"));
+    if (declaresWorkspace) {
+      writeFileSync(
+        resolve(root, "pnpm-workspace.yaml"),
+        "packages:\n  - apps/*\n",
+      );
+    }
+  };
+
+  check("workspace-lockfile/apps/web", inMonorepo(true), 0, /"status": "pass"/);
+
+  check(
+    "unrelated-parent-lockfile/apps/web",
+    inMonorepo(false),
+    1,
+    /"id": "frontend\.lockfile",\s*"severity": "error",\s*"status": "fail"/,
+  );
+
+  // npm is always available with Node.js, so these cases run real scripts.
+  const useNpm = (scripts) => (project) => {
+    rmSync(resolve(project, "pnpm-lock.yaml"));
+    writeFileSync(resolve(project, "package-lock.json"), "{}\n");
+    withConfig({}, (pkg) => Object.assign(pkg.scripts, scripts))(project);
+  };
+  const succeeds = 'node -e "process.exit(0)"';
+  const passingScripts = {
+    typecheck: succeeds,
+    lint: succeeds,
+    "test:unit": succeeds,
+    build: succeeds,
+    "test:e2e": 'node -e "process.exit(9)"',
+  };
+
+  check(
+    "run-pass",
+    useNpm(passingScripts),
+    0,
+    /"verification": "executed"[\s\S]*"checks_passed": 4,\s*"checks_failed": 0/,
+    ["--run"],
+  );
+
+  check(
+    "run-fail",
+    useNpm({ ...passingScripts, build: 'node -e "process.exit(3)"' }),
+    1,
+    /"script": "build",[\s\S]*?"status": "fail",\s*"exit_code": 3/,
+    ["--run"],
+  );
+
+  await runCases();
 } finally {
   rmSync(temporaryRoot, { recursive: true, force: true });
 }
 
 console.log(
-  `Conformance checker tests OK: ${cases} positive and negative cases.`,
+  `Conformance checker tests OK: ${cases.length} positive and negative cases.`,
 );

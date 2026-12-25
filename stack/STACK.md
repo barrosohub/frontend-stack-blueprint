@@ -172,7 +172,7 @@ Each layer has its own document:
 - `stack.yaml` and its JSON Schema define the canonical machine-readable stack.
 - `agent-contract.json` generates the shared block in all four generated agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`); `CLAUDE.md` imports `AGENTS.md`.
 - `core` applies to every project and is language-neutral. A stack profile (`frontend`) holds the technology baseline, and every UI profile extends it. Optional profiles activate only from explicit evidence.
-- Consumers record profiles and expiring waivers in `blueprint.config.json`.
+- Consumers record profiles, permanent decisions, and expiring waivers in `blueprint.config.json`.
 - The local checker reports file, package, script, and evidence conformance as JSON
   or Markdown without modifying the target project.
 - The `apply-stack-blueprint` skill requires inspection, Impact Preflight,

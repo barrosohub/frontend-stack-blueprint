@@ -56,7 +56,7 @@
     },
     {
       "id": "activation.waiver",
-      "rule": "Document temporary exceptions with an owner, reason, and expiry date."
+      "rule": "Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers."
     }
   ],
   "prohibited": [
