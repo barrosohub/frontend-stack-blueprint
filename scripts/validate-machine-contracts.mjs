@@ -58,6 +58,25 @@ if (stack.blueprint_version !== contract.blueprint_version) {
   failures.push("agent-contract.json: blueprint_version must match stack.yaml");
 }
 
+const profileIds = new Set(profileDocuments.map(([, { id }]) => id));
+for (const scenario of scenarios.scenarios) {
+  const optional = scenario.optional_profiles ?? [];
+  for (const id of [...scenario.expected_profiles, ...optional]) {
+    if (!profileIds.has(id)) {
+      failures.push(
+        `evals/scenarios.json: ${scenario.id} names unknown profile ${id}`,
+      );
+    }
+  }
+  for (const id of optional) {
+    if (scenario.expected_profiles.includes(id)) {
+      failures.push(
+        `evals/scenarios.json: ${scenario.id} lists ${id} as expected and optional`,
+      );
+    }
+  }
+}
+
 failures.push(
   ...profileGraphFailures(profileDocuments),
   ...requirementIdFailures(profileDocuments),
