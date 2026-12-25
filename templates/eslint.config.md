@@ -67,7 +67,7 @@ export default defineConfig(
 
 | Rule                                       | Rejects                                                                 |
 | ------------------------------------------ | ----------------------------------------------------------------------- |
-| `stack-blueprint/no-deep-relative-imports` | `../../../` or deeper; use the `@/*` alias                              |
+| `stack-blueprint/no-deep-relative-imports` | `../../../` or deeper within `src/`; use the `@/*` alias                |
 | `stack-blueprint/no-banned-packages`       | Imports of the packages banned in `stack.yaml`, with the replacement    |
 | `stack-blueprint/no-class-components`      | React class components, except Error Boundaries                         |
 | `stack-blueprint/no-raw-client-env`        | `import.meta.env.VITE_*` outside [the `env.ts` module](env-contract.md) |

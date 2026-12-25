@@ -2,7 +2,7 @@
 // Own rule names, instead of configuring core rules such as no-restricted-imports,
 // so this preset and the project's own rules never overwrite each other.
 import { readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, dirname, relative, resolve, sep } from "node:path";
 import YAML from "yaml";
 
 const { banned } = YAML.parse(
@@ -41,6 +41,14 @@ function packageName(specifier) {
     .join("/");
 }
 
+// The @/* alias points to src/, so it cannot replace an import that starts or ends
+// outside that folder, such as one from a Worker or a shared server folder.
+function sourceFolder({ cwd, filename }) {
+  const parts = relative(cwd, resolve(cwd, filename)).split(sep);
+  const index = parts.lastIndexOf("src", parts.length - 2);
+  return index === -1 ? null : resolve(cwd, ...parts.slice(0, index + 1));
+}
+
 function isReactComponent(superClass) {
   const name =
     superClass?.type === "MemberExpression" &&
@@ -67,11 +75,18 @@ const rules = {
   "no-deep-relative-imports": rule(
     "Import across folders with the @/* alias.",
     { deep: "Use the @/* alias instead of '{{specifier}}'." },
-    (context) =>
-      onImport((node, specifier) => {
-        if (/^(?:\.\.\/){3}/.test(specifier))
+    (context) => {
+      const source = sourceFolder(context);
+      if (!source) return {};
+      const from = dirname(resolve(context.cwd, context.filename));
+      return onImport((node, specifier) => {
+        if (
+          /^(?:\.\.\/){3}/.test(specifier) &&
+          resolve(from, specifier).startsWith(source + sep)
+        )
           context.report({ node, messageId: "deep", data: { specifier } });
-      }),
+      });
+    },
   ),
 
   "no-banned-packages": rule(

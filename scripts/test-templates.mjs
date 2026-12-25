@@ -286,13 +286,13 @@ describe("request", () => {
   const rejected = {
     "no-explicit-any": "export const unsafe = (value: any): unknown => value;",
     "stack-blueprint/no-deep-relative-imports":
-      'export { cn } from "../../../src/shared/utils/cn";',
+      'export { cn } from "../../../shared/utils/cn";',
     "stack-blueprint/no-banned-packages": 'export { default } from "moment";',
     "stack-blueprint/no-raw-client-env":
       "export const url: unknown = import.meta.env.VITE_API_BASE_URL;",
   };
   for (const [index, code] of Object.values(rejected).entries()) {
-    write(`src/rejected/${index}.ts`, `${code}\n`);
+    write(`src/rejected/a/b/${index}.ts`, `${code}\n`);
   }
   results.push(
     ...(await runAll([

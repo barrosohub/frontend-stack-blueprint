@@ -5,7 +5,7 @@ import preset from "../eslint/index.js";
 
 const linter = new Linter();
 
-function violations(code, filename = "src/features/a/file.js") {
+function violations(code, filename = "src/features/a/b/file.js") {
   return linter
     .verify(code, preset, { filename })
     .map(({ ruleId, message }) => ruleId ?? message);
@@ -18,7 +18,7 @@ const rejected = {
   "no-deep-relative-imports": [
     'import "../../../shared/x";',
     'export * from "../../../shared/x";',
-    'export { x } from "../../../../x";',
+    'export { x } from "../../../features/c/x";',
     'import("../../../shared/x");',
   ],
   "no-banned-packages": [
@@ -49,6 +49,8 @@ for (const [rule, samples] of Object.entries(rejected)) {
 const accepted = [
   'import { x } from "@/shared/x";',
   'import { x } from "../../x";',
+  // Outside src/, where the alias does not reach.
+  'import { x } from "../../../../worker/x";',
   'import { x } from "next-themes";',
   'import { x } from "@emotion/is-prop-valid";',
   "import(name);",
@@ -67,6 +69,13 @@ assert.deepEqual(
   violations("read(import.meta.env.VITE_API_URL);", "src/config/env.js"),
   [],
 );
+
+// A file outside src/ has no alias. In a monorepo, each package has its own src/.
+const deep = 'import "../../../server/x";';
+assert.deepEqual(violations(deep, "functions/api/admin/file.js"), []);
+assert.deepEqual(violations(deep, "apps/web/src/a/b/c/file.js"), [
+  "stack-blueprint/no-deep-relative-imports",
+]);
 
 // The preset must not touch rules that the project configures itself.
 const own = {
