@@ -1,14 +1,15 @@
 ---
-title: "Frontend Stack Blueprint — Complete Manifesto"
-version: "3.4.0"
-updated: "2026-12-11"
+title: "Stack Blueprint — Complete Manifesto"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 1
 tokens: "~3000"
 ---
 
-# Frontend Stack Blueprint — Complete Manifesto
+# Stack Blueprint — Complete Manifesto
 
-> This document is the **complete reference** for the frontend stack.
+> This document is the **complete reference** for the frontend stack, the only
+> stack the blueprint covers today. A Rust backend stack is planned for `4.1.0`.
 > It combines all layers into a single document. For individual layers,
 > see the dedicated files in this directory.
 
@@ -170,11 +171,11 @@ Each layer has its own document:
 
 - `stack.yaml` and its JSON Schema define the canonical machine-readable stack.
 - `agent-contract.json` generates the shared block in all four generated agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`); `CLAUDE.md` imports `AGENTS.md`.
-- `core` applies universally; optional profiles activate only from explicit evidence.
+- `core` applies to every project and is language-neutral. A stack profile (`frontend`) holds the technology baseline, and every UI profile extends it. Optional profiles activate only from explicit evidence.
 - Consumers record profiles and expiring waivers in `blueprint.config.json`.
 - The local checker reports file, package, script, and evidence conformance as JSON
   or Markdown without modifying the target project.
-- The `apply-frontend-blueprint` skill requires inspection, Impact Preflight,
+- The `apply-stack-blueprint` skill requires inspection, Impact Preflight,
   authorized changes, project verification, and a post-change conformance report.
 - Golden scenarios detect profile-selection and capability-safety regressions.
 

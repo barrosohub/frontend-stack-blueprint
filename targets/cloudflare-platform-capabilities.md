@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Platform Capabilities (optional)"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 2
 scope: "optional-capability-gated"
 ---
@@ -101,7 +101,7 @@ Choose the simplest storage primitive that matches the consistency model:
   stays GA default), **Secrets Store** (Beta + Varlock), **Agents SDK**
   (`agents@0.34.1`, pre-1.0), **`@cloudflare/vite-plugin@v2` + `cf` CLI** (Beta),
   and **K2 / Artifacts / Monetization Gateway (x402)** (Beta).
-- **Explicitly out of scope for this frontend blueprint:** Cloudflare **Basin**
+- **Explicitly out of scope for this blueprint:** Cloudflare **Basin**
   (Iceberg data analytics platform), **Vinext** (Next.js compatibility layer),
   **EmDash** (opinionated Astro CMS), and **Cloudflare OS** (waitlist workspace).
 

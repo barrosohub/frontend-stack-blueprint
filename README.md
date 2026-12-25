@@ -1,8 +1,10 @@
-# 🏗️ Frontend Stack Blueprint
+# 🏗️ Stack Blueprint
 
-> **The canonical frontend stack reference for AI coding agents.**
+> **The canonical stack reference for AI coding agents.** Frontend today; a Rust backend stack is planned for 4.1.0.
 
-[![Version](https://img.shields.io/badge/version-3.4.0-blue.svg)](CHANGELOG.md)
+Formerly `frontend-stack-blueprint`. Upgrading from 3.x: see [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
+
+[![Version](https://img.shields.io/badge/version-4.0.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 
@@ -10,11 +12,11 @@
 
 ## What Is This?
 
-A **public repository** that serves as the **single source of truth** for modern frontend technology decisions. Designed from the ground up to be **read and applied by AI coding agents** (Claude Code, GitHub Copilot, Codex, Cursor, Gemini) when bootstrapping or contributing to **any new frontend project**.
+A **public repository** that serves as the **single source of truth** for modern technology decisions. Designed from the ground up to be **read and applied by AI coding agents** (Claude Code, GitHub Copilot, Codex, Cursor, Gemini) when bootstrapping or contributing to **any new project it covers**.
 
 ### ✅ What It IS
 
-- Specification of the recommended frontend stack for any new project
+- Specification of the recommended stack for new projects: frontend today, Rust backend planned
 - Prescriptive, versioned documentation optimized for LLMs
 - Architectural principles and quality rules that agents must follow
 - An evolving reference with semantic versioning
@@ -22,16 +24,16 @@ A **public repository** that serves as the **single source of truth** for modern
 ### ❌ What It Is NOT
 
 - Not a boilerplate/template with executable code
-- Not specific to web OR desktop — it's for both and more
+- Not specific to web OR desktop — the frontend stack covers both and more
 - Not documentation for any single technology
 
 ---
 
-## The Stack at a Glance
+## The Frontend Stack at a Glance
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                    FRONTEND STACK BLUEPRINT                   │
+│                       STACK BLUEPRINT                        │
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │
 │  LANGUAGE       TypeScript ≥7 (strict, no `any`)            │
@@ -84,14 +86,14 @@ A **public repository** that serves as the **single source of truth** for modern
 
 This repository provides a canonical `AGENTS.md` plus a small set of generated entry points:
 
-| File                                                                                       | Agent                      | Purpose                                              |
-| ------------------------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------- |
-| [`AGENTS.md`](AGENTS.md)                                                                   | Universal (canonical root) | AGENTS.md standard; Copilot, Codex, Cursor, and more |
-| [`CLAUDE.md`](CLAUDE.md)                                                                   | Claude Code                | One-line `@AGENTS.md` import                         |
-| [`.cursor/rules/frontend-stack-blueprint.mdc`](.cursor/rules/frontend-stack-blueprint.mdc) | Cursor IDE                 | Cursor rules (modern format)                         |
-| [`llms.txt`](llms.txt)                                                                     | Any LLM                    | Structured index                                     |
-| [`llms-full.txt`](llms-full.txt)                                                           | Any LLM                    | Complete stack in one file                           |
-| [`stack.yaml`](stack.yaml)                                                                 | Tooling                    | Machine-readable manifest                            |
+| File                                                                     | Agent                      | Purpose                                              |
+| ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------- |
+| [`AGENTS.md`](AGENTS.md)                                                 | Universal (canonical root) | AGENTS.md standard; Copilot, Codex, Cursor, and more |
+| [`CLAUDE.md`](CLAUDE.md)                                                 | Claude Code                | One-line `@AGENTS.md` import                         |
+| [`.cursor/rules/stack-blueprint.mdc`](.cursor/rules/stack-blueprint.mdc) | Cursor IDE                 | Cursor rules (modern format)                         |
+| [`llms.txt`](llms.txt)                                                   | Any LLM                    | Structured index                                     |
+| [`llms-full.txt`](llms-full.txt)                                         | Any LLM                    | Complete stack in one file                           |
+| [`stack.yaml`](stack.yaml)                                               | Tooling                    | Machine-readable manifest                            |
 
 The agent-native contract is not a project generator. It adds validated schemas,
 capability profiles, a consumer skill, conformance reports, and golden evals so an
@@ -103,7 +105,7 @@ catalog. Start with [`guides/agent-consumption.md`](guides/agent-consumption.md)
 **Claude Code** — Add to your project's `CLAUDE.md`:
 
 ```
-@../frontend-stack-blueprint/AGENTS.md
+@../stack-blueprint/AGENTS.md
 ```
 
 This repository's own `CLAUDE.md` is the one-line `@AGENTS.md` import, which keeps older Claude Code sessions working.
@@ -113,7 +115,7 @@ This repository's own `CLAUDE.md` is the one-line `@AGENTS.md` import, which kee
 **Cursor** — The repo includes `.cursor/rules/*.mdc`, which Cursor auto-reads from `.cursor/rules/`, and also reads `AGENTS.md`.
 
 **Any Agent** — Point the agent to `llms-full.txt` for complete context, or load
-[`skills/apply-frontend-blueprint/SKILL.md`](skills/apply-frontend-blueprint/SKILL.md)
+[`skills/apply-stack-blueprint/SKILL.md`](skills/apply-stack-blueprint/SKILL.md)
 to inspect a project, select profiles, and verify conformance.
 
 ### Agent Installation Policy
@@ -141,7 +143,7 @@ not required dependencies.
 ## Documentation Structure
 
 ```
-frontend-stack-blueprint/
+stack-blueprint/
 │
 ├── 📋 Entry Points (Tier 0)
 │   ├── AGENTS.md (canonical) / CLAUDE.md (@AGENTS.md) / .cursor/rules/*.mdc
@@ -150,7 +152,7 @@ frontend-stack-blueprint/
 │   └── schemas/ / profiles/ / blueprint.config.example.json
 │
 ├── 🤖 Agent Execution
-│   ├── skills/apply-frontend-blueprint/  Consumer workflow
+│   ├── skills/apply-stack-blueprint/     Consumer workflow
 │   ├── scripts/check-project-conformance.mjs
 │   ├── scripts/generate-agent-entrypoints.mjs
 │   └── evals/                           Golden scenarios and scorer

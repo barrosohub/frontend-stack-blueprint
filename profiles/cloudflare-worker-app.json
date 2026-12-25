@@ -4,7 +4,7 @@
   "id": "cloudflare-worker-app",
   "title": "Cloudflare Worker application",
   "description": "Cloudflare Workers Static Assets frontend or Workers-backed edge runtime with explicit Wrangler configuration, deployment scripts, and capability-gated bindings.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The product deploys static assets or an edge BFF/runtime to Cloudflare Workers."

@@ -50,3 +50,26 @@ export function profileGraphFailures(profileDocuments) {
 
   return failures;
 }
+
+// A requirement ID, current or former, must point to exactly one requirement;
+// otherwise a waiver could silence the wrong check.
+export function requirementIdFailures(profileDocuments) {
+  const failures = [];
+  const owners = new Map();
+
+  for (const [path, profile] of profileDocuments) {
+    for (const requirement of Object.values(profile.requirements).flat()) {
+      for (const id of [requirement.id, ...(requirement.former_ids ?? [])]) {
+        if (owners.has(id)) {
+          failures.push(
+            `${path}: requirement id ${id} is already used in ${owners.get(id)}`,
+          );
+        } else {
+          owners.set(id, path);
+        }
+      }
+    }
+  }
+
+  return failures;
+}

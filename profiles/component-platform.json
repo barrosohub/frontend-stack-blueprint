@@ -4,7 +4,7 @@
   "id": "component-platform",
   "title": "Component platform",
   "description": "Shared components with isolated states, accessibility checks, visual policy, and optional design contract.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The repository owns a reusable design system or a large shared component surface."

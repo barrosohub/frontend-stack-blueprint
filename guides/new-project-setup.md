@@ -1,13 +1,13 @@
 ---
 title: "New Project Setup"
-version: "3.4.0"
+version: "4.0.0"
 updated: "2026-12-24"
 tier: 2
 ---
 
 # New Project Setup
 
-> Step-by-step guide to bootstrap a new project using the Frontend Stack Blueprint.
+> Step-by-step guide to bootstrap a new project using the Stack Blueprint.
 
 ## Prerequisites
 

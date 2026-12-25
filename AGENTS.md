@@ -1,10 +1,10 @@
-# Frontend Stack Blueprint
+# Stack Blueprint
 
-> Canonical frontend stack for any new project. Platform-agnostic.
+> Canonical stack for any new project. Covers the frontend stack today; a Rust backend stack is planned for `4.1.0`.
 > Canonical root entry point for every coding agent (Claude Code reads it through the `@AGENTS.md` import in `CLAUDE.md`).
 > Cloudflare Workers Static Assets is the mandatory #1 web deployment target; Electron, Tauri, and PWA targets are optional add-ons.
 
-## Stack (ALL projects)
+## Stack (ALL frontend projects)
 
 TypeScript ≥7 strict · React ≥19.2.9 · TanStack Router ≥1 (or React Router ≥8)
 pnpm ≥12 · Node.js 26 LTS (minimum 22.22) · Bun ≥1 (runtime alternative)
@@ -137,7 +137,7 @@ This is a single-context repository. See `docs/agents/domain.md`.
 
 ## Agent-Native Contract (generated)
 
-Blueprint `3.4.0`. Canonical machine sources:
+Blueprint `4.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -153,7 +153,8 @@ Foundations:
 
 Profile activation:
 
-- The core profile applies to every consuming frontend project.
+- The core profile applies to every consuming project and holds only language-neutral rules.
+- Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
@@ -166,6 +167,6 @@ Prohibited behavior:
 - Do not edit generated agent blocks manually; regenerate them from this contract.
 - Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
 
-Apply or audit the contract with `skills/apply-frontend-blueprint/SKILL.md` and
+Apply or audit the contract with `skills/apply-stack-blueprint/SKILL.md` and
 `node scripts/check-project-conformance.mjs --project <path> --format json`.
 <!-- END GENERATED: AGENT CONTRACT -->

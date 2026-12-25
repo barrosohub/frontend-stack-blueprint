@@ -4,7 +4,7 @@
   "id": "browser-app",
   "title": "Browser application",
   "description": "User-facing browser delivery with accessibility, browser support, and critical-journey coverage.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The project renders an interactive user interface in a browser."

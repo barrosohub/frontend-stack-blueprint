@@ -4,7 +4,7 @@
   "id": "design-system",
   "title": "DESIGN.md design contract",
   "description": "Opt-in project-level visual contract with validated DESIGN.md tokens exported to Tailwind CSS v4.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The product activates a root DESIGN.md visual identity and token source."

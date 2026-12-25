@@ -15,7 +15,7 @@ if (!new Set(["--write", "--check"]).has(mode)) {
 
 const targets = [
   "AGENTS.md",
-  ".cursor/rules/frontend-stack-blueprint.mdc",
+  ".cursor/rules/stack-blueprint.mdc",
   "llms.txt",
   "llms-full.txt",
 ];
@@ -50,7 +50,7 @@ Prohibited behavior:
 
 ${bullets(contract.prohibited)}
 
-Apply or audit the contract with \`skills/apply-frontend-blueprint/SKILL.md\` and
+Apply or audit the contract with \`skills/apply-stack-blueprint/SKILL.md\` and
 \`node scripts/check-project-conformance.mjs --project <path> --format json\`.
 ${end}`;
 

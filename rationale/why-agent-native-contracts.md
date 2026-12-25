@@ -1,7 +1,7 @@
 ---
 title: "Why Agent-Native Contracts"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 3
 ---
 
@@ -31,11 +31,16 @@ Adopt an agent-native consumption layer:
 2. Define composable, machine-readable project profiles with explicit activation.
 3. Publish `agent-contract.json` as the canonical compact execution contract.
 4. Generate a bounded contract block in every agent entry point.
-5. Provide the `apply-frontend-blueprint` consumer skill.
+5. Provide the `apply-stack-blueprint` consumer skill.
 6. Record consumer selections and expiring waivers in `blueprint.config.json`.
 7. Produce deterministic conformance reports from repository evidence.
 8. Maintain golden scenarios that score profile, capability, safety, and check
    selection.
+
+**Updated 2026-12-24 (ADR-032):** `core` is now language-neutral, and the React,
+Vite, and TypeScript baseline moved to the `frontend` stack profile. Every project
+must resolve to at least one stack profile. The skill is now
+`apply-stack-blueprint` (formerly `apply-frontend-blueprint`).
 
 `core` always applies. Every other profile and dependency remains capability-gated.
 Project-local user instructions retain precedence; conflicts are surfaced rather

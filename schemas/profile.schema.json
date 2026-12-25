@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://barrosohub.github.io/frontend-stack-blueprint/schemas/profile.schema.json",
-  "title": "Frontend Blueprint Project Profile",
+  "$id": "https://barrosohub.github.io/stack-blueprint/schemas/profile.schema.json",
+  "title": "Stack Blueprint Project Profile",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -32,7 +32,7 @@
       "additionalProperties": false,
       "required": ["mode", "when"],
       "properties": {
-        "mode": { "enum": ["always", "capability-gated"] },
+        "mode": { "enum": ["always", "stack", "capability-gated"] },
         "when": { "type": "string", "minLength": 1 }
       }
     },
@@ -64,6 +64,15 @@
     }
   },
   "$defs": {
+    "requirementIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+      }
+    },
     "pathRequirements": {
       "type": "array",
       "items": {
@@ -75,6 +84,7 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
+          "former_ids": { "$ref": "#/$defs/requirementIds" },
           "description": { "type": "string", "minLength": 1 },
           "severity": { "enum": ["error", "warning"] },
           "any_of": {
@@ -104,6 +114,7 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
+          "former_ids": { "$ref": "#/$defs/requirementIds" },
           "description": { "type": "string", "minLength": 1 },
           "severity": { "enum": ["error", "warning"] },
           "any_of": {
@@ -128,6 +139,7 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
+          "former_ids": { "$ref": "#/$defs/requirementIds" },
           "description": { "type": "string", "minLength": 1 },
           "severity": { "enum": ["error", "warning"] },
           "name": { "type": "string", "minLength": 1 }

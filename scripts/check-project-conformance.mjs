@@ -82,6 +82,22 @@ function resolveProfiles(selected, available) {
   return ordered;
 }
 
+// Waivers may still name a requirement by an ID it had in an earlier release.
+function withCurrentIds(waivers, catalog) {
+  const currentIds = new Map();
+  for (const profile of catalog.values()) {
+    for (const requirement of Object.values(profile.requirements).flat()) {
+      for (const formerId of requirement.former_ids ?? []) {
+        currentIds.set(formerId, requirement.id);
+      }
+    }
+  }
+  return waivers.map((waiver) => ({
+    ...waiver,
+    id: currentIds.get(waiver.id) ?? waiver.id,
+  }));
+}
+
 function walkProjectFiles(projectRoot) {
   const files = [];
 
@@ -432,7 +448,7 @@ function reportFor(
 
 function markdown(report) {
   const lines = [
-    "# Frontend Blueprint Conformance",
+    "# Stack Blueprint Conformance",
     "",
     `- Status: **${report.status.toUpperCase()}**`,
     `- Score: **${report.score}%**`,
@@ -486,10 +502,6 @@ try {
       .join("; ");
     throw new Error(`Invalid consumer config: ${details}`);
   }
-  const waiverIds = config.waivers.map(({ id }) => id);
-  if (new Set(waiverIds).size !== waiverIds.length) {
-    throw new Error("Invalid consumer config: waiver IDs must be unique");
-  }
   const supportedVersion = JSON.parse(
     readFileSync(resolve(blueprintRoot, "agent-contract.json"), "utf8"),
   ).blueprint_version;
@@ -502,7 +514,7 @@ try {
     parsedConsumer.minor > parsedSupported.minor
   ) {
     throw new Error(
-      `Consumer config targets blueprint ${config.blueprint_version ?? "<missing>"}; this checker supports ${supportedVersion} (major ${parsedSupported?.major ?? "?"}.x)`,
+      `Consumer config targets blueprint ${config.blueprint_version ?? "<missing>"}; this checker supports ${supportedVersion} (major ${parsedSupported?.major ?? "?"}.x). See guides/migration-paths.md`,
     );
   }
   const versionNotice =
@@ -512,11 +524,23 @@ try {
 
   const profileCatalog = loadProfiles();
   const profiles = resolveProfiles(config.profiles, profileCatalog);
+  if (!profiles.some(({ activation }) => activation.mode === "stack")) {
+    const stackIds = [...profileCatalog.values()]
+      .filter(({ activation }) => activation.mode === "stack")
+      .map(({ id }) => id);
+    throw new Error(
+      `No stack profile selected; add one of: ${stackIds.join(", ")}`,
+    );
+  }
+  const waivers = withCurrentIds(config.waivers, profileCatalog);
+  if (new Set(waivers.map(({ id }) => id)).size !== waivers.length) {
+    throw new Error("Invalid consumer config: waiver IDs must be unique");
+  }
   const bannedPackages = loadBannedPackages();
   const findings = inspectProject(
     projectRoot,
     profiles,
-    config.waivers ?? [],
+    waivers,
     bannedPackages,
   );
   const report = reportFor(

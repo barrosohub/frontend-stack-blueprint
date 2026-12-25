@@ -84,7 +84,7 @@ try {
         '{"lockfileVersion": 3}\n',
       ),
     1,
-    /core\.lockfile/,
+    /frontend\.lockfile/,
   );
 
   check(
@@ -92,7 +92,7 @@ try {
     (project) =>
       writeFileSync(resolve(project, "yarn.lock"), "# yarn lockfile v1\n"),
     1,
-    /core\.lockfile/,
+    /frontend\.lockfile/,
   );
 
   check(
@@ -240,7 +240,7 @@ try {
         pkg.devDependencies.typescript = "npm:@typescript/typescript6@^6.0.2";
       },
       1,
-      /core\.typescript/,
+      /frontend\.typescript/,
     ],
     [
       "aliased-latest-fail",
@@ -295,24 +295,84 @@ try {
     (project) => {
       const configPath = resolve(project, "blueprint.config.json");
       const config = JSON.parse(readFileSync(configPath, "utf8"));
-      config.blueprint_version = "2.0.0";
+      config.blueprint_version = "3.4.0";
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     2,
-    /Consumer config targets blueprint 2\.0\.0; this checker supports 3\.4\.0/,
+    /Consumer config targets blueprint 3\.4\.0; this checker supports 4\.0\.0 .*migration-paths\.md/,
   );
 
   check(
-    "minor-compatible-notice",
+    "patch-drift-notice",
     (project) => {
       const configPath = resolve(project, "blueprint.config.json");
       const config = JSON.parse(readFileSync(configPath, "utf8"));
-      config.blueprint_version = "3.0.0";
+      config.blueprint_version = "4.0.1";
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     0,
     /"version_notice"[\s\S]*"status": "pass"/,
   );
+
+  function withConfig(changes, mutatePackage = () => {}) {
+    return (project) => {
+      const configPath = resolve(project, "blueprint.config.json");
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      writeFileSync(
+        configPath,
+        `${JSON.stringify({ ...config, ...changes }, null, 2)}\n`,
+      );
+      const pkgPath = resolve(project, "package.json");
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      mutatePackage(pkg);
+      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    };
+  }
+
+  function waiver(id) {
+    return { id, reason: "Test", owner: "test", expires: "2099-12-31" };
+  }
+
+  const withoutReact = (pkg) => delete pkg.dependencies.react;
+
+  check(
+    "react-missing-fail",
+    withConfig({}, withoutReact),
+    1,
+    /"id": "frontend\.react",\s*"severity": "error",\s*"status": "fail"/,
+  );
+
+  for (const id of ["core.react", "frontend.react"]) {
+    check(
+      `waiver-${id}`,
+      withConfig({ waivers: [waiver(id)] }, withoutReact),
+      0,
+      /"id": "frontend\.react",\s*"severity": "error",\s*"status": "waived"/,
+    );
+  }
+
+  check(
+    "waiver-former-and-current-id",
+    withConfig({ waivers: [waiver("core.react"), waiver("frontend.react")] }),
+    2,
+    /waiver IDs must be unique/,
+  );
+
+  check(
+    "frontend-only-pass",
+    withConfig({ profiles: ["frontend"] }),
+    0,
+    /"resolved_profiles": \[\s*"core",\s*"frontend"\s*\]/,
+  );
+
+  for (const id of ["core", "production-service"]) {
+    check(
+      `no-stack-${id}`,
+      withConfig({ profiles: [id] }),
+      2,
+      /No stack profile selected; add one of: frontend/,
+    );
+  }
 
   check(
     "networked-shared-api",

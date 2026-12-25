@@ -1,7 +1,7 @@
 ---
 name: blueprint-maintenance
 description: >
-  Internal maintenance skill for the Frontend Stack Blueprint repository.
+  Internal maintenance skill for the Stack Blueprint repository.
   Use this skill when updating, reviewing, or evolving any part of the
   blueprint's documentation, stack decisions, versions, or architecture.
   Covers safe update procedures, cross-reference validation, version
@@ -10,7 +10,7 @@ compatibility: Designed for Claude Code, VSCode Copilot, Codex, and Antigravity.
 license: MIT
 metadata:
   author: barrosohub
-  version: "1.3"
+  version: "1.4"
   scope: internal
 ---
 
@@ -58,6 +58,7 @@ These invariants apply regardless of framework, language, or tooling:
 | Change default deployment priority or the agent entry-point set | MINOR        | Yes — ADR             |
 | Remove technology from stack                                    | MAJOR        | Yes — RFC required    |
 | Change architecture principle                                   | MAJOR        | Yes — RFC required    |
+| Rename a profile requirement (keep the old ID in `former_ids`)  | MAJOR        | Yes — ADR             |
 | Add rationale / guide / template                                | PATCH        | No                    |
 
 ### 2. Verify Current State
