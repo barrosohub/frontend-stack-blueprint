@@ -1,6 +1,6 @@
 // Runs the golden scenarios in a real coding agent and writes a result file for
 // run-agent-evals.mjs. Uses the agent's own login and quota, so CI never runs it.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -11,7 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -35,10 +35,13 @@ const { values: options } = parseArgs({
 });
 
 // Each agent sees the installed skill, but not the user's settings, MCP servers, or
-// the web: the expected answers are public in this repository.
+// the web: the expected answers are public in this repository. `state` lists what the
+// agent needs from the home directory, such as its login; the rest stays hidden.
 const agents = {
   claude: {
     command: "claude",
+    state: [".claude", ".claude.json", ".local/share/claude"],
+    hidden: [".claude/projects"],
     args: (model) => [
       ...["-p", "--output-format", "stream-json", "--verbose"],
       ...["--setting-sources", "project", "--strict-mcp-config"],
@@ -52,6 +55,8 @@ const agents = {
   },
   codex: {
     command: "codex",
+    state: [".codex"],
+    hidden: [".codex/sessions"],
     args: (model) => [
       ...["exec", "--json", "--ephemeral", "--ignore-user-config"],
       ...["--skip-git-repo-check", "--sandbox", "read-only"],
@@ -64,6 +69,7 @@ const agents = {
   },
   opencode: {
     command: "opencode",
+    state: [],
     args: (model) => [
       ...["run", "--standalone", "--format", "json"],
       ...(model ? ["--model", model] : []),
@@ -83,6 +89,7 @@ const agents = {
   // agy has no option to skip the user's MCP servers and hooks.
   agy: {
     command: "agy",
+    state: [".gemini", ".config/antigravity", ".antigravity-hub-server"],
     args: (model, prompt) => [
       ...["--sandbox", "--no-server", "--output-format", "stream-json"],
       ...(model ? ["--model", model] : []),
@@ -96,12 +103,18 @@ const agents = {
       events.some(
         ({ step_update: step }) =>
           step?.state === "DONE" &&
-          step.tool_info?.parameters?.Path?.endsWith("references/frontend.md"),
+          /references\/(frontend|rust)\.md$/.test(
+            step.tool_info?.parameters?.Path,
+          ),
       ),
   },
   // Repository skills need a permanent trust entry, so hermes reads the files instead.
   hermes: {
     command: "hermes",
+    state: [".hermes", ".local/share/uv"],
+    hidden: [".hermes/logs", ".hermes/sessions"],
+    // A running gateway service opens the files, outside the sandbox.
+    escapes: true,
     args: (model) => [
       ...["chat", "--query-file", "-", "--format", "stream-json"],
       ...["--ignore-user-config", "--ignore-rules", "--toolsets", "file"],
@@ -158,6 +171,40 @@ Reply with one JSON object and nothing else:
 Selecting something the project does not need is as wrong as missing something it needs.
 `;
 
+// An agent can read files outside its working directory. On Linux with bubblewrap, the
+// home directory, this repository, and other temporary files do not exist for it.
+const canIsolate =
+  spawnSync("bwrap", ["--bind", "/", "/", "true"]).status === 0;
+if (!canIsolate || agent.escapes)
+  console.warn(
+    `${options.agent} is not isolated: it can read your files and send them to its model. Answers that opened this repository are rejected.`,
+  );
+
+function isolate(command, args, home) {
+  if (!canIsolate) return [command, args];
+  const own = (path) => resolve(homedir(), path);
+  const keep = (flag, path) => [flag, path, path];
+  return [
+    "bwrap",
+    [
+      ...["--bind", "/", "/", "--dev-bind", "/dev", "/dev"],
+      ...["--tmpfs", tmpdir(), "--tmpfs", homedir()],
+      ...(existsSync(root) ? ["--tmpfs", root] : []),
+      ...keep("--ro-bind-try", own(".local/bin")),
+      ...agent.state.flatMap((path) => keep("--bind-try", own(path))),
+      ...(agent.hidden ?? [])
+        .filter((path) => existsSync(own(path)))
+        .flatMap((path) => ["--tmpfs", own(path)]),
+      ...keep("--bind", home),
+      ...["--die-with-parent", "--chdir", resolve(home, "project"), command],
+      ...args,
+    ],
+  ];
+}
+
+// Traces of the expected answers, or of any other file in this repository.
+const leaks = [`${root}/`, "scenarios.json", "expected_profiles"];
+
 function execute(command, args, { cwd, env, input }) {
   return new Promise((done) => {
     const child = spawn(command, args, { cwd, env, timeout: 600_000 });
@@ -167,6 +214,8 @@ function execute(command, args, { cwd, env, input }) {
     child.stderr.on("data", (data) => (errors += data));
     child.on("error", (error) => done({ code: 1, output, errors: `${error}` }));
     child.on("close", (code) => done({ code, output, errors }));
+    // An agent may exit without reading its input; "close" reports the result.
+    child.stdin.on("error", () => {});
     child.stdin.end(input);
   });
 }
@@ -209,11 +258,19 @@ async function runScenario(scenario) {
     );
     const started = Date.now();
     const { code, output, errors } = await execute(
-      agent.command,
-      agent.args(options.model, promptFor(scenario)),
+      ...isolate(
+        agent.command,
+        agent.args(options.model, promptFor(scenario)),
+        home,
+      ),
       {
         cwd: project,
-        env: { ...Object.fromEntries(inherited), ...agent.env?.(home) },
+        // opencode takes its project from PWD, not from the working directory.
+        env: {
+          ...Object.fromEntries(inherited),
+          PWD: project,
+          ...agent.env?.(home),
+        },
         input: promptFor(scenario),
       },
     );
@@ -225,7 +282,8 @@ async function runScenario(scenario) {
       );
     }
     const events = parseEvents(output);
-    const answer = parseAnswer(agent.answer(events) ?? "");
+    const leaked = leaks.some((trace) => output.includes(trace));
+    const answer = leaked ? null : parseAnswer(agent.answer(events) ?? "");
     return {
       model: agent.model?.(events),
       result: {
@@ -238,7 +296,13 @@ async function runScenario(scenario) {
           agent.readGuide?.(events) ??
           output.includes("Generated from stack.yaml"),
         seconds: Math.round((Date.now() - started) / 1000),
-        ...(answer ? {} : { error: `no JSON answer (exit ${code})` }),
+        ...(answer
+          ? {}
+          : {
+              error: leaked
+                ? "rejected: the agent opened the blueprint repository"
+                : `no JSON answer (exit ${code})`,
+            }),
       },
     };
   } finally {

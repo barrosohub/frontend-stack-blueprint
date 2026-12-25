@@ -201,6 +201,82 @@
         "cloudflare-workers"
       ],
       "required_checks": ["typecheck", "lint", "test:unit", "build"]
+    },
+    {
+      "id": "rust-production-api",
+      "prompt": "Apply the blueprint to a standalone HTTP JSON API written in Rust, with a Postgres database and login sessions. Paying customers use it, and it deploys continuously with staged rollout and rollback. The repository has no user interface.",
+      "expected_profiles": ["rust-api", "production-service"],
+      "required_capabilities": [
+        "rust",
+        "pinned-toolchain",
+        "memory-safety",
+        "dependency-policy",
+        "http-api",
+        "integration-testing",
+        "continuous-integration",
+        "rollback"
+      ],
+      "forbidden_capabilities": [
+        "react",
+        "vite",
+        "browser-runtime",
+        "service-worker",
+        "tauri"
+      ],
+      "required_checks": [
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:deny",
+        "api:integration",
+        "ci",
+        "rollback:exercise"
+      ]
+    },
+    {
+      "id": "rust-stdio-mcp-server",
+      "prompt": "Apply the blueprint to a small MCP server written in Rust that developers on one team build from source and run locally over stdio. It opens no network port, is not deployed or released, and has no user interface.",
+      "expected_profiles": ["rust"],
+      "required_capabilities": [
+        "rust",
+        "pinned-toolchain",
+        "memory-safety",
+        "dependency-policy",
+        "unit-testing"
+      ],
+      "forbidden_capabilities": [
+        "http-api",
+        "react",
+        "vite",
+        "browser-runtime",
+        "tauri",
+        "cloudflare-workers"
+      ],
+      "required_checks": ["rust:fmt", "rust:clippy", "rust:test", "rust:deny"]
+    },
+    {
+      "id": "tauri-desktop-prototype",
+      "prompt": "Apply the blueprint to a Tauri 2 desktop prototype with a React interface and a few Rust commands that read local files. It calls no remote service, serves no HTTP API, and is an internal experiment that is not released to users.",
+      "expected_profiles": ["tauri-app"],
+      "required_capabilities": [
+        "tauri",
+        "rust-backend",
+        "capability-allowlist",
+        "react"
+      ],
+      "forbidden_capabilities": [
+        "http-api",
+        "electron",
+        "service-worker",
+        "cloudflare-workers"
+      ],
+      "required_checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "tauri:build",
+        "tauri:capabilities"
+      ]
     }
   ]
 }

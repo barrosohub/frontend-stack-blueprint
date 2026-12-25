@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(
@@ -92,9 +93,13 @@ function scoreScenario(scenario, result) {
   };
 }
 
-function evaluate(results) {
-  const byId = new Map(results.map((result) => [result.scenario_id, result]));
-  const scenarios = suite.scenarios.map((scenario) =>
+function evaluate(results, selected = suite.scenarios) {
+  const byId = new Map(
+    results
+      .filter(({ withdrawn }) => !withdrawn)
+      .map((result) => [result.scenario_id, result]),
+  );
+  const scenarios = selected.map((scenario) =>
     scoreScenario(scenario, byId.get(scenario.id)),
   );
   const score =
@@ -159,14 +164,29 @@ if (args[0] === "--self-test") {
   process.exit(0);
 }
 
-if (args[0] !== "--results" || !args[1]) {
+const { values: options } = parseArgs({
+  options: {
+    results: { type: "string" },
+    scenario: { type: "string", multiple: true },
+  },
+});
+// A scenario that was asked for and has no answer still scores as a wrong answer.
+const selected = suite.scenarios.filter(
+  ({ id }) => !options.scenario || options.scenario.includes(id),
+);
+const unknown = (options.scenario ?? []).filter(
+  (id) => !suite.scenarios.some((scenario) => scenario.id === id),
+);
+if (!options.results || unknown.length > 0) {
+  if (unknown.length > 0)
+    console.error(`Unknown scenario: ${unknown.join(", ")}`);
   console.error(
-    "Usage: node scripts/run-agent-evals.mjs --results <results.json> | --self-test",
+    "Usage: node scripts/run-agent-evals.mjs --results <results.json> [--scenario <id>]... | --self-test",
   );
   process.exit(2);
 }
 
-const candidate = JSON.parse(readFileSync(resolve(args[1]), "utf8"));
-const evaluation = evaluate(candidate.results ?? []);
+const candidate = JSON.parse(readFileSync(resolve(options.results), "utf8"));
+const evaluation = evaluate(candidate.results ?? [], selected);
 console.log(JSON.stringify(evaluation, null, 2));
 if (!evaluation.passed) process.exitCode = 1;

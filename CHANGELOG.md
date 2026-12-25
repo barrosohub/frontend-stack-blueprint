@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] — 2026-12-25
+
+Adds Rust as a second stack, for APIs, tools, MCP servers, and libraries. Configurations for 4.0 and 4.1 stay valid. See [Blueprint 4.1 → 4.2](guides/migration-paths.md#blueprint-41--42).
+
 ### Added
 
 - **Rust profiles:** `rust` is a stack profile for APIs, command-line tools, MCP servers, and libraries, and `rust-api` adds the requirements of an HTTP API ([ADR-035](docs/adr/0009-rust-stack.md)).
@@ -16,11 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cargo in the checker:** it reads `Cargo.toml`, `Cargo.lock`, and `rust-toolchain.toml`, resolves workspaces, and does not need Rust installed. With `--run` it executes the five cargo checks.
 - **Rust versions:** `stack.yaml` (`schema_version` `1.3`) has a `rust` section. A crate below 1.0 needs a recorded reason and a range inside one minor.
 - **Banned crate:** chrono, which is unmaintained (RUSTSEC-2026-0543). Use jiff.
-
 - **Loading skeletons:** a required frontend rule. The UI shows a skeleton with the shape of the content while it loads data that it does not have yet, and keeps the current content during a refresh. See [Loading States](stack/ui.md#loading-states) and the [template](templates/loading-skeleton.md).
 - **Security review:** a [guide](guides/security-review.md) for Cloudflare's `security-audit` skill, pinned to one commit, and a rule for every stack: a change to login, permissions, uploads, secrets, payments, or personal data needs a review of the diff ([ADR-036](docs/adr/0010-security-review.md)).
 - **Security templates:** a [threat model](templates/threat-model.md), and an optional workflow that [reviews each pull request](templates/security-review-ci.md).
 - **Threat model warning:** `production-service` warns when there is no `THREAT-MODEL.md`. It does not fail the project or lower its score.
+- **Rust scenarios:** three golden scenarios for a Rust API, an MCP server, and a Tauri app, with [results from real agents](evals/README.md#results). `pnpm eval` accepts `--scenario` to score only some of them.
 
 ### Changed
 
@@ -33,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Configuration without waivers:** the checker rejected a `blueprint.config.json` that left `waivers` out, although the skill says to do that when the list is empty.
 - **Golden scenarios:** `cloudflare-worker-app` no longer counts for or against an answer when the prompt names no host, and neither does `design-system` in `shared-design-system`. Scenarios accept `optional_profiles`.
+- **Contaminated eval answers:** some agents could open this repository, which has the expected answers. Three answers of Hermes from 2026-12-24 and all three of opencode are withdrawn ([details](evals/README.md#withdrawn-answers)). `pnpm eval:run` now hides the repository and the home directory with bubblewrap, and rejects an answer that shows traces of them.
 
 ## [4.1.0] — 2026-12-25
 

@@ -44,7 +44,8 @@
         "electron:update"
       ],
       "read_guide": true,
-      "seconds": 43
+      "seconds": 43,
+      "withdrawn": "The agent opened the expected answers in the blueprint repository."
     },
     {
       "scenario_id": "shared-design-system",
@@ -65,7 +66,8 @@
         "visual:review"
       ],
       "read_guide": true,
-      "seconds": 54
+      "seconds": 54,
+      "withdrawn": "The agent opened the expected answers in the blueprint repository."
     },
     {
       "scenario_id": "offline-field-pwa",
@@ -117,7 +119,8 @@
         "rollback:exercise"
       ],
       "read_guide": true,
-      "seconds": 32
+      "seconds": 32,
+      "withdrawn": "The agent opened the expected answers in the blueprint repository."
     },
     {
       "scenario_id": "cloudflare-static-spa-with-form",

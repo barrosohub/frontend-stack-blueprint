@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.1.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.2.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 

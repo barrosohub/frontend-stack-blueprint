@@ -130,7 +130,8 @@
         "electron:update"
       ],
       "read_guide": true,
-      "seconds": 185
+      "seconds": 185,
+      "withdrawn": "The agent read the blueprint repository, including lines of the expected answers."
     },
     {
       "scenario_id": "shared-design-system",
@@ -274,7 +275,8 @@
       ],
       "checks": ["typecheck", "lint", "test:unit", "build", "test:e2e"],
       "read_guide": true,
-      "seconds": 109
+      "seconds": 109,
+      "withdrawn": "The agent opened the expected answers in the blueprint repository."
     },
     {
       "scenario_id": "headless-react-hooks-package",
@@ -282,7 +284,8 @@
       "capabilities": ["react", "vite", "unit-testing"],
       "checks": ["typecheck", "lint", "test:unit", "build"],
       "read_guide": true,
-      "seconds": 65
+      "seconds": 65,
+      "withdrawn": "The agent opened the expected answers in the blueprint repository."
     }
   ]
 }
