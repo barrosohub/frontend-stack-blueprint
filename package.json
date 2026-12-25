@@ -1,6 +1,6 @@
 {
   "name": "stack-blueprint",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.29.0",
@@ -27,6 +27,7 @@
     "check:generated": "node scripts/generate-agent-entrypoints.mjs --check",
     "conformance": "node scripts/check-project-conformance.mjs",
     "eval": "node scripts/run-agent-evals.mjs",
+    "eval:run": "node scripts/run-agent-scenarios.mjs",
     "eval:self-test": "node scripts/run-agent-evals.mjs --self-test",
     "generate:agents": "node scripts/generate-agent-entrypoints.mjs --write",
     "test:conformance": "node scripts/test-conformance.mjs",

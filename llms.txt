@@ -1,7 +1,7 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.0.0
-> (2026-12-24). It covers the frontend stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
+> Technology decisions, rules, and checks for coding agents. Version 4.1.0
+> (2026-12-25). It covers the frontend stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the frontend guide first, then open the
 page for the layer you are changing.

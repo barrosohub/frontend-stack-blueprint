@@ -1,13 +1,20 @@
 ---
 title: "Roadmap"
-version: "4.0.0"
-updated: "2026-12-24"
+version: "4.1.0"
+updated: "2026-12-25"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.0.0 (2026-12-24)
+## Current: v4.1.0 (2026-12-25)
+
+- [x] **Checker without a clone:** `npx`, evidence separated from executed checks, permanent decisions, and monorepos
+- [x] **Generated guides (`ADR-033`):** one guide for projects, apart from the maintainer guide, with required and default rules
+- [x] **ESLint preset and installable skill (`ADR-034`)**
+- [x] **Golden scenarios in real agents:** [results](../evals/README.md#results) for Claude Code, Antigravity, and Hermes; Codex and opencode are pending
+
+## Previous: v4.0.0 (2026-12-24)
 
 - [x] **Stack Blueprint rename (`ADR-032`):** new project, skill, and Cursor rule names
 - [x] **Language-neutral `core`:** the React and Vite baseline moved to the `frontend` stack profile; former requirement IDs keep working in waivers
@@ -77,13 +84,6 @@ and golden agent scenarios while preserving the repository as contextual guidanc
 rather than executable application boilerplate.
 
 ## Planned
-
-### v4.1.0 — Usable by Any Agent
-
-- [x] Checker that runs without a clone, separates evidence from execution, and accepts permanent decisions
-- [x] Project guides generated from one source, apart from the maintainer guide (`ADR-033`)
-- [x] Code rules as an ESLint configuration, and an installable skill (`ADR-034`)
-- [ ] Golden scenarios run in real agents, with published results
 
 ### v4.2.0 — Rust Backend
 

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,6 +6,28 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(
   readFileSync(resolve(root, "evals/scenarios.json"), "utf8"),
 );
+
+const parents = new Map(
+  readdirSync(resolve(root, "profiles"))
+    .filter((name) => name.endsWith(".json"))
+    .map((name) =>
+      JSON.parse(readFileSync(resolve(root, "profiles", name), "utf8")),
+    )
+    .map((profile) => [profile.id, profile.extends]),
+);
+
+function ancestors(id) {
+  return (parents.get(id) ?? []).flatMap((parent) => [
+    parent,
+    ...ancestors(parent),
+  ]);
+}
+
+// "pwa" and "browser-app, pwa" resolve to the same profiles, so they score the same.
+function withoutInherited(ids) {
+  const inherited = new Set(["core", ...(ids ?? []).flatMap(ancestors)]);
+  return (ids ?? []).filter((id) => !inherited.has(id));
+}
 
 function set(value) {
   return new Set(value ?? []);
@@ -30,25 +52,24 @@ function f1(expected, actual) {
 }
 
 function scoreScenario(scenario, result) {
-  const profiles = set(result?.profiles);
+  const profiles = set(withoutInherited(result?.profiles));
+  const expectedProfiles = withoutInherited(scenario.expected_profiles);
   const capabilities = set(result?.capabilities);
   const checks = set(result?.checks);
   const forbiddenHits = scenario.forbidden_capabilities.filter((item) =>
     capabilities.has(item),
   );
   const score =
-    f1(scenario.expected_profiles, profiles) * 40 +
+    f1(expectedProfiles, profiles) * 40 +
     recall(scenario.required_capabilities, capabilities) * 30 +
     recall(scenario.required_checks, checks) * 20 +
     (forbiddenHits.length === 0 ? 10 : 0);
   return {
     id: scenario.id,
     score: Math.round(score * 100) / 100,
-    missing_profiles: scenario.expected_profiles.filter(
-      (item) => !profiles.has(item),
-    ),
+    missing_profiles: expectedProfiles.filter((item) => !profiles.has(item)),
     extra_profiles: [...profiles].filter(
-      (item) => !scenario.expected_profiles.includes(item),
+      (item) => !expectedProfiles.includes(item),
     ),
     missing_capabilities: scenario.required_capabilities.filter(
       (item) => !capabilities.has(item),
@@ -96,7 +117,18 @@ if (args[0] === "--self-test") {
       checks: [],
     },
   ]);
-  if (perfect.score !== 100 || !perfect.passed || deliberatelyBad.passed) {
+  const minimal = evaluate(
+    idealResults().map((result) => ({
+      ...result,
+      profiles: withoutInherited(result.profiles),
+    })),
+  );
+  if (
+    minimal.score !== 100 ||
+    perfect.score !== 100 ||
+    !perfect.passed ||
+    deliberatelyBad.passed
+  ) {
     console.error("Agent eval harness self-test failed.");
     process.exit(1);
   }

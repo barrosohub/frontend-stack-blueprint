@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] — 2026-12-25
+
+Makes the blueprint usable by any coding agent. Configurations for 4.0 stay valid. See [Blueprint 4.0 → 4.1](guides/migration-paths.md#blueprint-40--41).
+
 ### Added
 
+- **Results from real agents:** `pnpm eval:run` runs the golden scenarios in Claude Code, Codex, opencode, Antigravity, or Hermes. The [first results](evals/README.md#results) cover three of them.
 - **ESLint preset:** `stack-blueprint/eslint` rejects deep relative imports, banned packages, class components, and raw `import.meta.env.VITE_*` reads. The [ESLint template](templates/eslint.config.md) uses it ([ADR-034](docs/adr/0008-eslint-preset-and-installable-skill.md)).
 - **Installable skill:** `npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint` installs the skill for the agents you choose. It now carries its own copy of the guide and needs no clone.
 - **Project guide:** `agents/frontend.md` has the rules, defaults, versions, and profiles for projects that use the blueprint ([ADR-033](docs/adr/0007-generated-guides-and-rule-levels.md)).
@@ -23,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `agents/frontend.md`, `llms.txt`, and `llms-full.txt` are now generated completely. The root `AGENTS.md` is only for maintainers; projects that import it must import `agents/frontend.md`.
 - The Vite-First, Native-Speed, and Cloudflare-First rules moved from `foundations` to the frontend rules in `agent-contract.json`. Their content did not change.
+- **Golden scenarios corrected:** four scenarios now expect the profiles that the guide asks for, such as `production-service` for a public site. The profile texts did not change.
+- The scenario scorer treats an inherited profile as selected, so `pwa` and `browser-app` with `pwa` score the same.
+- `pnpm check` fails when an install command in the documentation pins another release tag.
 - Scripts that only print or return success, such as `echo ok`, no longer satisfy a script requirement.
 - The JSON report is `schema_version` `1.1`, with the new fields `verification`, `summary.decided`, and, with `--run`, `checks`.
 

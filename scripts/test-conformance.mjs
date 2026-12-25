@@ -18,6 +18,9 @@ const fixture = resolve(
   root,
   "tests/fixtures/conformance/compliant-browser-app",
 );
+const { version } = JSON.parse(
+  readFileSync(resolve(root, "package.json"), "utf8"),
+);
 const checker = resolve(root, "scripts/check-project-conformance.mjs");
 const temporaryRoot = mkdtempSync(resolve(tmpdir(), "blueprint-conformance-"));
 const cases = [];
@@ -321,7 +324,9 @@ try {
       writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
     },
     2,
-    /Consumer config targets blueprint 3\.4\.0; this checker supports 4\.0\.0 .*migration-paths\.md/,
+    new RegExp(
+      `Consumer config targets blueprint 3\\.4\\.0; this checker supports ${version.replaceAll(".", "\\.")} .*migration-paths\\.md`,
+    ),
   );
 
   check(
