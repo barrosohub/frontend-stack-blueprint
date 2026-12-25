@@ -1,13 +1,38 @@
 ---
 title: "Migration Paths"
-version: "3.4.0"
+version: "4.0.0"
 updated: "2026-12-24"
 tier: 2
 ---
 
 # Migration Paths
 
-> How to migrate from common legacy setups to the Frontend Stack Blueprint.
+> How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 3.4 → 4.0
+
+No technology changes. The project is now called Stack Blueprint, and the React and
+Vite baseline moved from the `core` profile to the new `frontend` profile.
+
+1. **Configuration:** set `blueprint_version` to `"4.0.0"` in `blueprint.config.json`.
+   The 4.0 checker does not run against 3.x configurations.
+2. **Profiles:** UI profiles (`browser-app`, `networked-app`, `component-platform`,
+   `design-system`, `cloudflare-worker-app`, `electron-app`, `tauri-app`, `pwa`)
+   already include `frontend`, so keep them as they are. If you selected only `core`
+   or `production-service`, add `frontend`.
+3. **Waivers:** nothing to do. IDs such as `core.react` still work for the requirements
+   that moved to `frontend.*`. Use the new IDs in new waivers. `core.no-banned-packages`
+   did not change.
+4. **Reports:** scripts that read the JSON report must expect `frontend.*` instead of
+   `core.*` for the moved requirements.
+5. **Type checking:** if your `typecheck` script is `tsc --noEmit` and the root
+   `tsconfig.json` only holds project references, change it to `tsc -b`. The old
+   command checked nothing, so hidden type errors may surface.
+6. **Paths:** replace `skills/apply-frontend-blueprint` with
+   `skills/apply-stack-blueprint`, and `.cursor/rules/frontend-stack-blueprint.mdc`
+   with `.cursor/rules/stack-blueprint.mdc`.
+7. **Links:** update `$schema` and repository URLs to `barrosohub/stack-blueprint`.
+   GitHub redirects the old ones.
 
 ## Blueprint 3.2 → 3.3
 

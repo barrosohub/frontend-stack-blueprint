@@ -36,7 +36,7 @@ if (version !== packageVersion || version !== contractVersion) {
 
 const versionSurfaces = [
   ["README.md", `version-${version}-blue.svg`],
-  ["llms-full.txt", `FRONTEND STACK BLUEPRINT v${version} (${updated})`],
+  ["llms-full.txt", `STACK BLUEPRINT v${version} (${updated})`],
   ["llms-full.txt", `VERSION: ${version} | DATE: ${updated}`],
   ["backlog/ROADMAP.md", `## Current: v${version} (${updated})`],
 ];
@@ -47,7 +47,7 @@ for (const [path, expected] of versionSurfaces) {
 
 const agentEntryPoints = [
   "AGENTS.md",
-  ".cursor/rules/frontend-stack-blueprint.mdc",
+  ".cursor/rules/stack-blueprint.mdc",
   "llms.txt",
   "llms-full.txt",
 ];
@@ -152,6 +152,7 @@ const requiredFiles = [
   "schemas/agent-contract.schema.json",
   "schemas/consumer-config.schema.json",
   "profiles/core.json",
+  "profiles/frontend.json",
   "profiles/browser-app.json",
   "profiles/networked-app.json",
   "profiles/production-service.json",
@@ -163,7 +164,7 @@ const requiredFiles = [
   "profiles/pwa.json",
   "rationale/why-cloudflare-turnstile.md",
   "rationale/why-cloudflare-hyperdrive.md",
-  "skills/apply-frontend-blueprint/SKILL.md",
+  "skills/apply-stack-blueprint/SKILL.md",
   "guides/agent-consumption.md",
   "evals/scenarios.json",
   "scripts/validate-machine-contracts.mjs",
@@ -181,6 +182,7 @@ const requiredFiles = [
   "docs/adr/0003-cloudflare-2026-ecosystem-expansion.md",
   "docs/adr/0004-vite-first-native-speed-tooling.md",
   "docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md",
+  "docs/adr/0006-stack-blueprint-rename-and-neutral-core.md",
   "CLAUDE.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];
@@ -258,7 +260,12 @@ const staleScanFiles = [
   ),
 ];
 
+// Mentions introduced by "formerly" are intentional.
+const formerName =
+  /(?<!formerly `?(?:apply-)?)frontend[- ](?:stack[- ])?blueprint/i;
+
 const stalePatterns = [
+  { label: "former blueprint name", regex: formerName },
   { label: "Electron >=33", regex: /Electron\s*(?:≥|>=)\s*33\b/i },
   { label: "Electron >=43", regex: /Electron\s*(?:≥|>=)\s*43\b/i },
   { label: "5.60.60 typo", regex: /\b5\.60\.60\b/ },
@@ -311,6 +318,20 @@ for (const relPath of staleScanFiles) {
         );
       }
     }
+  }
+}
+
+for (const path of [
+  "README.md",
+  "CONTEXT.md",
+  "package.json",
+  "stack.yaml",
+  "agent-contract.json",
+  ".claude/skills/blueprint-maintenance/SKILL.md",
+  ...readdirSync(resolve(root, "schemas")).map((name) => `schemas/${name}`),
+]) {
+  if (formerName.test(read(path))) {
+    failures.push(`${path}: stale reference (former blueprint name)`);
   }
 }
 

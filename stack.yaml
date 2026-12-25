@@ -1,10 +1,10 @@
-# frontend-stack-blueprint/stack.yaml
+# stack-blueprint/stack.yaml
 # Machine-readable stack manifest for LLMs and tooling
 # This file is the single source of truth for versions.
 
 schema_version: "1.2"
-blueprint_version: "3.4.0"
-updated: "2026-12-11"
+blueprint_version: "4.0.0"
+updated: "2026-12-24"
 
 core:
   typescript:

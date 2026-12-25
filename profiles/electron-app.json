@@ -4,7 +4,7 @@
   "id": "electron-app",
   "title": "Electron application",
   "description": "Hardened Electron delivery with isolated renderer, typed IPC, package validation, signing, and updates.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The product requires Electron desktop APIs or trusted native integrations."

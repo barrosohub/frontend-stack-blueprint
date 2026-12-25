@@ -1,12 +1,21 @@
 # Project Profiles
 
-Profiles turn the blueprint into an explicit, composable contract. `core` always
-applies. Select optional profiles only when repository evidence or product
-requirements activate the capability.
+Profiles turn the blueprint into an explicit, composable contract. There are three
+kinds, declared in `activation.mode`:
+
+- `always`: `core`, the language-neutral rules every project inherits.
+- `stack`: the technology baseline. Every project must resolve to at least one;
+  `frontend` is the only one today.
+- `capability-gated`: optional. Select one only when repository evidence or product
+  requirements activate the capability.
+
+Every UI profile already extends `frontend`. `production-service` does not, because
+it is language-neutral, so it cannot be selected alone.
 
 | Profile                 | Activate when                                                              |
 | ----------------------- | -------------------------------------------------------------------------- |
 | `core`                  | Always                                                                     |
+| `frontend`              | A React UI is built and no UI profile below applies                        |
 | `browser-app`           | An interactive UI runs in browsers                                         |
 | `networked-app`         | The frontend consumes remote data                                          |
 | `production-service`    | Real users or business operations depend on a deployment                   |
@@ -16,6 +25,9 @@ requirements activate the capability.
 | `electron-app`          | Desktop/native Electron capabilities are required                          |
 | `tauri-app`             | Desktop/mobile Tauri capabilities with a Rust backend are required         |
 | `pwa`                   | Installability, offline behavior, or service workers are required          |
+
+When a requirement is renamed, its previous ID stays in `former_ids`, so waivers that
+consumers already recorded keep working.
 
 Each profile is validated by
 [`schemas/profile.schema.json`](../schemas/profile.schema.json). A consuming

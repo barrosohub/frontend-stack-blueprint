@@ -4,7 +4,7 @@
   "id": "networked-app",
   "title": "Networked application",
   "description": "Typed, abortable, observable API boundaries with server-state ownership and deterministic mocks.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The frontend consumes HTTP, GraphQL, realtime, or other remote data."

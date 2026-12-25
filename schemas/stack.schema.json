@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://barrosohub.github.io/frontend-stack-blueprint/schemas/stack.schema.json",
-  "title": "Frontend Stack Blueprint Manifest",
+  "$id": "https://barrosohub.github.io/stack-blueprint/schemas/stack.schema.json",
+  "title": "Stack Blueprint Manifest",
   "type": "object",
   "additionalProperties": false,
   "required": [

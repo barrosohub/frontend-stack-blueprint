@@ -1,0 +1,137 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "frontend",
+  "title": "Frontend stack",
+  "description": "TypeScript, React, Vite, and Vitest baseline shared by every UI profile.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "stack",
+    "when": "The project ships or builds a React user interface. Every UI profile extends it, so select it directly only when no UI profile applies."
+  },
+  "capabilities": ["typescript", "react", "vite"],
+  "requirements": {
+    "files": [
+      {
+        "id": "frontend.package-json",
+        "former_ids": ["core.package-json"],
+        "description": "A package manifest exists.",
+        "any_of": ["package.json"],
+        "severity": "error"
+      },
+      {
+        "id": "frontend.typescript-config",
+        "former_ids": ["core.typescript-config"],
+        "description": "A TypeScript configuration exists.",
+        "any_of": ["tsconfig.json", "tsconfig.app.json"],
+        "severity": "error"
+      },
+      {
+        "id": "frontend.vite-config",
+        "former_ids": ["core.vite-config"],
+        "description": "A Vite configuration exists.",
+        "any_of": ["vite.config.ts", "vite.config.js", "vite.config.mts"],
+        "severity": "error"
+      },
+      {
+        "id": "frontend.vitest-config",
+        "former_ids": ["core.vitest-config"],
+        "description": "A Vitest configuration exists or is colocated with Vite.",
+        "any_of": [
+          "vitest.config.ts",
+          "vitest.config.js",
+          "vite.config.ts",
+          "vite.config.js"
+        ],
+        "severity": "error"
+      }
+    ],
+    "packages": [
+      {
+        "id": "frontend.react",
+        "former_ids": ["core.react"],
+        "description": "React is installed.",
+        "any_of": ["react"],
+        "min_version": ">=19.2.9 <20.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.typescript",
+        "former_ids": ["core.typescript"],
+        "description": "TypeScript is installed.",
+        "any_of": ["typescript"],
+        "min_version": ">=7.0.0 <8.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.vite",
+        "former_ids": ["core.vite"],
+        "description": "Vite >=8 is installed as the mandatory, top-priority build foundation.",
+        "any_of": ["vite"],
+        "min_version": ">=8.0.0 <9.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.vitest",
+        "former_ids": ["core.vitest"],
+        "description": "Vitest is installed.",
+        "any_of": ["vitest"],
+        "min_version": ">=5.0.5 <6.0.0",
+        "severity": "error"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "frontend.script-typecheck",
+        "former_ids": ["core.script-typecheck"],
+        "description": "Type checking has a stable command.",
+        "name": "typecheck",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.script-lint",
+        "former_ids": ["core.script-lint"],
+        "description": "Linting has a stable command.",
+        "name": "lint",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.script-unit",
+        "former_ids": ["core.script-unit"],
+        "description": "Unit tests have a stable command.",
+        "name": "test:unit",
+        "severity": "error"
+      },
+      {
+        "id": "frontend.script-build",
+        "former_ids": ["core.script-build"],
+        "description": "Production build has a stable command.",
+        "name": "build",
+        "severity": "error"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "frontend.lockfile",
+        "former_ids": ["core.lockfile"],
+        "description": "Exactly one committed package-manager lockfile is expected.",
+        "any_of": [
+          "pnpm-lock.yaml",
+          "package-lock.json",
+          "yarn.lock",
+          "bun.lock",
+          "bun.lockb"
+        ],
+        "match_count": 1,
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": ["typecheck", "lint", "test:unit", "build"],
+  "references": [
+    "stack/core.md",
+    "stack/build-and-test.md",
+    "stack/tooling.md",
+    "stack/architecture.md"
+  ]
+}

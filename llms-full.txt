@@ -1,6 +1,6 @@
-FRONTEND STACK BLUEPRINT v3.4.0 (2026-12-11)
-Agnostic — applies to ANY frontend project.
-Repository: https://github.com/barrosohub/frontend-stack-blueprint
+STACK BLUEPRINT v4.0.0 (2026-12-24)
+Applies to ANY frontend project; a Rust backend stack is planned for 4.1.0.
+Repository: https://github.com/barrosohub/stack-blueprint
 Audience: external coding agents consuming this repo as stack reference.
 Local maintenance protocol: .claude/skills/blueprint-maintenance/SKILL.md
 
@@ -443,14 +443,14 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 ================================================================================
-VERSION: 3.4.0 | DATE: 2026-12-11 | SCHEMA: stack.yaml
+VERSION: 4.0.0 | DATE: 2026-12-24 | SCHEMA: stack.yaml
 ================================================================================
 
 <!-- BEGIN GENERATED: AGENT CONTRACT -->
 
 ## Agent-Native Contract (generated)
 
-Blueprint `3.4.0`. Canonical machine sources:
+Blueprint `4.0.0`. Canonical machine sources:
 `stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
 
 Foundations:
@@ -466,7 +466,8 @@ Foundations:
 
 Profile activation:
 
-- The core profile applies to every consuming frontend project.
+- The core profile applies to every consuming project and holds only language-neutral rules.
+- Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Document temporary exceptions with an owner, reason, and expiry date.
@@ -479,6 +480,6 @@ Prohibited behavior:
 - Do not edit generated agent blocks manually; regenerate them from this contract.
 - Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
 
-Apply or audit the contract with `skills/apply-frontend-blueprint/SKILL.md` and
+Apply or audit the contract with `skills/apply-stack-blueprint/SKILL.md` and
 `node scripts/check-project-conformance.mjs --project <path> --format json`.
 <!-- END GENERATED: AGENT CONTRACT -->

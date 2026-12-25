@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://barrosohub.github.io/frontend-stack-blueprint/schemas/consumer-config.schema.json",
-  "title": "Frontend Blueprint Consumer Configuration",
+  "$id": "https://barrosohub.github.io/stack-blueprint/schemas/consumer-config.schema.json",
+  "title": "Stack Blueprint Consumer Configuration",
   "type": "object",
   "additionalProperties": false,
   "required": ["blueprint_version", "profiles", "waivers"],

@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
 This document summarizes the major technology decisions made for the
-Frontend Stack Blueprint. Each decision has a detailed rationale in
+Stack Blueprint. Each decision has a detailed rationale in
 the `rationale/` directory.
 
 ## Active Decisions
@@ -39,6 +39,7 @@ the `rationale/` directory.
 | ADR-029 | Cloudflare 2026 GA portfolio and Worker profile expansion       | 2026-12-06 | [0003-cloudflare-2026-ecosystem-expansion.md](docs/adr/0003-cloudflare-2026-ecosystem-expansion.md)                                         |
 | ADR-030 | Vite-First Build Policy and Native-Speed Tooling Policy         | 2026-12-11 | [0004-vite-first-native-speed-tooling.md](docs/adr/0004-vite-first-native-speed-tooling.md)                                                 |
 | ADR-031 | Cloudflare-First Deployment Policy and entry-point streamlining | 2026-12-11 | [0005-cloudflare-first-deployment-and-entrypoint-streamlining.md](docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md) |
+| ADR-032 | Stack Blueprint rename and language-neutral core                | 2026-12-24 | [0006-stack-blueprint-rename-and-neutral-core.md](docs/adr/0006-stack-blueprint-rename-and-neutral-core.md)                                 |
 
 ## Principles
 

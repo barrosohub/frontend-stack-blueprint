@@ -4,7 +4,7 @@
   "id": "tauri-app",
   "title": "Tauri application",
   "description": "Lightweight Tauri desktop or mobile delivery with Rust backend, explicit capability allowlists, and WebView verification.",
-  "extends": ["core"],
+  "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
     "when": "The product requires Tauri native desktop or mobile capabilities with a Rust backend."

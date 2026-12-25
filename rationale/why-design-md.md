@@ -1,7 +1,7 @@
 ---
 title: "Why DESIGN.md"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 3
 ---
 
@@ -73,7 +73,7 @@ The risk is bounded by:
 
 ## Why This Repository Does Not Use a Root DESIGN.md
 
-The Frontend Stack Blueprint is a generic technology specification rather than
+The Stack Blueprint is a generic technology specification rather than
 a product with one visual identity. A root `DESIGN.md` here would imply that
 consumer applications should inherit an arbitrary brand. The example therefore
 lives under `templates/` and becomes active only after a consuming project

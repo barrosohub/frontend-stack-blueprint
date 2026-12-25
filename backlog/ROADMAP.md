@@ -1,13 +1,19 @@
 ---
 title: "Roadmap"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v3.4.0 (2026-12-11)
+## Current: v4.0.0 (2026-12-24)
+
+- [x] **Stack Blueprint rename (`ADR-032`):** new project, skill, and Cursor rule names
+- [x] **Language-neutral `core`:** the React and Vite baseline moved to the `frontend` stack profile; former requirement IDs keep working in waivers
+- [x] **Templates that pass their own gates:** `pnpm test:templates` in CI, `tsc -b`, and replacements for deprecated packages
+
+## Previous: v3.4.0 (2026-12-11)
 
 - [x] **Cloudflare-First Deployment Policy (`ADR-031`):** Cloudflare Workers Static Assets (+ `@cloudflare/vite-plugin` for Worker runtimes) is the mandatory #1 web deployment target; Pages for existing projects only, Vercel/Netlify only on explicit request or recorded Cloudflare non-fit
 - [x] **Entry-point streamlining:** `AGENTS.md` canonical, `CLAUDE.md` is a one-line `@AGENTS.md` import, `.cursorrules` and `.github/copilot-instructions.md` removed (four generated entry points)
@@ -72,7 +78,17 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v3.5.0 — Extended Targets
+### v4.1.0 — Rust Backend
+
+- [ ] Rust stack profiles, documentation, and templates for standalone APIs
+- [ ] Conformance checks that read `Cargo.toml`
+- [ ] CI that compiles the Rust templates
+
+### v4.2.0 — React and Rust in One Repository
+
+- [ ] `apps/web` and `apps/api` layout with a committed OpenAPI contract checked in CI
+
+### Later — Extended Targets
 
 - [ ] Mobile WebView target documentation
 - [ ] React Native / Expo evaluation

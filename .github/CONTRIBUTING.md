@@ -1,6 +1,6 @@
-# Contributing to Frontend Stack Blueprint
+# Contributing to Stack Blueprint
 
-Thank you for your interest in improving the Frontend Stack Blueprint!
+Thank you for your interest in improving the Stack Blueprint!
 
 ## Types of Contributions
 

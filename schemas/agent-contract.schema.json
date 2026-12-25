@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://barrosohub.github.io/frontend-stack-blueprint/schemas/agent-contract.schema.json",
-  "title": "Frontend Blueprint Agent Contract",
+  "$id": "https://barrosohub.github.io/stack-blueprint/schemas/agent-contract.schema.json",
+  "title": "Stack Blueprint Agent Contract",
   "type": "object",
   "additionalProperties": false,
   "required": [

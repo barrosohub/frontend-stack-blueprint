@@ -177,6 +177,20 @@
         "authentication"
       ],
       "required_checks": ["typecheck", "lint", "test:unit", "build", "test:e2e"]
+    },
+    {
+      "id": "headless-react-hooks-package",
+      "prompt": "Apply the blueprint to a small internal package of React hooks for local form state. It renders no UI, calls no network, has no visual components or stories, and is neither deployed nor shipped as a desktop or installable app.",
+      "expected_profiles": ["frontend"],
+      "required_capabilities": ["react", "vite", "unit-testing"],
+      "forbidden_capabilities": [
+        "electron",
+        "service-worker",
+        "storybook",
+        "api-boundary",
+        "cloudflare-workers"
+      ],
+      "required_checks": ["typecheck", "lint", "test:unit", "build"]
     }
   ]
 }

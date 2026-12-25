@@ -1,7 +1,7 @@
 ---
 title: "Agent-Native Consumption"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.0.0"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -34,8 +34,8 @@ cp <blueprint>/blueprint.config.example.json <project>/blueprint.config.json
 ```
 
 Select only profiles supported by product requirements or repository evidence
-(`core` is inherited automatically; optional profiles include `browser-app`,
-`networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
+(`core` is inherited automatically, and every UI profile inherits the `frontend`
+stack profile; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
@@ -45,7 +45,8 @@ node <blueprint>/scripts/check-project-conformance.mjs \
 
 For automation, use `--format json`. Exit code `0` means all error-severity
 requirements pass or have an active waiver; `1` means conformance failed; `2`
-means the checker could not run.
+means the checker could not run, for example because the configuration targets
+another major version or resolves to no stack profile.
 
 The checker validates the consuming `blueprint.config.json` against its JSON
 Schema before honoring profiles or waivers, supports same-major backward-compatible
@@ -59,12 +60,13 @@ be ambiguous.
 
 Waivers are temporary controls, not deletion of requirements. Each waiver must name
 the exact requirement ID and include a reason, accountable owner, and ISO date.
-Expired waivers fail again automatically. Never include credentials, tokens, user
+Expired waivers fail again automatically. When a requirement is renamed, waivers
+that use its former ID keep working. Never include credentials, tokens, user
 data, or other secrets in a waiver or report.
 
 ## Agent Workflow
 
-Use [`skills/apply-frontend-blueprint/SKILL.md`](../skills/apply-frontend-blueprint/SKILL.md)
+Use [`skills/apply-stack-blueprint/SKILL.md`](../skills/apply-stack-blueprint/SKILL.md)
 when the client can load repository skills. Otherwise give the agent
 `agent-contract.json`, the selected profiles, and this guide. In both cases the
 agent must inspect first, present Impact Preflight, preserve project-local rules,

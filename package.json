@@ -1,6 +1,6 @@
 {
-  "name": "frontend-stack-blueprint-tooling",
-  "version": "3.4.0",
+  "name": "stack-blueprint-tooling",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.29.0",

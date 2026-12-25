@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply Stack Blueprint"
+  short_description: "Apply and audit blueprint profiles"
+  default_prompt: "Use $apply-stack-blueprint to assess this repository, select profiles, plan changes, apply approved updates, and verify conformance."

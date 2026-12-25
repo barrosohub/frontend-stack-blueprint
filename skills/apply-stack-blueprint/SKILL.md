@@ -1,9 +1,9 @@
 ---
-name: apply-frontend-blueprint
-description: Apply or audit the Frontend Stack Blueprint in an existing or new frontend repository. Use when an agent must inspect a project, select capability-gated profiles, create a blueprint.config.json contract, plan safe changes, run conformance, or verify that implementation evidence matches the blueprint without blanket-installing its catalog.
+name: apply-stack-blueprint
+description: Apply or audit the Stack Blueprint in an existing or new repository. Use when an agent must inspect a project, select capability-gated profiles, create a blueprint.config.json contract, plan safe changes, run conformance, or verify that implementation evidence matches the blueprint without blanket-installing its catalog.
 ---
 
-# Apply Frontend Blueprint
+# Apply Stack Blueprint
 
 Apply the blueprint as an evidence-backed contract. Keep the target repository's
 user instructions and explicit product requirements authoritative.
@@ -14,7 +14,9 @@ user instructions and explicit product requirements authoritative.
    `agent-contract.json`, `profiles/README.md`, and each candidate profile.
 2. Inspect the target repository without writing. Read its agent instructions,
    package manifest, lockfile, build/test configs, CI, targets, and product docs.
-3. Select `core` implicitly. Activate optional profiles only when explicit product
+3. Select `core` implicitly. UI profiles already extend the `frontend` stack
+   profile; list `frontend` only when no UI profile applies. If the project has
+   no supported stack, say so instead of forcing one. Activate optional profiles only when explicit product
    requirements or repository evidence support them. Ask before proceeding when a
    materially ambiguous profile changes architecture or installed capabilities.
 4. Create or update `blueprint.config.json` from

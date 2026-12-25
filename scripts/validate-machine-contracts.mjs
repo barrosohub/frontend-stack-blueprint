@@ -4,7 +4,10 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import YAML from "yaml";
-import { profileGraphFailures } from "./lib/profile-graph.mjs";
+import {
+  profileGraphFailures,
+  requirementIdFailures,
+} from "./lib/profile-graph.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -54,7 +57,10 @@ if (stack.blueprint_version !== contract.blueprint_version) {
   failures.push("agent-contract.json: blueprint_version must match stack.yaml");
 }
 
-failures.push(...profileGraphFailures(profileDocuments));
+failures.push(
+  ...profileGraphFailures(profileDocuments),
+  ...requirementIdFailures(profileDocuments),
+);
 
 if (failures.length > 0) {
   console.error("Machine-contract validation failed:\n");

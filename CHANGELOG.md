@@ -1,14 +1,27 @@
 # Changelog
 
-All notable changes to the Frontend Stack Blueprint will be documented in this file.
+All notable changes to the Stack Blueprint (Frontend Stack Blueprint before `4.0.0`) will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-24
+
+**Breaking release.** No technology is swapped. See [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
+
+### Breaking
+
+- **Renamed to Stack Blueprint (ADR-032):** the repository becomes `stack-blueprint`, the consumer skill `apply-stack-blueprint`, and the Cursor rule `.cursor/rules/stack-blueprint.mdc`.
+- **Language-neutral `core`:** the React, TypeScript, Vite, and Vitest requirements moved to the new `frontend` stack profile, and their IDs changed from `core.*` to `frontend.*`. Every UI profile extends `frontend`; `production-service` extends only `core`.
+- The conformance checker refuses configurations that resolve to no stack profile (exit code `2`), and 3.x configurations until `blueprint_version` is updated.
+
 ### Added
 
+- [ADR-032](docs/adr/0006-stack-blueprint-rename-and-neutral-core.md), the `stack` activation mode, and the `activation.stack` rule in `agent-contract.json`.
+- `former_ids` in profile requirements: waivers that use an ID from an earlier release keep working. Contract validation rejects duplicate requirement IDs.
+- The golden scenario `headless-react-hooks-package`, and an integrity check that rejects the former name outside historical documents.
 - `pnpm test:templates` builds a throwaway project from the documented templates and versions, runs its `typecheck`, `lint`, `test:unit`, and `build` scripts, and confirms that type and lint errors are rejected. CI runs it as a separate `templates` job.
 - Stale-reference checks for the `tsc --noEmit` script, `@better-auth/cli`, `@opentelemetry/sdk-trace-web`, and `@tanstack/router-devtools`.
 
