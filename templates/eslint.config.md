@@ -1,6 +1,6 @@
 ---
 title: "Template: ESLint Flat Config"
-version: "4.1.0"
+version: "4.2.0"
 updated: "2026-12-24"
 tier: 2
 ---
@@ -8,7 +8,7 @@ tier: 2
 # eslint.config.js Template
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.1.0"
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.2.0"
 ```
 
 ```javascript

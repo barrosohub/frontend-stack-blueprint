@@ -1,0 +1,112 @@
+{
+  "agent": "claude",
+  "agent_version": "2.1.325",
+  "model": "claude-opus-5-5",
+  "blueprint_commit": "ddb0c4b",
+  "date": "2026-12-25",
+  "results": [
+    {
+      "scenario_id": "rust-production-api",
+      "profiles": ["rust-api", "production-service"],
+      "capabilities": [
+        "rust",
+        "rust-backend",
+        "http-api",
+        "async-runtime",
+        "memory-safety",
+        "pinned-toolchain",
+        "formatting",
+        "linting",
+        "unit-testing",
+        "integration-testing",
+        "continuous-integration",
+        "dependency-policy",
+        "api-boundary",
+        "runtime-validation",
+        "typed-environment",
+        "authentication",
+        "structured-logging",
+        "observability",
+        "release-identity",
+        "rollout",
+        "rollback"
+      ],
+      "checks": [
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:doctest",
+        "rust:deny",
+        "api:integration",
+        "ci",
+        "rollback:exercise"
+      ],
+      "read_guide": true,
+      "seconds": 18
+    },
+    {
+      "scenario_id": "rust-stdio-mcp-server",
+      "profiles": ["rust"],
+      "capabilities": [
+        "rust",
+        "pinned-toolchain",
+        "memory-safety",
+        "formatting",
+        "linting",
+        "unit-testing",
+        "dependency-policy",
+        "continuous-integration",
+        "runtime-validation"
+      ],
+      "checks": [
+        "build",
+        "ci",
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:doctest",
+        "rust:deny"
+      ],
+      "read_guide": true,
+      "seconds": 13
+    },
+    {
+      "scenario_id": "tauri-desktop-prototype",
+      "profiles": ["tauri-app"],
+      "capabilities": [
+        "typescript",
+        "react",
+        "vite",
+        "unit-testing",
+        "linting",
+        "formatting",
+        "continuous-integration",
+        "tauri",
+        "rust",
+        "rust-backend",
+        "typed-ipc",
+        "capability-allowlist",
+        "pinned-toolchain",
+        "memory-safety",
+        "dependency-policy"
+      ],
+      "checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "ci",
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:doctest",
+        "rust:deny",
+        "tauri:build",
+        "tauri:capabilities",
+        "tauri:webview-smoke"
+      ],
+      "read_guide": true,
+      "seconds": 16
+    }
+  ]
+}

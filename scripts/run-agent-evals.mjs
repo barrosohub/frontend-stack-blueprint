@@ -94,7 +94,11 @@ function scoreScenario(scenario, result) {
 }
 
 function evaluate(results, selected = suite.scenarios) {
-  const byId = new Map(results.map((result) => [result.scenario_id, result]));
+  const byId = new Map(
+    results
+      .filter(({ withdrawn }) => !withdrawn)
+      .map((result) => [result.scenario_id, result]),
+  );
   const scenarios = selected.map((scenario) =>
     scoreScenario(scenario, byId.get(scenario.id)),
   );

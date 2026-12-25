@@ -4,7 +4,7 @@
 
 Formerly `frontend-stack-blueprint`. Upgrading from 3.x: see [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
 
-[![Version](https://img.shields.io/badge/version-4.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.2.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
 

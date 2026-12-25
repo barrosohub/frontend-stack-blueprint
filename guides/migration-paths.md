@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.1.0"
+version: "4.2.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -8,6 +8,23 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 4.1 → 4.2
+
+Configurations for 4.0 and 4.1 stay valid, and no default of a frontend project changed.
+
+1. **Rust projects:** select `rust` for a tool, an MCP server, or a library, and
+   `rust-api` for an HTTP API. Follow [`agents/rust.md`](../agents/rust.md), and start
+   from the [API template](../templates/rust-api.md). A Tauri app keeps `tauri-app`.
+2. **Loading states:** a skeleton is now required while the UI loads data that it does
+   not have yet. Replace spinners and blank areas as you change those screens; see the
+   [template](../templates/loading-skeleton.md). The checker does not verify this rule.
+3. **Threat model:** projects with `production-service` get a warning until they have a
+   [`THREAT-MODEL.md`](../templates/threat-model.md). The score does not change.
+4. **Security review:** changes to login, permissions, uploads, secrets, payments, or
+   personal data need a [review of the diff](security-review.md).
+5. **Installed skill:** run the `npx skills add` command again, because the skill now
+   carries the Rust guide too.
 
 ## Blueprint 4.0 → 4.1
 
@@ -19,7 +36,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes github:barrosohub/stack-blueprint#v4.1.0 check --project .`.
+   `npx --yes github:barrosohub/stack-blueprint#v4.2.0 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

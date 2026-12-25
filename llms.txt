@@ -1,6 +1,6 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.1.0
+> Technology decisions, rules, and checks for coding agents. Version 4.2.0
 > (2026-12-25). It covers a frontend stack and a Rust stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the

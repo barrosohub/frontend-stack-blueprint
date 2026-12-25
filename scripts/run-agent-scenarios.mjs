@@ -113,6 +113,8 @@ const agents = {
     command: "hermes",
     state: [".hermes", ".local/share/uv"],
     hidden: [".hermes/logs", ".hermes/sessions"],
+    // A running gateway service opens the files, outside the sandbox.
+    escapes: true,
     args: (model) => [
       ...["chat", "--query-file", "-", "--format", "stream-json"],
       ...["--ignore-user-config", "--ignore-rules", "--toolsets", "file"],
@@ -173,9 +175,9 @@ Selecting something the project does not need is as wrong as missing something i
 // home directory, this repository, and other temporary files do not exist for it.
 const canIsolate =
   spawnSync("bwrap", ["--bind", "/", "/", "true"]).status === 0;
-if (!canIsolate)
+if (!canIsolate || agent.escapes)
   console.warn(
-    "bubblewrap is not available: the agent can read your files. Answers that opened this repository are rejected.",
+    `${options.agent} is not isolated: it can read your files and send them to its model. Answers that opened this repository are rejected.`,
   );
 
 function isolate(command, args, home) {

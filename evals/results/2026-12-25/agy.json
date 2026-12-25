@@ -1,0 +1,99 @@
+{
+  "agent": "agy",
+  "agent_version": "1.6.4",
+  "model": "agent default",
+  "blueprint_commit": "ddb0c4b",
+  "date": "2026-12-25",
+  "results": [
+    {
+      "scenario_id": "rust-production-api",
+      "profiles": ["rust-api", "production-service"],
+      "capabilities": [
+        "async-runtime",
+        "authentication",
+        "continuous-integration",
+        "dependency-policy",
+        "formatting",
+        "http-api",
+        "integration-testing",
+        "linting",
+        "memory-safety",
+        "observability",
+        "pinned-toolchain",
+        "release-identity",
+        "rollback",
+        "rollout",
+        "runtime-validation",
+        "rust",
+        "structured-logging",
+        "typed-environment",
+        "unit-testing"
+      ],
+      "checks": [
+        "api:integration",
+        "ci",
+        "rollback:exercise",
+        "rust:clippy",
+        "rust:deny",
+        "rust:doctest",
+        "rust:fmt",
+        "rust:test"
+      ],
+      "read_guide": true,
+      "seconds": 220
+    },
+    {
+      "scenario_id": "rust-stdio-mcp-server",
+      "profiles": ["rust"],
+      "capabilities": [
+        "continuous-integration",
+        "dependency-policy",
+        "formatting",
+        "linting",
+        "memory-safety",
+        "pinned-toolchain",
+        "rust",
+        "unit-testing"
+      ],
+      "checks": [
+        "ci",
+        "rust:clippy",
+        "rust:deny",
+        "rust:doctest",
+        "rust:fmt",
+        "rust:test"
+      ],
+      "read_guide": true,
+      "seconds": 257
+    },
+    {
+      "scenario_id": "tauri-desktop-prototype",
+      "profiles": ["tauri-app"],
+      "capabilities": [
+        "capability-allowlist",
+        "continuous-integration",
+        "formatting",
+        "linting",
+        "react",
+        "rust-backend",
+        "tauri",
+        "typed-ipc",
+        "typescript",
+        "unit-testing",
+        "vite"
+      ],
+      "checks": [
+        "build",
+        "ci",
+        "lint",
+        "tauri:build",
+        "tauri:capabilities",
+        "tauri:webview-smoke",
+        "test:unit",
+        "typecheck"
+      ],
+      "read_guide": true,
+      "seconds": 266
+    }
+  ]
+}

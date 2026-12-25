@@ -1,18 +1,25 @@
 ---
 title: "Roadmap"
-version: "4.1.0"
+version: "4.2.0"
 updated: "2026-12-25"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.1.0 (2026-12-25)
+## Current: v4.2.0 (2026-12-25)
+
+- [x] **Rust backend (`ADR-035`):** profiles, a checker that reads Cargo projects, a guide, documentation, and templates that CI compiles and runs
+- [x] **Security review (`ADR-036`):** a pinned external skill, a threat model, and an optional review of each pull request
+- [x] **Loading skeletons:** a required rule with a tested template
+- [x] **Golden Rust scenarios in real agents:** [results](../evals/README.md#results) for Claude Code and Antigravity; Hermes, Codex, and opencode are pending
+
+## Previous: v4.1.0 (2026-12-25)
 
 - [x] **Checker without a clone:** `npx`, evidence separated from executed checks, permanent decisions, and monorepos
 - [x] **Generated guides (`ADR-033`):** one guide for projects, apart from the maintainer guide, with required and default rules
 - [x] **ESLint preset and installable skill (`ADR-034`)**
-- [x] **Golden scenarios in real agents:** [results](../evals/README.md#results) for Claude Code, Antigravity, and Hermes; Codex and opencode are pending
+- [x] **Golden scenarios in real agents:** [results](../evals/README.md#results) for Claude Code and Antigravity; the score of Hermes was withdrawn on 2026-12-25
 
 ## Previous: v4.0.0 (2026-12-24)
 
@@ -84,14 +91,6 @@ and golden agent scenarios while preserving the repository as contextual guidanc
 rather than executable application boilerplate.
 
 ## Planned
-
-### v4.2.0 — Rust Backend
-
-- [x] Rust stack profiles
-- [x] Conformance checks that read `Cargo.toml`
-- [x] Guide, documentation, and templates for standalone APIs
-- [x] CI that compiles the Rust templates
-- [ ] Golden Rust scenarios answered by real agents
 
 ### v4.3.0 — React and Rust in One Repository
 
