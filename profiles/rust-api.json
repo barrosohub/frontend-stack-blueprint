@@ -1,0 +1,61 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "rust-api",
+  "title": "Rust API",
+  "description": "HTTP API in Rust with a supported framework, structured logs, and tests that call it over its public interface.",
+  "extends": ["rust"],
+  "activation": {
+    "mode": "capability-gated",
+    "when": "A Rust project serves an HTTP API."
+  },
+  "capabilities": [
+    "http-api",
+    "async-runtime",
+    "structured-logging",
+    "integration-testing"
+  ],
+  "requirements": {
+    "files": [],
+    "packages": [
+      {
+        "id": "rust-api.framework",
+        "description": "axum is the HTTP framework; actix-web and Loco are supported alternatives.",
+        "ecosystem": "cargo",
+        "any_of": ["axum", "actix-web", "loco-rs"],
+        "severity": "error"
+      },
+      {
+        "id": "rust-api.runtime",
+        "description": "tokio is the async runtime.",
+        "ecosystem": "cargo",
+        "any_of": ["tokio"],
+        "severity": "error"
+      },
+      {
+        "id": "rust-api.tracing",
+        "description": "Logs and spans go through tracing.",
+        "ecosystem": "cargo",
+        "any_of": ["tracing"],
+        "severity": "error"
+      }
+    ],
+    "scripts": [],
+    "evidence": [
+      {
+        "id": "rust-api.integration-tests",
+        "description": "Integration tests call the API through its public interface.",
+        "any_of": ["tests/**/*.rs", "**/tests/**/*.rs"],
+        "content_any_of": [
+          "#[tokio::test",
+          "#[actix_web::test",
+          "#[sqlx::test",
+          "#[test"
+        ],
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": ["api:integration"],
+  "references": ["docs/adr/0009-rust-stack.md"]
+}

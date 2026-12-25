@@ -85,6 +85,21 @@ const profiles = readdirSync(resolve(root, "profiles"))
   .sort()
   .map((name) => JSON.parse(read(`profiles/${name}`)));
 
+const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+
+function stacksOf(id) {
+  const { activation, extends: parents } = profileById.get(id);
+  return activation.mode === "stack" ? [id] : parents.flatMap(stacksOf);
+}
+
+// A guide lists its own profiles and the ones that belong to no stack.
+function profilesFor(stackId) {
+  return profiles.filter(({ id }) => {
+    const stacks = stacksOf(id);
+    return stacks.length === 0 || stacks.includes(stackId);
+  });
+}
+
 function rulesFor(stackId, level) {
   return contract.rules.filter(
     (rule) => rule.stack === stackId && rule.level === level,
@@ -116,7 +131,10 @@ ${bullets(rulesFor(stackId, "default"))}
 ## Never
 
 ${bullets(contract.prohibited)}
-- Do not add a banned technology: ${stack.banned.map(({ name }) => name).join(", ")}.
+- Do not add a banned technology: ${stack.banned
+    .filter(({ crates }) => !crates)
+    .map(({ name }) => name)
+    .join(", ")}.
 
 ## Technologies
 
@@ -145,7 +163,10 @@ ${bullets(contract.activation_rules)}
 
 ${table(
   ["Profile", "Use it when"],
-  profiles.map(({ id, activation }) => [`\`${id}\``, activation.when]),
+  profilesFor(stackId).map(({ id, activation }) => [
+    `\`${id}\``,
+    activation.when,
+  ]),
 )}
 
 ## Check the project

@@ -18,6 +18,10 @@ const fixture = resolve(
   root,
   "tests/fixtures/conformance/compliant-browser-app",
 );
+const rustFixture = resolve(
+  root,
+  "tests/fixtures/conformance/compliant-rust-api",
+);
 const { version } = JSON.parse(
   readFileSync(resolve(root, "package.json"), "utf8"),
 );
@@ -25,17 +29,13 @@ const checker = resolve(root, "scripts/check-project-conformance.mjs");
 const temporaryRoot = mkdtempSync(resolve(tmpdir(), "blueprint-conformance-"));
 const cases = [];
 
-function run(project, flags) {
+function run(project, flags, env) {
   return new Promise((done, fail) => {
-    const child = spawn(process.execPath, [
-      checker,
-      "check",
-      "--project",
-      project,
-      "--format",
-      "json",
-      ...flags,
-    ]);
+    const child = spawn(
+      process.execPath,
+      [checker, "check", "--project", project, "--format", "json", ...flags],
+      { env: { ...process.env, ...env } },
+    );
     let output = "";
     child.stdout.on("data", (chunk) => (output += chunk));
     child.stderr.on("data", (chunk) => (output += chunk));
@@ -44,12 +44,23 @@ function run(project, flags) {
   });
 }
 
-function check(name, mutate, expectedStatus, expectedText, flags = []) {
+function checkFixture(
+  source,
+  name,
+  mutate,
+  expectedStatus,
+  expectedText,
+  { flags = [], env = {}, project: directory = "." } = {},
+) {
   cases.push(async () => {
     const project = resolve(temporaryRoot, name);
-    cpSync(fixture, project, { recursive: true });
+    cpSync(source, project, { recursive: true });
     mutate(project);
-    const { status, output } = await run(project, flags);
+    const { status, output } = await run(
+      resolve(project, directory),
+      flags,
+      env,
+    );
     assert.equal(
       status,
       expectedStatus,
@@ -57,6 +68,21 @@ function check(name, mutate, expectedStatus, expectedText, flags = []) {
     );
     assert.match(output, expectedText, name);
   });
+}
+
+function check(name, mutate, expectedStatus, expectedText, flags = []) {
+  checkFixture(fixture, name, mutate, expectedStatus, expectedText, { flags });
+}
+
+function checkRust(name, mutate, expectedStatus, expectedText, options) {
+  checkFixture(
+    rustFixture,
+    `rust-${name}`,
+    mutate,
+    expectedStatus,
+    expectedText,
+    options,
+  );
 }
 
 // Every case has its own project copy, so cases can run side by side.
@@ -579,6 +605,312 @@ try {
     /"script": "build",[\s\S]*?"status": "fail",\s*"exit_code": 3/,
     ["--run"],
   );
+
+  const edit = (path, from, to) => (project) => {
+    const file = resolve(project, path);
+    const content = readFileSync(file, "utf8");
+    assert.ok(content.includes(from), `${path} has no ${from}`);
+    writeFileSync(file, content.replace(from, to));
+  };
+  const all =
+    (...mutations) =>
+    (project) =>
+      mutations.forEach((mutate) => mutate(project));
+  const remove = (path) => (project) =>
+    rmSync(resolve(project, path), { recursive: true });
+  const write = (path, content) => (project) => {
+    mkdirSync(dirname(resolve(project, path)), { recursive: true });
+    writeFileSync(resolve(project, path), content);
+  };
+  const finding = (id, status) =>
+    new RegExp(
+      `"id": "${id.replaceAll(".", "\\.")}",\\s*"severity": "error",\\s*"status": "${status}"`,
+    );
+
+  checkRust("compliant", () => {}, 0, /"status": "pass"/);
+
+  check(
+    "frontend-ignores-cargo",
+    write(
+      "Cargo.toml",
+      '[package]\nname = "tool"\n[dependencies]\nchrono = "0.4"\n',
+    ),
+    0,
+    /"status": "pass"/,
+  );
+
+  checkRust(
+    "toolchain-without-channel",
+    write("rust-toolchain.toml", '[toolchain]\nprofile = "minimal"\n'),
+    1,
+    /toolchain\.channel = not set/,
+  );
+
+  for (const [name, path, from, to, id] of [
+    ["channel-stable", "rust-toolchain.toml", "1.101.0", "stable", "toolchain"],
+    [
+      "channel-nightly",
+      "rust-toolchain.toml",
+      "1.101.0",
+      "nightly-2026-12-01",
+      "toolchain",
+    ],
+    ["channel-old", "rust-toolchain.toml", "1.101.0", "1.85.0", "toolchain"],
+    ["old-edition", "Cargo.toml", '"2024"', '"2021"', "edition"],
+    ["unsafe-denied", "Cargo.toml", '"forbid"', '"deny"', "unsafe-code"],
+    ["clippy-comment", "justfile", "cargo clippy", "# cargo clippy", "clippy"],
+    ["deny-printed", "justfile", "cargo deny", "echo cargo deny", "deny"],
+    [
+      "format-writes",
+      "justfile",
+      "cargo fmt --all --check",
+      "cargo fmt --all",
+      "format",
+    ],
+    ["no-doctest", "justfile", "--doc", "--lib", "doctest"],
+    ["cargo-test", "justfile", "cargo nextest run", "cargo test", "test"],
+  ]) {
+    checkRust(name, edit(path, from, to), 1, finding(`rust.${id}`, "fail"));
+  }
+
+  checkRust(
+    "lint-table",
+    edit("Cargo.toml", '"forbid"', '{ level = "forbid", priority = 1 }'),
+    0,
+    finding("rust.unsafe-code", "pass"),
+  );
+
+  checkRust(
+    "no-lockfile",
+    remove("Cargo.lock"),
+    1,
+    finding("rust.lockfile", "fail"),
+  );
+
+  checkRust(
+    "invalid-toml",
+    write("Cargo.toml", "[package\n"),
+    2,
+    /Invalid TOML in .*Cargo\.toml/,
+  );
+
+  // The lockfile decides the version, not the shorter range in the manifest.
+  checkRust(
+    "manifest-range",
+    edit("Cargo.toml", 'axum = "0.8.9"', 'axum = "0.8"'),
+    0,
+    finding("rust-api.framework", "pass"),
+  );
+
+  checkRust(
+    "locked-old-axum",
+    edit(
+      "Cargo.lock",
+      'name = "axum"\nversion = "0.8.9"',
+      'name = "axum"\nversion = "0.7.9"',
+    ),
+    1,
+    /axum@0\.7\.9 \(expected >=0\.8\.0 <0\.9\.0\)/,
+  );
+
+  checkRust(
+    "renamed-crate",
+    edit(
+      "Cargo.toml",
+      'axum = "0.8.9"',
+      'web = { package = "axum", version = "0.8" }',
+    ),
+    0,
+    finding("rust-api.framework", "pass"),
+  );
+
+  checkRust(
+    "alternative-framework",
+    all(
+      edit("Cargo.toml", 'axum = "0.8.9"', 'actix-web = "4.25.0"'),
+      remove("Cargo.lock"),
+    ),
+    1,
+    finding("rust-api.framework", "pass"),
+  );
+
+  checkRust(
+    "banned-crate",
+    edit(
+      "Cargo.toml",
+      "[dev-dependencies]",
+      '[dev-dependencies]\nchrono = "0.4"',
+    ),
+    1,
+    /"id": "core\.no-banned-packages",[\s\S]*?"observed": "chrono@0\.4"/,
+  );
+
+  checkRust(
+    "binary-only",
+    all(remove("src/lib.rs"), edit("justfile", "--doc", "--lib")),
+    0,
+    /^(?![\s\S]*rust\.doctest)[\s\S]*"status": "pass"/,
+  );
+
+  checkRust(
+    "checks-in-ci",
+    all(
+      remove("justfile"),
+      write(
+        ".github/workflows/rust.yml",
+        [
+          "- run: cargo fmt --all --check",
+          "- run: cargo clippy -- -D warnings",
+          "- run: |",
+          "    cargo nextest run \\",
+          "      --locked",
+          "    cargo test \\",
+          "      --doc",
+          "- uses: EmbarkStudios/cargo-deny-action@v2",
+        ].join("\n"),
+      ),
+    ),
+    0,
+    /"status": "pass"/,
+  );
+
+  // Cargo copies sources under target/ when it packages a crate.
+  checkRust(
+    "ignores-target",
+    all(
+      remove("tests"),
+      write(
+        "target/CACHEDIR.TAG",
+        "Signature: 8a477f597d28d172789f06886806bc55\n",
+      ),
+      write("target/package/api/tests/health.rs", "#[test]\nfn ok() {}\n"),
+    ),
+    1,
+    finding("rust-api.integration-tests", "fail"),
+  );
+
+  const production = edit(
+    "blueprint.config.json",
+    '"rust-api"',
+    '"rust-api", "production-service"',
+  );
+  checkRust(
+    "ci-recipe",
+    production,
+    1,
+    finding("production.script-ci", "pass"),
+  );
+  checkRust(
+    "ci-recipe-placeholder",
+    all(
+      production,
+      edit("justfile", "ci: format clippy test deny", "ci:\n    @echo ok"),
+    ),
+    1,
+    finding("production.script-ci", "fail"),
+  );
+
+  // A Cargo workspace keeps shared settings, and the lockfile, in its root.
+  const toWorkspace = (project) => {
+    const member = resolve(project, "crates/api");
+    mkdirSync(member, { recursive: true });
+    for (const name of ["src", "tests", "Cargo.toml"]) {
+      renameSync(resolve(project, name), resolve(member, name));
+    }
+    all(
+      edit(
+        "crates/api/Cargo.toml",
+        'edition = "2024"',
+        "edition.workspace = true",
+      ),
+      edit(
+        "crates/api/Cargo.toml",
+        'axum = "0.8.9"',
+        "axum = { workspace = true }",
+      ),
+      edit(
+        "crates/api/Cargo.toml",
+        '[lints.rust]\nunsafe_code = "forbid"',
+        "[lints]\nworkspace = true",
+      ),
+      write(
+        "Cargo.toml",
+        [
+          "[workspace]",
+          'resolver = "3"',
+          'members = ["crates/*"]',
+          "[workspace.package]",
+          'edition = "2024"',
+          "[workspace.dependencies]",
+          'axum = "0.8.9"',
+          "[workspace.lints.rust]",
+          'unsafe_code = "forbid"',
+        ].join("\n"),
+      ),
+    )(project);
+  };
+  checkRust("workspace-root", toWorkspace, 0, /"status": "pass"/);
+
+  checkRust(
+    "workspace-member",
+    all(toWorkspace, (project) => {
+      mkdirSync(resolve(project, ".git"));
+      renameSync(
+        resolve(project, "blueprint.config.json"),
+        resolve(project, "crates/api/blueprint.config.json"),
+      );
+    }),
+    0,
+    /"status": "pass"/,
+    { project: "crates/api" },
+  );
+
+  checkRust(
+    "workspace-crate-without-lints",
+    all(
+      toWorkspace,
+      write(
+        "crates/worker/Cargo.toml",
+        '[package]\nname = "worker"\nedition.workspace = true\n',
+      ),
+    ),
+    1,
+    /unsafe_code = not set \(worker\)/,
+  );
+
+  // A stand-in for cargo, because these cases test the checker, not the crates.
+  const fakeCargo = (failing) => (project) => {
+    mkdirSync(resolve(project, "bin"));
+    writeFileSync(
+      resolve(project, "bin/cargo"),
+      `#!/bin/sh\n[ "$1" = "${failing}" ] && exit 3\nexit 0\n`,
+      { mode: 0o755 },
+    );
+  };
+  const withFakeCargo = (name) => ({
+    flags: ["--run"],
+    env: {
+      PATH: `${resolve(temporaryRoot, `rust-${name}`, "bin")}:${process.env.PATH}`,
+    },
+  });
+  checkRust(
+    "run-pass",
+    fakeCargo(),
+    0,
+    /"checks_passed": 5,\s*"checks_failed": 0/,
+    withFakeCargo("run-pass"),
+  );
+  checkRust(
+    "run-fail",
+    fakeCargo("deny"),
+    1,
+    /"script": "rust:deny",\s*"command": "cargo deny check",\s*"status": "fail",\s*"exit_code": 3/,
+    withFakeCargo("run-fail"),
+  );
+  checkRust("run-without-cargo", () => {}, 1, /Could not start cargo/, {
+    flags: ["--run"],
+    env: { PATH: temporaryRoot },
+  });
 
   await runCases();
 } finally {

@@ -1,0 +1,128 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "rust",
+  "title": "Rust stack",
+  "description": "Rust baseline shared by APIs, command-line tools, MCP servers, and libraries: pinned toolchain, no unsafe code, tests, and a dependency policy.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "stack",
+    "when": "The project builds a Rust API, command-line tool, MCP server, or library. The Rust backend of a Tauri app belongs to `tauri-app` instead."
+  },
+  "capabilities": [
+    "rust",
+    "pinned-toolchain",
+    "memory-safety",
+    "dependency-policy"
+  ],
+  "requirements": {
+    "files": [
+      {
+        "id": "rust.cargo-manifest",
+        "description": "A Cargo manifest exists.",
+        "any_of": ["Cargo.toml"],
+        "severity": "error"
+      },
+      {
+        "id": "rust.deny-config",
+        "description": "A cargo-deny policy exists for advisories, licenses, bans, and sources.",
+        "any_of": [
+          "deny.toml",
+          ".deny.toml",
+          ".cargo/deny.toml",
+          ".config/deny.toml"
+        ],
+        "severity": "error",
+        "scope": "workspace"
+      }
+    ],
+    "packages": [],
+    "scripts": [],
+    "evidence": [
+      {
+        "id": "rust.lockfile",
+        "description": "Cargo.lock is committed.",
+        "any_of": ["Cargo.lock"],
+        "severity": "error",
+        "scope": "workspace"
+      }
+    ],
+    "settings": [
+      {
+        "id": "rust.toolchain",
+        "description": "rust-toolchain.toml pins a Rust version instead of a channel such as stable.",
+        "file": "rust-toolchain.toml",
+        "key": "toolchain.channel",
+        "min_version": ">=1.94.0 <2.0.0",
+        "severity": "error"
+      },
+      {
+        "id": "rust.edition",
+        "description": "Every crate uses the current edition.",
+        "file": "Cargo.toml",
+        "key": "package.edition",
+        "any_of": ["2024"],
+        "severity": "error"
+      },
+      {
+        "id": "rust.unsafe-code",
+        "description": "Every crate forbids unsafe code through its lints table.",
+        "file": "Cargo.toml",
+        "key": "lints.rust.unsafe_code",
+        "any_of": ["forbid"],
+        "severity": "error"
+      }
+    ],
+    "commands": [
+      {
+        "id": "rust.format",
+        "description": "CI or a task runner checks formatting.",
+        "name": "rust:fmt",
+        "command": "cargo fmt --all --check",
+        "pattern": "\\bcargo( \\+\\S+)? fmt\\b.*--check\\b",
+        "severity": "error"
+      },
+      {
+        "id": "rust.clippy",
+        "description": "CI or a task runner runs clippy and rejects warnings.",
+        "name": "rust:clippy",
+        "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+        "pattern": "\\bcargo( \\+\\S+)? clippy\\b",
+        "severity": "error"
+      },
+      {
+        "id": "rust.test",
+        "description": "CI or a task runner runs the tests with cargo-nextest.",
+        "name": "rust:test",
+        "command": "cargo nextest run --workspace --locked",
+        "pattern": "\\bcargo( \\+\\S+)? (llvm-cov )?nextest\\b",
+        "severity": "error"
+      },
+      {
+        "id": "rust.doctest",
+        "description": "CI or a task runner runs the documentation tests, which cargo-nextest skips.",
+        "name": "rust:doctest",
+        "command": "cargo test --workspace --doc --locked",
+        "pattern": "\\bcargo( \\+\\S+)? test\\b.*--doc\\b",
+        "when": "library",
+        "severity": "error"
+      },
+      {
+        "id": "rust.deny",
+        "description": "CI or a task runner applies the cargo-deny policy.",
+        "name": "rust:deny",
+        "command": "cargo deny check",
+        "pattern": "\\bcargo( \\+\\S+)? deny\\b|\\bcargo-deny-action\\b",
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": [
+    "rust:fmt",
+    "rust:clippy",
+    "rust:test",
+    "rust:doctest",
+    "rust:deny"
+  ],
+  "references": ["docs/adr/0009-rust-stack.md"]
+}

@@ -35,7 +35,7 @@ cp <blueprint>/blueprint.config.example.json <project>/blueprint.config.json
 
 Select only profiles supported by product requirements or repository evidence
 (`core` is inherited automatically, and every UI profile inherits the `frontend`
-stack profile; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
+stack profile, and `rust-api` inherits `rust`; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
@@ -55,6 +55,9 @@ The report keeps two things apart:
   `typecheck`, `lint`, `test:unit`, and `build` scripts, and fails if one fails. It
   never runs `deploy`, `preview`, or browser tests.
 
+  In a Rust project it runs `cargo fmt`, `cargo clippy`, `cargo nextest`, the
+  documentation tests, and `cargo deny`, so those tools must be installed.
+
 Use `--run` only on projects you trust, because it executes their code.
 
 For automation, use `--format json`. Exit code `0` means all error-severity
@@ -71,6 +74,16 @@ semver floors across dependencies, and supports `*`/`**` globs, non-empty regula
 file checks, content sentinels, and exact match counts when presence alone would
 be ambiguous.
 
+## Rust Projects
+
+The checker reads `Cargo.toml`, `Cargo.lock`, and `rust-toolchain.toml`, and does not need
+Rust installed unless you add `--run`. It checks every member of a Cargo workspace, and
+takes each version from the lockfile.
+
+Cargo has no `scripts` field, so a check counts as evidence when a CI workflow, a
+`justfile`, a `Makefile`, `mise.toml`, or a script in `scripts/` runs it. Commented or
+printed commands do not count.
+
 ## Code Rules
 
 The checker reads manifests and file names, not source code. The
@@ -82,7 +95,8 @@ prove, through `typescript-eslint` and the `stack-blueprint/eslint` preset. Rule
 
 Point `--project` at the package, such as `apps/web`. The lockfile, CI workflow, and
 runbooks may live in the workspace root, which is the nearest parent directory with a
-`pnpm-workspace.yaml` or a `workspaces` field in `package.json`.
+`pnpm-workspace.yaml` or a `workspaces` field in `package.json`. For a crate, it is also
+the nearest parent `Cargo.toml` with a `[workspace]` table.
 
 ## Decisions
 

@@ -10,13 +10,16 @@ surfaces; the generated agent files must remain synchronized.
 ## Active Decisions
 
 - Profiles (ADR-032): `core` is language-neutral; a **stack profile** holds the
-  technology baseline of one stack (`frontend` today) and every project must resolve
+  technology baseline of one stack (`frontend` or `rust`) and every project must resolve
   to at least one; the remaining profiles are capability-gated.
 - Node.js 26 LTS is the new-project default; Node.js 24 LTS and Node.js 22.22+
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and ESLint 10 form the baseline toolchain.
 - Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
+- Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
+  reason in `stack.yaml` and a range inside one minor. The guide and templates are still
+  to come in 4.2.0.
 - Rules have a level: **required**, or **default**, which an existing project may replace with a recorded decision.
 - Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
   mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,

@@ -8,6 +8,7 @@ import {
   profileGraphFailures,
   requirementIdFailures,
 } from "./lib/profile-graph.mjs";
+import { rustContractFailures } from "./lib/rust-contract.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -60,6 +61,7 @@ if (stack.blueprint_version !== contract.blueprint_version) {
 failures.push(
   ...profileGraphFailures(profileDocuments),
   ...requirementIdFailures(profileDocuments),
+  ...rustContractFailures(stack, profileDocuments),
 );
 
 if (failures.length > 0) {

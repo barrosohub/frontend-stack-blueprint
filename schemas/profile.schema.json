@@ -17,50 +17,94 @@
     "references"
   ],
   "properties": {
-    "$schema": { "type": "string" },
-    "schema_version": { "const": "1.0" },
-    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
-    "title": { "type": "string", "minLength": 1 },
-    "description": { "type": "string", "minLength": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
     "extends": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
     },
     "activation": {
       "type": "object",
       "additionalProperties": false,
       "required": ["mode", "when"],
       "properties": {
-        "mode": { "enum": ["always", "stack", "capability-gated"] },
-        "when": { "type": "string", "minLength": 1 }
+        "mode": {
+          "enum": ["always", "stack", "capability-gated"]
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "capabilities": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "requirements": {
       "type": "object",
       "additionalProperties": false,
       "required": ["files", "packages", "scripts", "evidence"],
       "properties": {
-        "files": { "$ref": "#/$defs/pathRequirements" },
-        "packages": { "$ref": "#/$defs/packageRequirements" },
-        "scripts": { "$ref": "#/$defs/scriptRequirements" },
-        "evidence": { "$ref": "#/$defs/pathRequirements" }
+        "files": {
+          "$ref": "#/$defs/pathRequirements"
+        },
+        "packages": {
+          "$ref": "#/$defs/packageRequirements"
+        },
+        "scripts": {
+          "$ref": "#/$defs/scriptRequirements"
+        },
+        "evidence": {
+          "$ref": "#/$defs/pathRequirements"
+        },
+        "settings": {
+          "$ref": "#/$defs/settingRequirements"
+        },
+        "commands": {
+          "$ref": "#/$defs/commandRequirements"
+        }
       }
     },
     "required_checks": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "references": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "$defs": {
@@ -84,23 +128,41 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
-          "former_ids": { "$ref": "#/$defs/requirementIds" },
-          "description": { "type": "string", "minLength": 1 },
-          "severity": { "enum": ["error", "warning"] },
+          "former_ids": {
+            "$ref": "#/$defs/requirementIds"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["error", "warning"]
+          },
           "any_of": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": { "type": "string", "minLength": 1 }
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "content_any_of": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": { "type": "string", "minLength": 1 }
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           },
-          "match_count": { "type": "integer", "minimum": 1 },
-          "scope": { "const": "workspace" }
+          "match_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "const": "workspace"
+          }
         }
       }
     },
@@ -115,17 +177,37 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
-          "former_ids": { "$ref": "#/$defs/requirementIds" },
-          "description": { "type": "string", "minLength": 1 },
-          "severity": { "enum": ["error", "warning"] },
+          "former_ids": {
+            "$ref": "#/$defs/requirementIds"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["error", "warning"]
+          },
           "any_of": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
-            "items": { "type": "string", "minLength": 1 }
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           },
-          "min_version": { "type": "string", "minLength": 1 },
-          "match_count": { "type": "integer", "minimum": 1 }
+          "min_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "match_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ecosystem": {
+            "description": "cargo reads Cargo.toml and Cargo.lock, and takes each range from stack.yaml. The default is npm.",
+            "const": "cargo"
+          }
         }
       }
     },
@@ -140,11 +222,132 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
           },
-          "former_ids": { "$ref": "#/$defs/requirementIds" },
-          "description": { "type": "string", "minLength": 1 },
-          "severity": { "enum": ["error", "warning"] },
-          "name": { "type": "string", "minLength": 1 },
-          "run": { "const": true }
+          "former_ids": {
+            "$ref": "#/$defs/requirementIds"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["error", "warning"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "run": {
+            "const": true
+          }
+        }
+      }
+    },
+    "settingRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "severity", "file", "key"],
+        "oneOf": [
+          {
+            "required": ["any_of"],
+            "properties": {
+              "any_of": true
+            }
+          },
+          {
+            "required": ["min_version"],
+            "properties": {
+              "min_version": true
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+          },
+          "former_ids": {
+            "$ref": "#/$defs/requirementIds"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["error", "warning"]
+          },
+          "file": {
+            "description": "A TOML file in the project or in its workspace root. Cargo.toml is read for every crate, with workspace inheritance.",
+            "type": "string",
+            "pattern": "\\.toml$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "any_of": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "commandRequirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "severity",
+          "name",
+          "command",
+          "pattern"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+          },
+          "former_ids": {
+            "$ref": "#/$defs/requirementIds"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["error", "warning"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "command": {
+            "description": "What --run executes, split on spaces.",
+            "type": "string",
+            "minLength": 1
+          },
+          "pattern": {
+            "description": "Regular expression that finds the command in CI workflows, a justfile, a Makefile, or scripts.",
+            "type": "string",
+            "minLength": 1
+          },
+          "when": {
+            "description": "library: only when a crate has a library target.",
+            "const": "library"
+          }
         }
       }
     }

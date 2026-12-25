@@ -2,7 +2,7 @@
 # Machine-readable stack manifest for LLMs and tooling
 # This file is the single source of truth for versions.
 
-schema_version: "1.2"
+schema_version: "1.3"
 blueprint_version: "4.1.0"
 updated: "2026-12-25"
 
@@ -612,6 +612,198 @@ agent_contracts:
   evals: "evals/scenarios.json"
   generated_entrypoints: "node scripts/generate-agent-entrypoints.mjs --check"
 
+rust:
+  toolchain:
+    min: ">=1.94.0 <2.0.0"
+    current: "1.101.0"
+    edition: "2024"
+    evaluated: "2026-12-25"
+    note: "Pin the exact version in rust-toolchain.toml. 1.94 is the minimum that sqlx 0.9 and jiff-sqlx 1.0 accept."
+  # `min` is the range the checker accepts. A crate below 1.0 needs `pre_1_0`, the reason
+  # to accept it, and a range inside one minor, because a new minor may break the API.
+  crates:
+    axum:
+      role: "HTTP framework"
+      status: "default"
+      min: ">=0.8.0 <0.9.0"
+      current: "0.8.9"
+      evaluated: "2026-12-25"
+      install: "axum@0.8"
+      pre_1_0: "Maintained by the tokio team; breaking changes arrive only in a new minor."
+    actix-web:
+      role: "HTTP framework"
+      status: "alternative"
+      min: ">=4.18.2 <5.0.0"
+      current: "4.25.0"
+      evaluated: "2026-12-25"
+      install: "actix-web@4"
+      note: "4.18.2 fixes RUSTSEC-2026-0447. Keep actix-http at 3.21.3 or later (RUSTSEC-2026-0553)."
+    loco-rs:
+      role: "Full-stack framework on axum"
+      status: "optional"
+      min: ">=1.4.0 <2.0.0"
+      current: "1.4.0"
+      evaluated: "2026-12-25"
+      install: "loco-rs@1"
+      note: "Review every minor, because they have changed the API. It brings chrono as an indirect dependency."
+    tower-http:
+      role: "HTTP middleware for axum: timeouts, body limits, tracing"
+      status: "default"
+      min: ">=0.7.0 <0.8.0"
+      current: "0.7.1"
+      evaluated: "2026-12-25"
+      install: "tower-http@0.7"
+      pre_1_0: "The middleware set that axum documents; there is no 1.0 equivalent."
+    tokio:
+      role: "Async runtime"
+      status: "default"
+      min: ">=1.54.1 <2.0.0"
+      current: "1.55.0"
+      evaluated: "2026-12-25"
+      install: "tokio@1"
+      note: "1.54.1 fixes RUSTSEC-2026-0384."
+    serde:
+      role: "Serialization"
+      status: "default"
+      min: ">=1.0.0 <2.0.0"
+      current: "1.0.230"
+      evaluated: "2026-12-25"
+      install: "serde@1 --features derive"
+    serde_json:
+      role: "JSON"
+      status: "default"
+      min: ">=1.0.157 <2.0.0"
+      current: "1.0.157"
+      evaluated: "2026-12-25"
+      install: "serde_json@1"
+      note: "1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650, and RUSTSEC-2026-0659."
+    thiserror:
+      role: "Error types in libraries and domain code"
+      status: "default"
+      min: ">=2.0.0 <3.0.0"
+      current: "2.0.24"
+      evaluated: "2026-12-25"
+      install: "thiserror@2"
+    anyhow:
+      role: "Error context in binaries"
+      status: "default"
+      min: ">=1.0.103 <2.0.0"
+      current: "1.0.105"
+      evaluated: "2026-12-25"
+      install: "anyhow@1"
+      note: "1.0.103 fixes RUSTSEC-2026-0190."
+    tracing:
+      role: "Structured logs and spans"
+      status: "default"
+      min: ">=0.1.40 <0.2.0"
+      current: "0.1.45"
+      evaluated: "2026-12-25"
+      install: "tracing@0.1"
+      pre_1_0: "The logging API that tokio, axum, and sqlx already emit to."
+    tracing-subscriber:
+      role: "Log output and filters"
+      status: "default"
+      min: ">=0.3.20 <0.4.0"
+      current: "0.3.24"
+      evaluated: "2026-12-25"
+      install: "tracing-subscriber@0.3 --features env-filter,json"
+      pre_1_0: "The official subscriber for tracing."
+      note: "0.3.20 fixes RUSTSEC-2025-0055."
+    sqlx:
+      role: "SQL with compile-time checks, for Postgres or SQLite"
+      status: "default"
+      min: ">=0.9.0 <0.10.0"
+      current: "0.9.1"
+      evaluated: "2026-12-25"
+      install: "sqlx@0.9"
+      pre_1_0: "Checks SQL against the real schema at compile time without an ORM."
+    sea-orm:
+      role: "ORM"
+      status: "alternative"
+      min: ">=2.0.0 <3.0.0"
+      current: "2.0.4"
+      evaluated: "2026-12-25"
+      install: "sea-orm@2"
+    jiff:
+      role: "Dates and time zones"
+      status: "default"
+      min: ">=1.0.0 <2.0.0"
+      current: "1.1.1"
+      evaluated: "2026-12-25"
+      install: "jiff@1"
+    jiff-sqlx:
+      role: "jiff types in sqlx queries"
+      status: "default"
+      min: ">=1.0.0 <2.0.0"
+      current: "1.0.0"
+      evaluated: "2026-12-25"
+      install: "jiff-sqlx@1"
+    utoipa:
+      role: "OpenAPI generated from the code"
+      status: "default"
+      min: ">=6.0.0 <7.0.0"
+      current: "6.0.0"
+      evaluated: "2026-12-25"
+      install: "utoipa@6"
+      note: "It has no jiff 1.x support yet, so annotate those fields by hand."
+    utoipa-axum:
+      role: "utoipa routes for axum"
+      status: "default"
+      min: ">=0.3.0 <0.4.0"
+      current: "0.3.0"
+      evaluated: "2026-12-25"
+      install: "utoipa-axum@0.3"
+      pre_1_0: "Released together with utoipa; it keeps routes and OpenAPI in one place."
+    axum-login:
+      role: "Login and authorization on sessions"
+      status: "default"
+      min: ">=0.19.0 <0.20.0"
+      current: "0.19.0"
+      evaluated: "2026-12-25"
+      install: "axum-login@0.19"
+      pre_1_0: "Cookie sessions keep tokens out of the browser, and axum has no 1.0 option for them."
+    tower-sessions:
+      role: "Cookie sessions"
+      status: "default"
+      min: ">=0.15.0 <0.16.0"
+      current: "0.15.0"
+      evaluated: "2026-12-25"
+      install: "tower-sessions@0.15"
+      pre_1_0: "The session layer that axum-login requires; upgrade both together."
+    tower-sessions-sqlx-store:
+      role: "Sessions stored through sqlx"
+      status: "default"
+      min: ">=0.16.0 <0.17.0"
+      current: "0.16.0"
+      evaluated: "2026-12-25"
+      install: "tower-sessions-sqlx-store@0.16"
+      pre_1_0: "The sqlx store for tower-sessions; upgrade both together."
+    openidconnect:
+      role: "Login with an external provider"
+      status: "default"
+      min: ">=4.0.0 <5.0.0"
+      current: "4.1.0"
+      evaluated: "2026-12-25"
+      install: "openidconnect@4"
+      note: "It brings chrono as an indirect dependency."
+  tools:
+    cargo-nextest:
+      role: "Test runner; doctests still need cargo test --doc"
+      status: "default"
+      min: ">=0.9.0 <0.10.0"
+      current: "0.9.154"
+      evaluated: "2026-12-25"
+      install: "cargo-nextest@0.9 --locked"
+      pre_1_0: "Runs each test in its own process and fails when no test exists."
+    cargo-deny:
+      role: "Advisories, licenses, banned crates, and sources"
+      status: "default"
+      min: ">=0.22.0 <0.23.0"
+      current: "0.22.3"
+      evaluated: "2026-12-25"
+      install: "cargo-deny@0.22 --locked"
+      pre_1_0: "One policy file covers all four checks; a tool, so it never ships in the binary."
+
 banned:
   - { name: "any (type)", reason: "Use unknown + type guards" }
   - {
@@ -669,4 +861,9 @@ banned:
       name: "next.js",
       reason: "Non-Vite meta-framework (Turbopack/webpack); use a Vite SPA or Vite-based SSR (React Router 8 framework mode)",
       packages: ["next"],
+    }
+  - {
+      name: "chrono",
+      reason: "Use jiff; chrono is unmaintained (RUSTSEC-2026-0543)",
+      crates: ["chrono"],
     }

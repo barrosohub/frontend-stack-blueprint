@@ -1,0 +1,15 @@
+# The same checks that CI runs.
+ci: format clippy test deny
+
+format:
+    cargo fmt --all --check
+
+clippy:
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+
+test:
+    cargo nextest run --workspace --locked
+    cargo test --workspace --doc --locked
+
+deny:
+    cargo deny check
