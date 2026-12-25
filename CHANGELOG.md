@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Configuration without waivers:** the checker rejected a `blueprint.config.json` that left `waivers` out, although the skill says to do that when the list is empty.
 - **Golden scenarios:** `cloudflare-worker-app` no longer counts for or against an answer when the prompt names no host, and neither does `design-system` in `shared-design-system`. Scenarios accept `optional_profiles`.
 
 ## [4.1.0] — 2026-12-25

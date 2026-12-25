@@ -630,6 +630,13 @@ try {
   checkRust("compliant", () => {}, 0, /"status": "pass"/);
 
   check(
+    "config-without-waivers",
+    withConfig({ waivers: undefined }),
+    0,
+    /"status": "pass"/,
+  );
+
+  check(
     "frontend-ignores-cargo",
     write(
       "Cargo.toml",

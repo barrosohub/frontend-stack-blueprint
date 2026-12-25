@@ -4,7 +4,7 @@
   "title": "Stack Blueprint Consumer Configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["blueprint_version", "profiles", "waivers"],
+  "required": ["blueprint_version", "profiles"],
   "properties": {
     "$schema": { "type": "string" },
     "blueprint_version": {
