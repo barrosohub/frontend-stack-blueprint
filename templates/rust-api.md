@@ -89,12 +89,23 @@ unmaintained = "workspace"
 
 [licenses]
 version = 2
-allow = ["Apache-2.0", "BSD-3-Clause", "MIT", "Unicode-3.0", "Unlicense"]
+# Permissive licenses that the default crates use, including sqlx and its TLS stack.
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+unused-allowed-license = "allow"
 private = { ignore = true }
 
 [bans]
 multiple-versions = "warn"
-# openidconnect and Loco bring chrono. If you use one, add `wrappers = ["openidconnect"]`.
+# openidconnect needs two exceptions; see "Login" in the blueprint's stack/rust.md.
 deny = [{ crate = "chrono", use-instead = "jiff" }]
 
 [sources]

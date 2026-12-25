@@ -80,8 +80,20 @@ proved, never for input or I/O.
   verify the `Origin` header when another site shares your domain.
 - Change the session identifier at login. axum-login does this; keep it when you write your
   own flow.
-- openidconnect brings chrono as an indirect dependency. Allow it in `deny.toml` with
-  `wrappers`, as the template explains.
+- openidconnect fails the template's `deny.toml` for two reasons, and there is no release
+  without them yet. Add both exceptions only when you use the crate:
+
+  ```toml
+  [advisories]
+  ignore = [
+      # Leaks RSA private keys through timing. A login client only verifies signatures,
+      # with public keys. Remove this if the project signs tokens with RSA.
+      { id = "RUSTSEC-2023-0071", reason = "openidconnect only verifies signatures here" },
+  ]
+
+  [bans]
+  deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] }]
+  ```
 
 ## Hosting
 

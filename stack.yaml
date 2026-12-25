@@ -785,7 +785,7 @@ rust:
       current: "4.1.0"
       evaluated: "2026-12-25"
       install: "openidconnect@4"
-      note: "It brings chrono as an indirect dependency."
+      note: "It brings chrono and rsa (RUSTSEC-2023-0071), so cargo-deny needs the two exceptions in stack/rust.md. Signing with an RSA key is affected; verifying is not."
     tower:
       role: "Calls the axum router from tests"
       status: "default"
