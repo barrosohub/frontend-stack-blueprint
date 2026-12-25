@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **ESLint preset:** `stack-blueprint/eslint` rejects deep relative imports, banned packages, class components, and raw `import.meta.env.VITE_*` reads. The [ESLint template](templates/eslint.config.md) uses it ([ADR-034](docs/adr/0008-eslint-preset-and-installable-skill.md)).
+- **Installable skill:** `npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint` installs the skill for the agents you choose. It now carries its own copy of the guide and needs no clone.
 - **Project guide:** `agents/frontend.md` has the rules, defaults, versions, and profiles for projects that use the blueprint ([ADR-033](docs/adr/0007-generated-guides-and-rule-levels.md)).
 - **Rule levels:** `agent-contract.json` (`schema_version` `1.1`) holds every rule as `required` or `default`, with how it is verified.
 - **Version drift check:** `pnpm check` fails when a document shows a version that disagrees with `stack.yaml`.
@@ -23,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Vite-First, Native-Speed, and Cloudflare-First rules moved from `foundations` to the frontend rules in `agent-contract.json`. Their content did not change.
 - Scripts that only print or return success, such as `echo ok`, no longer satisfy a script requirement.
 - The JSON report is `schema_version` `1.1`, with the new fields `verification`, `summary.decided`, and, with `--run`, `checks`.
+
+- `blueprint-maintenance` is marked as internal, so skill installers no longer offer it to other projects.
 
 ### Removed
 

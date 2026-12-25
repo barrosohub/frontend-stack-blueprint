@@ -122,6 +122,9 @@ const requiredFiles = [
   "scripts/test-conformance.mjs",
   "scripts/test-machine-contracts.mjs",
   "scripts/test-templates.mjs",
+  "scripts/test-eslint-preset.mjs",
+  "eslint/index.js",
+  "skills/apply-stack-blueprint/references/frontend.md",
   ".github/workflows/blueprint-integrity.yml",
   ".github/dependabot.yml",
   "docs/research/2026-12-stack-refresh.md",
@@ -131,6 +134,7 @@ const requiredFiles = [
   "docs/adr/0005-cloudflare-first-deployment-and-entrypoint-streamlining.md",
   "docs/adr/0006-stack-blueprint-rename-and-neutral-core.md",
   "docs/adr/0007-generated-guides-and-rule-levels.md",
+  "docs/adr/0008-eslint-preset-and-installable-skill.md",
   "CLAUDE.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];

@@ -177,6 +177,11 @@ const frontend = guide("frontend", "Stack Blueprint: Frontend Guide");
 
 const outputs = new Map([
   ["agents/frontend.md", `<!-- ${notice} -->\n\n${frontend}`],
+  // A copy, because an installed skill has only the files in its own folder.
+  [
+    "skills/apply-stack-blueprint/references/frontend.md",
+    `<!-- ${notice} -->\n\n${frontend}`,
+  ],
   [
     "llms-full.txt",
     `STACK BLUEPRINT v${stack.blueprint_version} (${stack.updated})
