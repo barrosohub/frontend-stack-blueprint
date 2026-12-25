@@ -26,12 +26,17 @@ it is language-neutral, so it cannot be selected alone.
 | `tauri-app`             | Desktop/mobile Tauri capabilities with a Rust backend are required         |
 | `pwa`                   | Installability, offline behavior, or service workers are required          |
 
+Requirements marked `"scope": "workspace"` (lockfile, CI, runbooks) may also be
+satisfied from the root of the monorepo that contains the project. Scripts marked
+`"run": true` are the ones `--run` executes; never mark a script that deploys,
+publishes, or needs a browser or a device.
+
 When a requirement is renamed, its previous ID stays in `former_ids`, so waivers that
 consumers already recorded keep working.
 
 Each profile is validated by
 [`schemas/profile.schema.json`](../schemas/profile.schema.json). A consuming
 repository records selected profiles in `blueprint.config.json` and may attach
-temporary, owned, expiring waivers. Run the conformance checker described in
+owned, expiring waivers and permanent, owned decisions. Run the conformance checker described in
 [`guides/agent-consumption.md`](../guides/agent-consumption.md) to produce a
 machine-readable or Markdown report.

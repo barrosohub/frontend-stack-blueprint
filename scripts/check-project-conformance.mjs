@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +26,10 @@ function argumentsFrom(argv) {
     if (value === "--project" || value === "--config" || value === "--format") {
       options[value.slice(2)] = argv[index + 1];
       index += 1;
+    } else if (value === "--run") {
+      options.run = true;
+    } else if (value === "check" && index === 0) {
+      continue;
     } else if (value === "--help") {
       options.help = true;
     } else {
@@ -96,6 +102,72 @@ function withCurrentIds(waivers, catalog) {
     ...waiver,
     id: currentIds.get(waiver.id) ?? waiver.id,
   }));
+}
+
+// In a monorepo, some evidence (lockfile, CI, runbooks) lives in the workspace
+// root. Only the nearest ancestor that declares a workspace counts.
+function workspaceRootOf(projectRoot) {
+  let directory = projectRoot;
+  while (!existsSync(resolve(directory, ".git"))) {
+    const parent = dirname(directory);
+    if (parent === directory) return null;
+    directory = parent;
+    if (existsSync(resolve(directory, "pnpm-workspace.yaml"))) return directory;
+    const manifest = resolve(directory, "package.json");
+    if (
+      existsSync(manifest) &&
+      JSON.parse(readFileSync(manifest, "utf8")).workspaces
+    ) {
+      return directory;
+    }
+  }
+  return null;
+}
+
+// A script that only prints or succeeds proves nothing.
+function isPlaceholderScript(command) {
+  return /^\s*(?:(?:echo|printf)\b[^&|;]*|true|:|exit(?:\s+0)?)?\s*$/.test(
+    command,
+  );
+}
+
+const packageManagerByLockfile = {
+  "pnpm-lock.yaml": "pnpm",
+  "package-lock.json": "npm",
+  "yarn.lock": "yarn",
+  "bun.lock": "bun",
+  "bun.lockb": "bun",
+};
+
+function runChecks(projectRoot, workspaceRoot, profiles, scripts) {
+  const lockfile = Object.keys(packageManagerByLockfile).find((name) =>
+    [projectRoot, workspaceRoot].some(
+      (root) => root && existsSync(resolve(root, name)),
+    ),
+  );
+  const manager = packageManagerByLockfile[lockfile] ?? "pnpm";
+  const names = profiles.flatMap(({ requirements }) =>
+    requirements.scripts.filter(({ run }) => run).map(({ name }) => name),
+  );
+  return [...new Set(names)]
+    .filter((name) => scripts[name])
+    .map((name) => {
+      console.error(`Running ${manager} run ${name}...`);
+      const started = Date.now();
+      const { status } = spawnSync(manager, ["run", name], {
+        cwd: projectRoot,
+        // Script output goes to stderr so stdout stays a valid report.
+        stdio: ["ignore", 2, 2],
+        shell: process.platform === "win32",
+      });
+      return {
+        script: name,
+        command: scripts[name],
+        status: status === 0 ? "pass" : "fail",
+        exit_code: status,
+        duration_ms: Date.now() - started,
+      };
+    });
 }
 
 function walkProjectFiles(projectRoot) {
@@ -269,7 +341,14 @@ function observedMatches(matches) {
   return matches.length === 1 ? matches[0] : matches;
 }
 
-function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
+function inspectProject(
+  projectRoot,
+  workspaceRoot,
+  profiles,
+  waivers,
+  decisions,
+  bannedPackages,
+) {
   const packagePath = resolve(projectRoot, "package.json");
   const packageJson = existsSync(packagePath)
     ? JSON.parse(readFileSync(packagePath, "utf8"))
@@ -293,6 +372,9 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
   }
   const scripts = packageJson.scripts ?? {};
   const projectFiles = walkProjectFiles(projectRoot);
+  const decisionById = new Map(
+    decisions.map((decision) => [decision.id, decision]),
+  );
   const waiverById = new Map(waivers.map((waiver) => [waiver.id, waiver]));
   const today = new Date().toISOString().slice(0, 10);
   const findings = [];
@@ -300,7 +382,14 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
   function add(profileId, category, requirement, satisfied, observed) {
     const waiver = waiverById.get(requirement.id);
     const activeWaiver = waiver && waiver.expires >= today;
-    const status = satisfied ? "pass" : activeWaiver ? "waived" : "fail";
+    const decision = decisionById.get(requirement.id);
+    const status = satisfied
+      ? "pass"
+      : decision
+        ? "decided"
+        : activeWaiver
+          ? "waived"
+          : "fail";
     findings.push({
       profile: profileId,
       category,
@@ -312,6 +401,7 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
         requirement.any_of ?? [requirement.name],
       observed,
       waiver: activeWaiver ? waiver : undefined,
+      decision,
       expired_waiver: Boolean(waiver && !activeWaiver),
     });
   }
@@ -319,7 +409,14 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
   for (const profile of profiles) {
     for (const category of ["files", "evidence"]) {
       for (const requirement of profile.requirements[category]) {
-        const matches = matchingPaths(projectRoot, projectFiles, requirement);
+        let matches = matchingPaths(projectRoot, projectFiles, requirement);
+        if (
+          matches.length === 0 &&
+          requirement.scope === "workspace" &&
+          workspaceRoot
+        ) {
+          matches = matchingPaths(workspaceRoot, [], requirement);
+        }
         add(
           profile.id,
           category,
@@ -375,12 +472,13 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
       );
     }
     for (const requirement of profile.requirements.scripts) {
+      const command = scripts[requirement.name];
       add(
         profile.id,
         "scripts",
         requirement,
-        Boolean(scripts[requirement.name]),
-        scripts[requirement.name] ?? null,
+        Boolean(command) && !isPlaceholderScript(command),
+        command ? `${requirement.name}: ${command}` : null,
       );
     }
   }
@@ -412,18 +510,21 @@ function reportFor(
   config,
   profiles,
   findings,
+  checks,
   versionNotice,
 ) {
-  const enforced = findings.filter((finding) => finding.severity === "error");
-  const passed = enforced.filter(
-    (finding) => finding.status === "pass" || finding.status === "waived",
-  ).length;
-  const failures = enforced.filter((finding) => finding.status === "fail");
-  const warnings = findings.filter(
-    (finding) => finding.severity === "warning" && finding.status === "fail",
-  );
+  const count = (...statuses) =>
+    findings.filter(
+      ({ severity, status }) =>
+        severity === "error" && statuses.includes(status),
+    ).length;
+  const enforced = findings.filter(({ severity }) => severity === "error");
+  const passed = count("pass", "waived", "decided");
+  const failed = count("fail");
+  const executed = checks !== null;
+  const failedChecks = (checks ?? []).filter(({ status }) => status === "fail");
   return {
-    schema_version: "1.0",
+    schema_version: "1.1",
     generated_at: new Date().toISOString(),
     project: projectRoot,
     config: configPath,
@@ -431,17 +532,28 @@ function reportFor(
     ...(versionNotice ? { version_notice: versionNotice } : {}),
     selected_profiles: config.profiles,
     resolved_profiles: profiles.map(({ id }) => id),
-    status: failures.length === 0 ? "pass" : "fail",
+    status: failed + failedChecks.length === 0 ? "pass" : "fail",
+    verification: executed ? "executed" : "evidence-only",
     score:
       enforced.length === 0
         ? 100
         : Math.round((passed / enforced.length) * 100),
     summary: {
       passed,
-      failed: failures.length,
-      warnings: warnings.length,
+      failed,
+      warnings: findings.filter(
+        ({ severity, status }) => severity === "warning" && status === "fail",
+      ).length,
       waived: findings.filter(({ status }) => status === "waived").length,
+      decided: findings.filter(({ status }) => status === "decided").length,
+      ...(executed
+        ? {
+            checks_passed: checks.length - failedChecks.length,
+            checks_failed: failedChecks.length,
+          }
+        : {}),
     },
+    ...(executed ? { checks } : {}),
     findings,
   };
 }
@@ -451,9 +563,12 @@ function markdown(report) {
     "# Stack Blueprint Conformance",
     "",
     `- Status: **${report.status.toUpperCase()}**`,
-    `- Score: **${report.score}%**`,
+    `- Evidence score: **${report.score}%** (files, versions, and scripts that exist)`,
+    report.checks
+      ? `- Executed checks: **${report.summary.checks_passed} of ${report.checks.length} passed**`
+      : "- Executed checks: **none**; add `--run` to run the project's own checks",
     `- Profiles: ${report.resolved_profiles.map((id) => `\`${id}\``).join(", ")}`,
-    `- Findings: ${report.summary.passed} passed, ${report.summary.failed} failed, ${report.summary.waived} waived, ${report.summary.warnings} warnings`,
+    `- Findings: ${report.summary.passed} passed, ${report.summary.failed} failed, ${report.summary.waived} waived, ${report.summary.decided} decided, ${report.summary.warnings} warnings`,
   ];
   if (report.version_notice) {
     lines.push(`- Note: ${report.version_notice}`);
@@ -471,6 +586,14 @@ function markdown(report) {
       `| ${finding.status} | ${finding.severity} | \`${finding.id}\` | \`${finding.profile}\` | ${evidence} |`,
     );
   }
+  if (report.checks) {
+    lines.push("", "| Check | Result | Command |", "| --- | --- | --- |");
+    for (const check of report.checks) {
+      lines.push(
+        `| \`${check.script}\` | ${check.status} | \`${check.command.replaceAll("|", "\\|")}\` |`,
+      );
+    }
+  }
   return `${lines.join("\n")}\n`;
 }
 
@@ -478,7 +601,7 @@ try {
   const options = argumentsFrom(process.argv.slice(2));
   if (options.help) {
     console.log(
-      "Usage: node scripts/check-project-conformance.mjs [--project <path>] [--config <path>] [--format json|markdown]",
+      "Usage: stack-blueprint check [--project <path>] [--config <path>] [--format json|markdown] [--run]\n\n--run also executes the project's typecheck, lint, unit test, and build scripts.",
     );
     process.exit(0);
   }
@@ -533,22 +656,46 @@ try {
     );
   }
   const waivers = withCurrentIds(config.waivers, profileCatalog);
-  if (new Set(waivers.map(({ id }) => id)).size !== waivers.length) {
-    throw new Error("Invalid consumer config: waiver IDs must be unique");
+  const decisions = withCurrentIds(config.decisions ?? [], profileCatalog);
+  const exceptionIds = [...waivers, ...decisions].map(({ id }) => id);
+  if (new Set(exceptionIds).size !== exceptionIds.length) {
+    throw new Error(
+      "Invalid consumer config: waiver IDs must be unique, and a requirement cannot have both a waiver and a decision",
+    );
+  }
+  if (decisions.some(({ id }) => id === "core.no-banned-packages")) {
+    throw new Error(
+      "Invalid consumer config: core.no-banned-packages accepts only an expiring waiver",
+    );
   }
   const bannedPackages = loadBannedPackages();
+  const workspaceRoot = workspaceRootOf(projectRoot);
   const findings = inspectProject(
     projectRoot,
+    workspaceRoot,
     profiles,
     waivers,
+    decisions,
     bannedPackages,
   );
+  const packagePath = resolve(projectRoot, "package.json");
+  const checks = options.run
+    ? runChecks(
+        projectRoot,
+        workspaceRoot,
+        profiles,
+        existsSync(packagePath)
+          ? (JSON.parse(readFileSync(packagePath, "utf8")).scripts ?? {})
+          : {},
+      )
+    : null;
   const report = reportFor(
     projectRoot,
     configPath,
     config,
     profiles,
     findings,
+    checks,
     versionNotice,
   );
   console.log(

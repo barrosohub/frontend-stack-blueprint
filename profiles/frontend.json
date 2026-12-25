@@ -86,28 +86,32 @@
         "former_ids": ["core.script-typecheck"],
         "description": "Type checking has a stable command.",
         "name": "typecheck",
-        "severity": "error"
+        "severity": "error",
+        "run": true
       },
       {
         "id": "frontend.script-lint",
         "former_ids": ["core.script-lint"],
         "description": "Linting has a stable command.",
         "name": "lint",
-        "severity": "error"
+        "severity": "error",
+        "run": true
       },
       {
         "id": "frontend.script-unit",
         "former_ids": ["core.script-unit"],
         "description": "Unit tests have a stable command.",
         "name": "test:unit",
-        "severity": "error"
+        "severity": "error",
+        "run": true
       },
       {
         "id": "frontend.script-build",
         "former_ids": ["core.script-build"],
         "description": "Production build has a stable command.",
         "name": "build",
-        "severity": "error"
+        "severity": "error",
+        "run": true
       }
     ],
     "evidence": [
@@ -123,7 +127,8 @@
           "bun.lockb"
         ],
         "match_count": 1,
-        "severity": "error"
+        "severity": "error",
+        "scope": "workspace"
       }
     ]
   },

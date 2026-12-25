@@ -23,7 +23,8 @@
         "id": "production.ci",
         "description": "A CI workflow gates pull requests.",
         "any_of": [".github/workflows/ci.yml", ".github/workflows/ci.yaml"],
-        "severity": "error"
+        "severity": "error",
+        "scope": "workspace"
       },
       {
         "id": "production.performance-budget",
@@ -50,19 +51,22 @@
         "id": "production.release-runbook",
         "description": "Release identity, preview smoke, and rollout ownership are documented.",
         "any_of": ["docs/release-runbook.md", "RELEASE.md"],
-        "severity": "error"
+        "severity": "error",
+        "scope": "workspace"
       },
       {
         "id": "production.rollback-runbook",
         "description": "A tested rollback path and owner are documented.",
         "any_of": ["docs/rollback-runbook.md", "ROLLBACK.md"],
-        "severity": "error"
+        "severity": "error",
+        "scope": "workspace"
       },
       {
         "id": "production.observability",
         "description": "Operational signals and release correlation are documented.",
         "any_of": ["docs/observability.md", "OBSERVABILITY.md"],
-        "severity": "warning"
+        "severity": "warning",
+        "scope": "workspace"
       }
     ]
   },

@@ -20,12 +20,13 @@ user instructions and explicit product requirements authoritative.
    requirements or repository evidence support them. Ask before proceeding when a
    materially ambiguous profile changes architecture or installed capabilities.
 4. Create or update `blueprint.config.json` from
-   `blueprint.config.example.json`. Record only temporary exceptions as waivers;
-   require an ID, reason, owner, and expiry date.
+   `blueprint.config.example.json`. Record temporary exceptions as
+   `waivers` (ID, reason, owner, expiry date) and permanent choices the owner made
+   as `decisions` (ID, reason, owner, date).
 5. Run the checker before changes:
 
    ```sh
-   node <blueprint>/scripts/check-project-conformance.mjs \
+   npx --yes github:barrosohub/stack-blueprint check \
      --project <target> --format json
    ```
 
@@ -35,7 +36,9 @@ user instructions and explicit product requirements authoritative.
    reproducible inputs, preserve unrelated work, and never expose secrets.
 8. Run the project's applicable typecheck, lint, unit, build, browser, security,
    accessibility, release, and target-specific checks.
-9. Run conformance again. Report selected and resolved profiles, changed files,
+9. Run conformance again with `--run`, which also executes the project's typecheck,
+   lint, unit test, and build scripts. An evidence score without executed checks
+   does not prove that the project works. Report selected and resolved profiles, changed files,
    verification results, waivers, warnings, and remaining failures.
 
 ## Selection Rules
@@ -48,7 +51,9 @@ user instructions and explicit product requirements authoritative.
   or source tokens. When active, treat it as the visual contract.
 - Do not weaken a project-local instruction to satisfy the blueprint silently.
   Surface the conflict and request direction when it changes the outcome.
-- Do not accept permanent waivers. Expired waivers fail conformance.
+- Do not write a `decision` on your own. Ask the owner first, and never use one to
+  silence a requirement the project should still meet. Expired waivers fail
+  conformance.
 
 ## Output Contract
 
@@ -57,5 +62,6 @@ Return these sections in order:
 1. `profiles`: selected profiles and activation evidence.
 2. `findings`: pre-change conformance failures and warnings.
 3. `plan`: Impact Preflight and authorized changes.
-4. `verification`: project checks and post-change conformance score.
-5. `waivers`: active, expired, and newly proposed exceptions.
+4. `verification`: project checks and post-change conformance, with the evidence
+   score and the executed checks reported separately.
+5. `exceptions`: decisions, plus active, expired, and newly proposed waivers.

@@ -18,7 +18,7 @@ into a project generator.
 2. `agent-contract.json` contains the compact execution and safety rules shared by
    all agent entry points.
 3. `profiles/*.json` declares evidence expected from different project shapes.
-4. A consuming repository records selected profiles and temporary waivers in
+4. A consuming repository records selected profiles and exceptions in
    `blueprint.config.json`.
 5. `scripts/check-project-conformance.mjs` compares the selected profiles with
    repository evidence and returns Markdown or JSON.
@@ -39,12 +39,27 @@ stack profile; optional profiles include `browser-app`, `networked-app`, `produc
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
-node <blueprint>/scripts/check-project-conformance.mjs \
-  --project <project> --format markdown
+npx --yes github:barrosohub/stack-blueprint check --project <project>
 ```
 
+No clone is needed. Pin a release tag or a commit in CI, for example
+`github:barrosohub/stack-blueprint#<tag>`, so a blueprint update cannot change your
+result without a review.
+
+The report keeps two things apart:
+
+- **Evidence score:** the expected files, versions, and scripts exist. It does not
+  prove that they work. A script that only prints or returns success (`echo ok`,
+  `true`) counts as missing.
+- **Executed checks:** with `--run`, the checker also runs the project's own
+  `typecheck`, `lint`, `test:unit`, and `build` scripts, and fails if one fails. It
+  never runs `deploy`, `preview`, or browser tests.
+
+Use `--run` only on projects you trust, because it executes their code.
+
 For automation, use `--format json`. Exit code `0` means all error-severity
-requirements pass or have an active waiver; `1` means conformance failed; `2`
+requirements pass or have a decision or an active waiver, and that every executed
+check passed; `1` means conformance failed; `2`
 means the checker could not run, for example because the configuration targets
 another major version or resolves to no stack profile.
 
@@ -56,9 +71,37 @@ semver floors across dependencies, and supports `*`/`**` globs, non-empty regula
 file checks, content sentinels, and exact match counts when presence alone would
 be ambiguous.
 
+## Monorepos
+
+Point `--project` at the package, such as `apps/web`. The lockfile, CI workflow, and
+runbooks may live in the workspace root, which is the nearest parent directory with a
+`pnpm-workspace.yaml` or a `workspaces` field in `package.json`.
+
+## Decisions
+
+A decision is a permanent, deliberate difference, such as using another test runner.
+It has the requirement ID, a reason, an accountable owner, and the date it was made,
+and it never expires:
+
+```json
+{
+  "decisions": [
+    {
+      "id": "frontend.vitest",
+      "reason": "Unit tests run on node --test; no component needs a DOM.",
+      "owner": "web-team",
+      "decided": "2026-12-24"
+    }
+  ]
+}
+```
+
+Reports count decisions separately, so they stay visible. `core.no-banned-packages`
+does not accept decisions, only expiring waivers. A requirement cannot have both.
+
 ## Waivers
 
-Waivers are temporary controls, not deletion of requirements. Each waiver must name
+Waivers are for debt the project intends to pay, not deletion of requirements. Each waiver must name
 the exact requirement ID and include a reason, accountable owner, and ISO date.
 Expired waivers fail again automatically. When a requirement is renamed, waivers
 that use its former ID keep working. Never include credentials, tokens, user
