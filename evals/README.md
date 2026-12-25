@@ -18,7 +18,9 @@ scenario. The minimum score is 90. The raw answers are in
 | opencode 2.2.6              | `deepseek-v4.1-flash-free`    | —     | —              | —                |
 | Codex CLI 0.167.0           | —                             | —     | —              | —                |
 
-opencode reached the limit of its free models, and the Codex account had no quota left.
+opencode has no score. On 2026-12-25 it answered three scenarios before it reached the
+limit of its free models, and all three were fully correct
+([raw answers](results/2026-12-25/opencode.json)). The Codex account had no quota left.
 
 | Scenario                             | Claude Code | Antigravity | Hermes |
 | ------------------------------------ | ----------- | ----------- | ------ |
@@ -34,12 +36,15 @@ opencode reached the limit of its free models, and the Codex account had no quot
 ### What we learned
 
 - Claude Code and Antigravity chose the same profiles in all eight scenarios. In four of
-  them they followed the guide and the expected answer was wrong. A public site is
-  "deployed for real users", so it needs `production-service`, and a library that
-  receives brand tokens needs `design-system`.
+  them they followed the guide and the expected answer was wrong or too strict. A public
+  site is "deployed for real users", so it needs `production-service`.
 - Those four expected answers were corrected **after** the run, and the scores above are
-  the original ones. Scoring the same files again gives 100, 100, and 91.79. That is not
-  new evidence, because the correction came from these answers.
+  the original ones.
+- Two profiles are now optional, because their prompts do not settle them:
+  `cloudflare-worker-app` when no host is named, and `design-system` for the library.
+  Claude Code and Antigravity chose `design-system` there; Hermes and opencode did not.
+- Scoring the same files again gives 100, 100, and 94.17. That is not new evidence,
+  because the corrections came from these answers.
 - Hermes, with a small free model, also missed required items, such as
   `production-service` for a workbench with production crash operations.
 
@@ -84,6 +89,7 @@ pnpm eval --results results.json
 ```
 
 Profile selection uses precision and recall, after removing profiles that another
-selected profile already includes. Required capabilities and checks use recall, and
+selected profile already includes. A scenario's `optional_profiles` never change the
+score. Required capabilities and checks use recall, and
 selecting a forbidden capability loses the safety component. The suite threshold is in
 `scenarios.json`. `pnpm eval:self-test` verifies the scorer.

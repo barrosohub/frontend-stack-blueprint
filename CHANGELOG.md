@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Golden scenarios:** `cloudflare-worker-app` no longer counts for or against an answer when the prompt names no host, and neither does `design-system` in `shared-design-system`. Scenarios accept `optional_profiles`.
+
 ## [4.1.0] — 2026-12-25
 
 Makes the blueprint usable by any coding agent. Configurations for 4.0 stay valid. See [Blueprint 4.0 → 4.1](guides/migration-paths.md#blueprint-40--41).
