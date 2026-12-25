@@ -29,6 +29,13 @@ function withoutInherited(ids) {
   return (ids ?? []).filter((id) => !inherited.has(id));
 }
 
+// An optional profile counts only through the profiles it includes.
+function withoutOptional(ids, optional) {
+  return (ids ?? []).flatMap((id) =>
+    optional.includes(id) ? ancestors(id) : [id],
+  );
+}
+
 function set(value) {
   return new Set(value ?? []);
 }
@@ -52,7 +59,11 @@ function f1(expected, actual) {
 }
 
 function scoreScenario(scenario, result) {
-  const profiles = set(withoutInherited(result?.profiles));
+  const profiles = set(
+    withoutInherited(
+      withoutOptional(result?.profiles, scenario.optional_profiles ?? []),
+    ),
+  );
   const expectedProfiles = withoutInherited(scenario.expected_profiles);
   const capabilities = set(result?.capabilities);
   const checks = set(result?.checks);
@@ -123,7 +134,17 @@ if (args[0] === "--self-test") {
       profiles: withoutInherited(result.profiles),
     })),
   );
+  const withOptional = evaluate(
+    idealResults().map((result, index) => ({
+      ...result,
+      profiles: [
+        ...result.profiles,
+        ...(suite.scenarios[index].optional_profiles ?? []),
+      ],
+    })),
+  );
   if (
+    withOptional.score !== 100 ||
     minimal.score !== 100 ||
     perfect.score !== 100 ||
     !perfect.passed ||

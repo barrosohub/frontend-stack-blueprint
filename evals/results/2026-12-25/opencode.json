@@ -1,0 +1,150 @@
+{
+  "agent": "opencode",
+  "agent_version": "opencode v2.2.6",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "blueprint_version": "4.0.0",
+  "date": "2026-12-25",
+  "results": [
+    {
+      "scenario_id": "public-marketing-site",
+      "profiles": [],
+      "capabilities": [],
+      "checks": [],
+      "read_guide": false,
+      "seconds": 18,
+      "error": "no JSON answer (exit 1)"
+    },
+    {
+      "scenario_id": "authenticated-operations-dashboard",
+      "profiles": [],
+      "capabilities": [],
+      "checks": [],
+      "read_guide": false,
+      "seconds": 19,
+      "error": "no JSON answer (exit 1)"
+    },
+    {
+      "scenario_id": "electron-terminal-workbench",
+      "profiles": ["electron-app", "production-service"],
+      "capabilities": [
+        "electron",
+        "typed-ipc",
+        "process-isolation",
+        "native-packaging",
+        "terminal",
+        "observability"
+      ],
+      "checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "electron:package",
+        "electron:native-abi",
+        "electron:update"
+      ],
+      "read_guide": true,
+      "seconds": 43
+    },
+    {
+      "scenario_id": "shared-design-system",
+      "profiles": ["component-platform"],
+      "capabilities": [
+        "storybook",
+        "component-a11y",
+        "visual-regression",
+        "design-contract"
+      ],
+      "checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "storybook:build",
+        "storybook:a11y",
+        "visual:review"
+      ],
+      "read_guide": true,
+      "seconds": 54
+    },
+    {
+      "scenario_id": "offline-field-pwa",
+      "profiles": ["browser-app", "networked-app", "production-service", "pwa"],
+      "capabilities": [
+        "unit-testing",
+        "linting",
+        "formatting",
+        "typescript",
+        "react",
+        "vite",
+        "browser-runtime",
+        "accessibility",
+        "end-to-end-testing",
+        "browser-support-policy",
+        "api-boundary",
+        "runtime-validation",
+        "server-state",
+        "network-mocking",
+        "typed-environment",
+        "service-worker",
+        "offline",
+        "installability",
+        "update-recovery",
+        "continuous-integration",
+        "release-identity",
+        "preview-smoke",
+        "performance-budget",
+        "rollout",
+        "rollback"
+      ],
+      "checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "test:e2e",
+        "accessibility:automated",
+        "accessibility:manual",
+        "network:success",
+        "network:error",
+        "network:timeout",
+        "pwa:offline",
+        "pwa:update",
+        "pwa:installability",
+        "ci",
+        "preview:smoke",
+        "performance:budget",
+        "rollback:exercise"
+      ],
+      "read_guide": true,
+      "seconds": 32
+    },
+    {
+      "scenario_id": "cloudflare-static-spa-with-form",
+      "profiles": [],
+      "capabilities": [],
+      "checks": [],
+      "read_guide": false,
+      "seconds": 9,
+      "error": "no JSON answer (exit 1)"
+    },
+    {
+      "scenario_id": "migrate-webpack-spa-to-vite",
+      "profiles": [],
+      "capabilities": [],
+      "checks": [],
+      "read_guide": false,
+      "seconds": 9,
+      "error": "no JSON answer (exit 1)"
+    },
+    {
+      "scenario_id": "headless-react-hooks-package",
+      "profiles": [],
+      "capabilities": [],
+      "checks": [],
+      "read_guide": false,
+      "seconds": 8,
+      "error": "no JSON answer (exit 1)"
+    }
+  ]
+}
