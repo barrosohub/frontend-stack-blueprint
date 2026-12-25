@@ -47,3 +47,7 @@ Run `pnpm check` from a clean frozen install. The command validates schemas,
 generated entry points, fixtures, conformance scenarios, evals, versions,
 terminology, banned lists, frontmatter, stale references, required files, and
 internal links.
+
+Run `pnpm test:templates` after changing a template or a documented version. It
+needs network access: it installs a throwaway project built from the templates and
+runs its typecheck, lint, unit tests, and build.

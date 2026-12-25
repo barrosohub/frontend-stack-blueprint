@@ -1,7 +1,7 @@
 ---
 title: "Template: cn() Utility"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -10,7 +10,7 @@ tier: 2
 ## Install
 
 ```bash
-pnpm add clsx tailwind-merge
+pnpm add clsx@^2.1.1 tailwind-merge@^3.7.3
 ```
 
 ## Implementation

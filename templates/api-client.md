@@ -1,7 +1,7 @@
 ---
 title: "Template: Typed Fetch Boundary"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -12,7 +12,7 @@ responsible for caching, invalidation, mutations, and UI-facing retry behavior.
 
 ```typescript
 // src/shared/api/request.ts
-import { z } from "zod";
+import type { z } from "zod";
 
 type ApiErrorKind = "cancelled" | "timeout" | "network" | "http" | "decode";
 
@@ -39,25 +39,18 @@ export async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const { signal: parentSignal, timeoutMs = 10_000, ...init } = options;
-  const controller = new AbortController();
-  let timedOut = false;
-
-  const abortFromParent = (): void => controller.abort(parentSignal?.reason);
-  if (parentSignal?.aborted) abortFromParent();
-  else parentSignal?.addEventListener("abort", abortFromParent, { once: true });
-
-  const timeout = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, timeoutMs);
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = parentSignal
+    ? AbortSignal.any([parentSignal, timeoutSignal])
+    : timeoutSignal;
 
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { ...init, signal });
 
     if (!response.ok) {
       throw new ApiError(
         "http",
-        `Request failed with ${response.status}`,
+        `Request failed with ${String(response.status)}`,
         response.status,
       );
     }
@@ -66,6 +59,7 @@ export async function request<T>(
     try {
       payload = await response.json();
     } catch (error: unknown) {
+      if (signal.aborted) throw error;
       throw new ApiError("decode", "Response was not valid JSON", undefined, {
         cause: error,
       });
@@ -87,21 +81,19 @@ export async function request<T>(
     return parsed.data;
   } catch (error: unknown) {
     if (error instanceof ApiError) throw error;
-    if (timedOut)
-      throw new ApiError("timeout", "Request timed out", undefined, {
-        cause: error,
-      });
-    if (controller.signal.aborted) {
-      throw new ApiError("cancelled", "Request was cancelled", undefined, {
-        cause: error,
-      });
+    if (signal.aborted) {
+      // `signal` carries the reason of whichever source aborted first.
+      const timedOut = signal.reason === timeoutSignal.reason;
+      throw new ApiError(
+        timedOut ? "timeout" : "cancelled",
+        timedOut ? "Request timed out" : "Request was cancelled",
+        undefined,
+        { cause: error },
+      );
     }
     throw new ApiError("network", "Network request failed", undefined, {
       cause: error,
     });
-  } finally {
-    clearTimeout(timeout);
-    parentSignal?.removeEventListener("abort", abortFromParent);
   }
 }
 ```

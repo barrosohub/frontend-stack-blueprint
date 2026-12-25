@@ -173,6 +173,7 @@ const requiredFiles = [
   "scripts/lib/profile-graph.mjs",
   "scripts/test-conformance.mjs",
   "scripts/test-machine-contracts.mjs",
+  "scripts/test-templates.mjs",
   ".github/workflows/blueprint-integrity.yml",
   ".github/dependabot.yml",
   "docs/research/2026-12-stack-refresh.md",
@@ -268,6 +269,22 @@ const stalePatterns = [
   {
     label: "deprecated @vitejs/plugin-react-oxc install",
     regex: /(?:pnpm add|npm install|install:)[^\n]*@vitejs\/plugin-react-oxc/,
+  },
+  {
+    label: "tsc --noEmit script (checks nothing with project references)",
+    regex: /"typecheck":\s*"tsc --noEmit"/,
+  },
+  {
+    label: "unsupported @better-auth/cli",
+    regex: /@better-auth\/cli/,
+  },
+  {
+    label: "deprecated @opentelemetry/sdk-trace-web install",
+    regex: /(?:pnpm add|install:)[^\n]*@opentelemetry\/sdk-trace-web/,
+  },
+  {
+    label: "legacy @tanstack/router-devtools",
+    regex: /@tanstack\/router-devtools/,
   },
   {
     label: "esbuild minifier on Vite 8",

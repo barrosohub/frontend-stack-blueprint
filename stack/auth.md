@@ -1,7 +1,7 @@
 ---
 title: "Authentication (optional)"
 version: "3.3.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 1
 ---
 
@@ -16,7 +16,7 @@ tier: 1
 | Current     | `1.7.30`                                                         |
 | Status      | ⭐ Recommended optional                                          |
 | Install     | `pnpm add better-auth`                                           |
-| Tooling     | `pnpm dlx @better-auth/cli@1.4.21 <command>`                     |
+| Tooling     | `pnpm dlx auth@1.7.30 <command>`                                 |
 
 ### When to Use
 

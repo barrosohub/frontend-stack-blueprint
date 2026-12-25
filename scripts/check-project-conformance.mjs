@@ -210,8 +210,21 @@ function compareSemver(a, b) {
   return a.prerelease < b.prerelease ? -1 : 1;
 }
 
+// Specifiers such as `catalog:` or `workspace:*` point to a version declared
+// elsewhere, so package.json alone cannot prove or disprove them.
+function isIndirectSpecifier(specifier) {
+  return /^[a-z][a-z0-9+.-]*:|\//i.test(specifier.trim());
+}
+
+function specifierSatisfiesRange(specifier, range) {
+  const parsed = parseSemver(specifier);
+  // Dist-tags and wildcards (`latest`, `next`, `*`) are unbounded: never compatible.
+  return parsed
+    ? satisfiesRange(parsed, range)
+    : isIndirectSpecifier(specifier);
+}
+
 function satisfiesRange(parsedVersion, range) {
-  if (!parsedVersion) return true;
   const clauses = range.trim().split(/\s+/).filter(Boolean);
   for (const clause of clauses) {
     const match = clause.match(/^(>=|<=|>|<|=)?(.+)$/);
@@ -245,6 +258,8 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
   const packageJson = existsSync(packagePath)
     ? JSON.parse(readFileSync(packagePath, "utf8"))
     : {};
+  // Keyed by the package that is really installed, so `npm:` aliases count as
+  // their target instead of the local name.
   const installedVersions = new Map();
   for (const section of [
     packageJson.peerDependencies,
@@ -254,7 +269,9 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
     if (!section || typeof section !== "object") continue;
     for (const [name, version] of Object.entries(section)) {
       if (typeof version === "string") {
-        installedVersions.set(name, version);
+        const alias = version.match(/^npm:(@?[^@]+)(?:@(.*))?$/);
+        if (alias) installedVersions.set(alias[1], alias[2] ?? "");
+        else installedVersions.set(name, version);
       }
     }
   }
@@ -315,8 +332,7 @@ function inspectProject(projectRoot, profiles, waivers, bannedPackages) {
       const outdated = [];
       for (const name of present) {
         const specifier = installedVersions.get(name);
-        const parsed = parseSemver(specifier);
-        if (satisfiesRange(parsed, requirement.min_version)) {
+        if (specifierSatisfiesRange(specifier, requirement.min_version)) {
           valid.push(name);
         } else {
           outdated.push(

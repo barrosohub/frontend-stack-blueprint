@@ -1,7 +1,7 @@
 ---
 title: "Template: Tailwind CSS v4"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -14,7 +14,7 @@ Tailwind CSS v4 uses CSS-first configuration. No `tailwind.config.js` needed.
 ### Install
 
 ```bash
-pnpm add -D tailwindcss @tailwindcss/vite
+pnpm add -D tailwindcss@^4.3.5 @tailwindcss/vite@^4.3.5
 ```
 
 ### Vite Plugin

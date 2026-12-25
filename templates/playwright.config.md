@@ -1,7 +1,7 @@
 ---
 title: "Template: Playwright Configuration"
 version: "3.0.0"
-updated: "2026-12-06"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -10,7 +10,7 @@ tier: 2
 Install the production E2E and automated accessibility tooling:
 
 ```bash
-pnpm add -D @playwright/test @axe-core/playwright
+pnpm add -D @playwright/test@^1.66.0 @axe-core/playwright@^4.14.1
 pnpm exec playwright install
 ```
 

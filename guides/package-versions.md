@@ -1,7 +1,7 @@
 ---
 title: "Package Versions"
 version: "3.4.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -11,14 +11,14 @@ tier: 2
 
 ## Core
 
-| Package         | Min Version | Current | Install                  |
-| --------------- | ----------- | ------- | ------------------------ |
-| TypeScript      | ≥7.0        | 7.0.2   | `typescript`             |
-| React           | ≥19.2.9     | 19.3.1  | `react react-dom`        |
-| TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router` |
-| React Router    | ≥8.0        | 8.5.4   | `react-router`           |
-| Vite            | ≥8.0        | 8.4.2   | `vite`                   |
-| Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                 |
+| Package         | Min Version | Current | Install                                                                                      |
+| --------------- | ----------- | ------- | -------------------------------------------------------------------------------------------- |
+| TypeScript      | ≥7.0        | 7.0.2   | `@typescript/native@npm:typescript@^7.0.2` + `typescript@npm:@typescript/typescript6@^6.0.2` |
+| React           | ≥19.2.9     | 19.3.1  | `react react-dom`                                                                            |
+| TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router`                                                                     |
+| React Router    | ≥8.0        | 8.5.4   | `react-router`                                                                               |
+| Vite            | ≥8.0        | 8.4.2   | `vite`                                                                                       |
+| Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                                                                                     |
 
 ## Production Reliability
 
@@ -46,16 +46,16 @@ platform, or complex state matrix. See
 
 ## Quality
 
-| Package                       | Min Version | Current | Install                       |
-| ----------------------------- | ----------- | ------- | ----------------------------- |
-| ESLint                        | ≥10.0       | 10.17.0 | `eslint`                      |
-| `@eslint/js`                  | ≥10.0       | 10.0.1  | `@eslint/js`                  |
-| `typescript-eslint`           | ≥8.0        | 8.75.0  | `typescript-eslint`           |
-| `eslint-plugin-react-hooks`   | ≥7.0        | 7.1.1   | `eslint-plugin-react-hooks`   |
-| `eslint-plugin-react-refresh` | ≥0.5        | 0.5.8   | `eslint-plugin-react-refresh` |
-| Prettier                      | ≥3.0        | 3.10.2  | `prettier`                    |
-| Husky                         | ≥9.0        | 9.1.7   | `husky`                       |
-| lint-staged                   | ≥17.0       | 17.7.0  | `lint-staged`                 |
+| Package                       | Min Version | Current | Install                                            |
+| ----------------------------- | ----------- | ------- | -------------------------------------------------- |
+| ESLint                        | ≥10.0       | 10.17.0 | `eslint`                                           |
+| `@eslint/js`                  | ≥10.0       | 10.0.1  | `@eslint/js`                                       |
+| `typescript-eslint`           | ≥8.0        | 8.75.0  | `typescript-eslint` (needs the TypeScript 6 alias) |
+| `eslint-plugin-react-hooks`   | ≥7.0        | 7.1.1   | `eslint-plugin-react-hooks`                        |
+| `eslint-plugin-react-refresh` | ≥0.5        | 0.5.8   | `eslint-plugin-react-refresh`                      |
+| Prettier                      | ≥3.0        | 3.10.2  | `prettier`                                         |
+| Husky                         | ≥9.0        | 9.1.7   | `husky`                                            |
+| lint-staged                   | ≥17.0       | 17.7.0  | `lint-staged`                                      |
 
 ## UI
 
@@ -96,14 +96,15 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 > **Note:** Prisma is approved only for projects that actually have
 > backend, server-side, or edge runtime. Pin `^7.10.1` explicitly because
-> `prisma@latest` on npm currently resolves `8.0.0-rc.40`. Drizzle ORM
+> `prisma@latest` resolves `8.0.1` (GA since `2026-12-22`), which is not yet
+> promoted. Drizzle ORM
 > (`1.0.0-rc.6`) remains under evaluation until it reaches v1 GA.
 
 ## Authentication
 
-| Package     | Min Version | Current | Install                                     |
-| ----------- | ----------- | ------- | ------------------------------------------- |
-| Better Auth | ≥1.0        | 1.7.30  | `better-auth` (`@better-auth/cli` `1.4.21`) |
+| Package     | Min Version | Current | Install                              |
+| ----------- | ----------- | ------- | ------------------------------------ |
+| Better Auth | ≥1.0        | 1.7.30  | `better-auth` (CLI: `auth` `1.7.30`) |
 
 ## Data & State
 
@@ -135,14 +136,14 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 ## Observability
 
-| Package       | Min / Policy                                       | Current                    | Install                                                          |
-| ------------- | -------------------------------------------------- | -------------------------- | ---------------------------------------------------------------- |
-| Sentry        | ≥11.0; recommended when production error ops apply | 11.27.0                    | `@sentry/react`                                                  |
-| OpenTelemetry | Capability-gated distributed tracing               | API `1.9.1` / SDK `2.12.0` | `@opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0` |
-| Statsig       | ≥3.0; capability-gated rollouts/experiments        | 3.33.9                     | `@statsig/react-bindings`                                        |
+| Package       | Min / Policy                                       | Current                    | Install                                                      |
+| ------------- | -------------------------------------------------- | -------------------------- | ------------------------------------------------------------ |
+| Sentry        | ≥11.0; recommended when production error ops apply | 11.27.0                    | `@sentry/react`                                              |
+| OpenTelemetry | Capability-gated distributed tracing               | API `1.10.0` / SDK `3.2.0` | `@opentelemetry/api@~1.10.0 @opentelemetry/sdk-trace@^3.2.0` |
+| Statsig       | ≥3.0; capability-gated rollouts/experiments        | 3.33.9                     | `@statsig/react-bindings`                                    |
 
-Pin `@opentelemetry/api@^1.9.1` (`<1.10.0` peer cap required by
-`@opentelemetry/sdk-trace-web` `2.12.0`). Do not install all three during base
+Pin `@opentelemetry/api@~1.10.0` (`>=1.10.0 <1.11.0` peer range of
+`@opentelemetry/sdk-trace` `3.2.0`). Do not install all three during base
 setup. Activate only the operational capability the product owns, with sampling,
 privacy, retention, and cost policy.
 

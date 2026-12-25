@@ -1,7 +1,7 @@
 ---
 title: "New Project Setup"
 version: "3.4.0"
-updated: "2026-12-11"
+updated: "2026-12-24"
 tier: 2
 ---
 
@@ -70,6 +70,14 @@ Add to `package.json`:
 
 ## Step 4: Configure TypeScript
 
+```bash
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" @types/node@^26.6.12
+```
+
+The aliases keep `tsc` on TypeScript 7 while `typescript-eslint` uses the
+TypeScript 6 API. Type-check with `tsc -b`, never `tsc --noEmit`, because the root
+config only holds project references.
+
 See [templates/tsconfig.json.md](../templates/tsconfig.json.md) — ensure `strict: true` and path aliases.
 
 ## Step 5: Configure Vite
@@ -80,7 +88,7 @@ paths, the React plugin, and the Tailwind plugin.
 ## Step 6: Configure Vitest
 
 ```bash
-pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0
+pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/jest-dom@^8.0.0 jsdom@^31.3.0
 ```
 
 See [templates/vitest.config.md](../templates/vitest.config.md).

@@ -10,7 +10,8 @@ core:
   typescript:
     min: ">=7.0.0 <8.0.0"
     current: "7.0.2"
-    install: "typescript"
+    install: "@typescript/native@npm:typescript@^7.0.2 typescript@npm:@typescript/typescript6@^6.0.2"
+    note: "tsc comes from TypeScript 7. The typescript name is aliased to the official TypeScript 6 compatibility package because typescript-eslint does not support TypeScript 7 yet; drop the aliases when its peer range does. Type-check with tsc -b."
   react:
     min: ">=19.2.9 <20.0.0"
     current: "19.3.1"
@@ -23,7 +24,7 @@ core:
     tanstack_router:
       min: ">=1.0.0 <2.0.0"
       current: "1.171.0"
-      install: "@tanstack/react-router @tanstack/router-devtools"
+      install: "@tanstack/react-router @tanstack/react-router-devtools"
     react_router:
       min: ">=8.0.0 <9.0.0"
       current: "8.5.4"
@@ -260,14 +261,14 @@ forms:
 
 data_access:
   default: "prisma"
-  note: "Prisma 7 is the approved ORM default when server-side or edge data access is needed. Prisma 8 and Drizzle ORM 1.0 remain release candidates until they reach GA."
+  note: "Prisma 7 is the approved ORM default when server-side or edge data access is needed. Prisma 8 is GA but not yet promoted; Drizzle ORM 1.0 remains a release candidate."
   prisma:
     status: "recommended-optional"
     min: ">=7.0.0 <8.0.0"
     current: "7.10.1"
     install: "prisma@^7.10.1 @prisma/client@^7.10.1"
     tooling: "prisma"
-    note: "Recommended only when a project has backend, server-side, or edge runtime and needs ORM-backed relational data access. Pin major 7 explicitly because npm prisma@latest tracks 8.0.0-rc.40. Use the Prisma 7 ESM-first prisma-client generator and a driver adapter; do not install for purely static frontend apps."
+    note: "Recommended only when a project has backend, server-side, or edge runtime and needs ORM-backed relational data access. Pin major 7 explicitly because npm prisma@latest is Prisma 8 (GA since 2026-12-22, not yet promoted). Use the Prisma 7 ESM-first prisma-client generator and a driver adapter; do not install for purely static frontend apps."
 
 auth:
   better_auth:
@@ -275,8 +276,8 @@ auth:
     min: ">=1.0.0 <2.0.0"
     current: "1.7.30"
     install: "better-auth"
-    tooling: "@better-auth/cli"
-    tooling_current: "1.4.21"
+    tooling: "auth"
+    tooling_current: "1.7.30"
     note: "Recommended when a project needs authentication. Requires a server-side runtime/auth handler and is not mandatory for public or static apps without login."
 
 managed_services:
@@ -461,9 +462,9 @@ observability:
     note: "Activate when a deployed application needs error operations and release correlation."
   opentelemetry:
     status: "capability-gated"
-    current: "api 1.9.1; sdk-trace-web 2.12.0"
-    install: "@opentelemetry/api@^1.9.1 @opentelemetry/sdk-trace-web@^2.12.0"
-    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pairs with Cloudflare Workers Observability / Traces OTel export (including local wrangler/vite dev traces). Pin @opentelemetry/api <1.10.0 because @opentelemetry/sdk-trace-web 2.12.0 declares peer @opentelemetry/api >=1.0.0 <1.10.0."
+    current: "api 1.10.0; sdk-trace 3.2.0"
+    install: "@opentelemetry/api@~1.10.0 @opentelemetry/sdk-trace@^3.2.0"
+    note: "Activate when frontend telemetry must correlate with distributed backend or edge traces. Pairs with Cloudflare Workers Observability / Traces OTel export (including local wrangler/vite dev traces). Pin @opentelemetry/api ~1.10.0 because @opentelemetry/sdk-trace 3.2.0 declares peer @opentelemetry/api >=1.10.0 <1.11.0. @opentelemetry/sdk-trace-web is deprecated; use @opentelemetry/sdk-trace."
   statsig:
     status: "capability-gated"
     current: "3.33.9"
