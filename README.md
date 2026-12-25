@@ -104,6 +104,17 @@ The guides and both `llms` files are generated from `stack.yaml`,
 npx --yes github:barrosohub/stack-blueprint check --project .
 ```
 
+**Install the skill.** It lets your agent inspect the project, plan changes, and verify
+them. The installer asks which agents to install it for:
+
+```sh
+npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint
+```
+
+**Enforce the code rules.** The [ESLint template](templates/eslint.config.md) includes
+`stack-blueprint/eslint`, which rejects deep relative imports, banned packages, class
+components, and unvalidated environment variables.
+
 **Give the rules to your agent.** Claude Code can import the guide from a local clone in
 `CLAUDE.md`:
 
@@ -154,7 +165,8 @@ stack-blueprint/
 │   └── schemas/ / profiles/ / blueprint.config.example.json
 │
 ├── 🤖 Agent Execution
-│   ├── skills/apply-stack-blueprint/     Consumer workflow
+│   ├── skills/apply-stack-blueprint/     Consumer workflow, installable
+│   ├── eslint/                          ESLint preset for projects
 │   ├── scripts/check-project-conformance.mjs
 │   ├── scripts/generate-agent-entrypoints.mjs
 │   └── evals/                           Golden scenarios and scorer

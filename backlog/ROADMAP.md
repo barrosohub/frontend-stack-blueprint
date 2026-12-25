@@ -82,7 +82,7 @@ rather than executable application boilerplate.
 
 - [x] Checker that runs without a clone, separates evidence from execution, and accepts permanent decisions
 - [x] Project guides generated from one source, apart from the maintainer guide (`ADR-033`)
-- [ ] Code rules as an ESLint configuration, and an installable skill
+- [x] Code rules as an ESLint configuration, and an installable skill (`ADR-034`)
 - [ ] Golden scenarios run in real agents, with published results
 
 ### v4.2.0 — Rust Backend

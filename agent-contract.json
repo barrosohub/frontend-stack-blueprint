@@ -127,7 +127,7 @@
       "stack": "frontend",
       "level": "required",
       "rule": "Validate external API data and public environment variables at runtime, and never put a secret in client code.",
-      "verified_by": ["review"]
+      "verified_by": ["eslint", "review"]
     },
     {
       "id": "frontend.async-recovery",

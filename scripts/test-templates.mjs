@@ -129,6 +129,8 @@ try {
           "cn-utility",
           "zod-form-example",
         ]),
+        // This checkout, packed like the release that the template pins.
+        "stack-blueprint": `file:${root}`,
       },
     }),
   );
@@ -281,18 +283,30 @@ describe("request", () => {
 
   // The gates must also reject bad code, not just accept good code.
   write("src/broken.ts", 'export const broken: number = "text";\n');
-  write(
-    "src/unsafe.ts",
-    "export const unsafe = (value: any): unknown => value;\n",
-  );
+  const rejected = {
+    "no-explicit-any": "export const unsafe = (value: any): unknown => value;",
+    "stack-blueprint/no-deep-relative-imports":
+      'export { cn } from "../../../shared/utils/cn";',
+    "stack-blueprint/no-banned-packages": 'export { default } from "moment";',
+    "stack-blueprint/no-raw-client-env":
+      "export const url: unknown = import.meta.env.VITE_API_BASE_URL;",
+  };
+  for (const [index, code] of Object.values(rejected).entries()) {
+    write(`src/rejected/a/b/${index}.ts`, `${code}\n`);
+  }
   results.push(
     ...(await runAll([
       ["typecheck rejects", ["typecheck"], false, /TS2322/],
       [
         "lint rejects",
-        ["exec", "eslint", "src/unsafe.ts"],
+        ["exec", "eslint", "src/rejected"],
         false,
-        /no-explicit-any/,
+        // Every rule must appear, in any order.
+        new RegExp(
+          Object.keys(rejected)
+            .map((name) => `(?=[\\s\\S]*${name})`)
+            .join(""),
+        ),
       ],
     ])),
   );

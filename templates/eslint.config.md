@@ -1,6 +1,6 @@
 ---
 title: "Template: ESLint Flat Config"
-version: "3.0.0"
+version: "4.1.0"
 updated: "2026-12-24"
 tier: 2
 ---
@@ -8,7 +8,7 @@ tier: 2
 # eslint.config.js Template
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.1.0"
 ```
 
 ```javascript
@@ -16,6 +16,7 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import stackBlueprint from "stack-blueprint/eslint";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
@@ -27,6 +28,7 @@ export default defineConfig(
   ...tseslint.configs.stylisticTypeChecked,
   reactHooks.configs.flat.recommended,
   reactRefresh.configs.vite,
+  ...stackBlueprint,
   {
     languageOptions: {
       parserOptions: {
@@ -58,3 +60,22 @@ export default defineConfig(
 - `@typescript-eslint/explicit-module-boundary-types` enforces explicit types on exported/public boundaries while allowing clear local inference (aligning with `--max-warnings=0`)
 - `no-misused-promises` allows async JSX handlers such as `onSubmit={handleSubmit(onSubmit)}`; the handler itself must catch and surface its errors
 - `ignores` excludes build output and root config files
+
+## Stack Blueprint Rules
+
+`stack-blueprint/eslint` turns the frontend rules that a linter can prove into errors:
+
+| Rule                                       | Rejects                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `stack-blueprint/no-deep-relative-imports` | `../../../` or deeper within `src/`; use the `@/*` alias                |
+| `stack-blueprint/no-banned-packages`       | Imports of the packages banned in `stack.yaml`, with the replacement    |
+| `stack-blueprint/no-class-components`      | React class components, except Error Boundaries                         |
+| `stack-blueprint/no-raw-client-env`        | `import.meta.env.VITE_*` outside [the `env.ts` module](env-contract.md) |
+
+- The rules have their own names, so they do not replace a `no-restricted-imports` or
+  `no-restricted-syntax` that the project already configures.
+- The no-`any` rule comes from `typescript-eslint`, not from this preset.
+- To adopt it in an existing project, set a rule to `"warn"` after the preset and
+  raise it to `"error"` when the violations are gone.
+- Pin a release tag, so a blueprint update cannot change your lint result without a
+  review.

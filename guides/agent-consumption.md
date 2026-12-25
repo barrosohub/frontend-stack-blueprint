@@ -71,6 +71,13 @@ semver floors across dependencies, and supports `*`/`**` globs, non-empty regula
 file checks, content sentinels, and exact match counts when presence alone would
 be ambiguous.
 
+## Code Rules
+
+The checker reads manifests and file names, not source code. The
+[ESLint template](../templates/eslint.config.md) covers the rules that a linter can
+prove, through `typescript-eslint` and the `stack-blueprint/eslint` preset. Rules marked
+`review` in `agent-contract.json` still need a reviewer.
+
 ## Monorepos
 
 Point `--project` at the package, such as `apps/web`. The lockfile, CI workflow, and
@@ -109,8 +116,13 @@ data, or other secrets in a waiver or report.
 
 ## Agent Workflow
 
-Use [`skills/apply-stack-blueprint/SKILL.md`](../skills/apply-stack-blueprint/SKILL.md)
-when the client can load repository skills. Otherwise give the agent
+When the client supports skills, install the consumer skill in the project:
+
+```sh
+npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint
+```
+
+It includes a copy of the guide and needs no clone. Otherwise give the agent
 [`agents/frontend.md`](../agents/frontend.md), the selected profiles, and this page. In both cases the
 agent must inspect first, present Impact Preflight, preserve project-local rules,
 apply only authorized changes, and rerun both project checks and conformance.

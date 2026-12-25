@@ -10,6 +10,7 @@
   },
   "files": [
     "agent-contract.json",
+    "eslint",
     "profiles",
     "schemas",
     "scripts",
@@ -18,8 +19,11 @@
   "bin": {
     "stack-blueprint": "scripts/check-project-conformance.mjs"
   },
+  "exports": {
+    "./eslint": "./eslint/index.js"
+  },
   "scripts": {
-    "check": "pnpm validate:contracts && pnpm test:contracts && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
+    "check": "pnpm validate:contracts && pnpm test:contracts && pnpm test:eslint && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
     "check:generated": "node scripts/generate-agent-entrypoints.mjs --check",
     "conformance": "node scripts/check-project-conformance.mjs",
     "eval": "node scripts/run-agent-evals.mjs",
@@ -27,6 +31,7 @@
     "generate:agents": "node scripts/generate-agent-entrypoints.mjs --write",
     "test:conformance": "node scripts/test-conformance.mjs",
     "test:contracts": "node scripts/test-machine-contracts.mjs",
+    "test:eslint": "node scripts/test-eslint-preset.mjs",
     "test:templates": "node scripts/test-templates.mjs",
     "validate:contracts": "node scripts/validate-machine-contracts.mjs"
   },
@@ -36,6 +41,7 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "eslint": "10.17.0",
     "prettier": "3.10.2"
   }
 }

@@ -10,13 +10,13 @@ compatibility: Designed for Claude Code, VSCode Copilot, Codex, and Antigravity.
 license: MIT
 metadata:
   author: barrosohub
-  version: "1.5"
-  scope: internal
+  version: "1.6"
+  internal: true
 ---
 
 # Blueprint Maintenance
 
-> This skill governs how agents safely maintain and evolve the Frontend
+> This skill governs how agents safely maintain and evolve the
 > Stack Blueprint. Follow every step rigorously. This repo is designed
 > to survive decades — treat every edit with surgical precision.
 

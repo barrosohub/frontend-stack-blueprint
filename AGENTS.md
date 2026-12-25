@@ -13,10 +13,12 @@ rules in `agents/` describe consuming projects, not this one.
 | A version, install command, or ban       | `stack.yaml`                                  | `pnpm generate:agents` |
 | A rule agents must follow                | `agent-contract.json`                         | `pnpm generate:agents` |
 | What the checker requires from a project | `profiles/*.json`                             | `pnpm generate:agents` |
+| A code rule that a linter can prove      | `eslint/index.js`                             | `pnpm test:eslint`     |
 | The explanation of a layer or a decision | `stack/`, `targets/`, `guides/`, `rationale/` | `pnpm check`           |
 | A configuration example                  | `templates/`                                  | `pnpm test:templates`  |
 
-`agents/*.md`, `llms.txt`, and `llms-full.txt` are generated. Never edit them by hand.
+`agents/*.md`, `llms.txt`, `llms-full.txt`, and the skill's `references/` are generated.
+Never edit them by hand.
 
 ## Checks
 
