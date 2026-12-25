@@ -20,6 +20,9 @@ surfaces; the generated agent files must remain synchronized.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
   reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
   default host. CI compiles and runs the templates (`pnpm test:rust-templates`).
+- Security review (ADR-036): Cloudflare's `security-audit` skill is referenced at a pinned
+  commit, never copied. A missing **threat model** (`THREAT-MODEL.md`) is a warning in
+  `production-service`.
 - Rules have a level: **required**, or **default**, which an existing project may replace with a recorded decision.
 - Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
   mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,

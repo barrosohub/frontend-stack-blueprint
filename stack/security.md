@@ -1,7 +1,7 @@
 ---
 title: "Frontend Security & Supply Chain"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "4.2.0"
+updated: "2026-12-25"
 tier: 1
 scope: "mandatory"
 ---
@@ -84,6 +84,10 @@ Desktop targets add their own process, IPC, navigation, permission, and update r
 Require an explicit threat review when a change introduces authentication, payments,
 untrusted HTML/Markdown, file upload/download, cross-origin messaging, browser extensions,
 desktop IPC, native modules, cryptography, new third-party scripts, or privileged APIs.
+
+Follow the [security review guide](../guides/security-review.md) for the review, the
+[threat model](../templates/threat-model.md), and the optional
+[review of each pull request](../templates/security-review-ci.md).
 
 ## Official References
 

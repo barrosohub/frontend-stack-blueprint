@@ -60,6 +60,7 @@ page for the layer you are changing.
 - [New Project Setup](guides/new-project-setup.md)
 - [Package Versions](guides/package-versions.md)
 - [Project Structure](guides/project-structure.md)
+- [Security Review](guides/security-review.md)
 
 ## Templates
 
@@ -76,7 +77,9 @@ page for the layer you are changing.
 - [Template: Project Structure](templates/project-structure.md)
 - [Template: Rust API](templates/rust-api.md)
 - [Template: Rust with Postgres](templates/rust-postgres.md)
+- [Template: Security Review of Pull Requests](templates/security-review-ci.md)
 - [Template: Tailwind CSS v4](templates/tailwind.config.md)
+- [Template: Threat Model](templates/threat-model.md)
 - [Template: TypeScript 7 project references](templates/tsconfig.json.md)
 - [Template: Vite 8 configuration](templates/vite.config.md)
 - [Template: vitest.config.ts](templates/vitest.config.md)

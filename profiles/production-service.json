@@ -62,6 +62,19 @@
         "scope": "workspace"
       },
       {
+        "id": "production.threat-model",
+        "description": "A threat model states who can attack the system and what must stay true.",
+        "any_of": [
+          "THREAT-MODEL.md",
+          "docs/threat-model.md",
+          "docs/security/threat-model.md",
+          ".security/threat-model.md"
+        ],
+        "content_any_of": ["## Principals"],
+        "severity": "warning",
+        "scope": "workspace"
+      },
+      {
         "id": "production.observability",
         "description": "Operational signals and release correlation are documented.",
         "any_of": ["docs/observability.md", "OBSERVABILITY.md"],
@@ -79,6 +92,8 @@
   "references": [
     "stack/reliability.md",
     "stack/security.md",
+    "guides/security-review.md",
+    "templates/threat-model.md",
     "templates/github-actions-ci.md",
     "templates/performance-budgets.md"
   ]

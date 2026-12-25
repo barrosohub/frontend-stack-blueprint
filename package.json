@@ -34,6 +34,7 @@
     "test:contracts": "node scripts/test-machine-contracts.mjs",
     "test:eslint": "node scripts/test-eslint-preset.mjs",
     "test:rust-templates": "node scripts/test-rust-templates.mjs",
+    "test:security-template": "node scripts/test-security-template.mjs",
     "test:templates": "node scripts/test-templates.mjs",
     "validate:contracts": "node scripts/validate-machine-contracts.mjs"
   },
