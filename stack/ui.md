@@ -1,7 +1,7 @@
 ---
 title: "UI Components"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.2.0"
+updated: "2026-12-25"
 tier: 1
 ---
 
@@ -104,3 +104,30 @@ pnpm dlx shadcn@4.24.1 add button
 pnpm dlx shadcn@4.24.1 add dialog
 pnpm dlx shadcn@4.24.1 add input
 ```
+
+---
+
+## Loading States
+
+Show a **skeleton** whenever the UI loads data, a list, or a response from an API or another
+external source that it does not have yet. Start from the
+[skeleton template](../templates/loading-skeleton.md).
+
+| Situation                               | What to show                                               |
+| --------------------------------------- | ---------------------------------------------------------- |
+| First load, with no data on screen      | Skeleton                                                   |
+| Refresh, with data on screen            | The current data; never put the skeleton back              |
+| Next page of an infinite list           | The loaded rows, and skeleton rows after them              |
+| Saving a form or running an action      | The button disabled, with its progress; this is not a load |
+| The request failed, or returned nothing | An error with "try again", or an empty state               |
+
+- **Same shape:** give the skeleton the size and layout of the final content, so that the
+  page does not move when the data arrives (CLS).
+- **Not forever:** every request has a timeout, so a skeleton always becomes content, an
+  empty state, or an error.
+- **Accessible:** hide the shapes from screen readers and announce the wait once, with
+  `role="status"` and a label. Animate only with `motion-safe:`.
+- **Static parts stay:** render titles, filters, and navigation at once, and use a skeleton
+  only where the data goes.
+- With TanStack Query, `isPending` means "no data yet". `isFetching` is also true during a
+  refresh, so do not use it to show a skeleton.

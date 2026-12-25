@@ -29,6 +29,7 @@ Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run 
 - Write tests for hooks and utilities, and make CI run typecheck, lint, unit tests, and the production build.
 - Validate external API data and public environment variables at runtime, and never put a secret in client code.
 - Give every request a timeout and cancellation, and show loading, error, and retry states.
+- Show a skeleton with the shape of the final content whenever the UI loads data, a list, or an API response that it does not have yet, never a spinner or an empty area. Keep the current content on screen while it refreshes.
 - Meet WCAG 2.2 AA in deployed UI, with automated checks plus manual keyboard, focus, zoom, and screen-reader checks.
 - Before a production release, document browser support, performance budgets (LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75), and a tested rollback.
 - Ask before you install a package that is not in this guide or the layer pages.

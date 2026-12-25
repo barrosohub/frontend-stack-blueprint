@@ -141,6 +141,13 @@
       "verified_by": ["review"]
     },
     {
+      "id": "frontend.loading-skeleton",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Show a skeleton with the shape of the final content whenever the UI loads data, a list, or an API response that it does not have yet, never a spinner or an empty area. Keep the current content on screen while it refreshes.",
+      "verified_by": ["review"]
+    },
+    {
       "id": "frontend.accessibility",
       "stack": "frontend",
       "level": "required",
