@@ -46,7 +46,8 @@ function writeFiles(template) {
   let count = 0;
   for (const section of source.split(/^### `/m).slice(1)) {
     const path = section.slice(0, section.indexOf("`"));
-    const code = section.match(/^```\w+\n([\s\S]*?)^```$/m)?.[1];
+    // A block that contains ``` has a longer fence.
+    const code = section.match(/^(`{3,})\w+\n([\s\S]*?)^\1$/m)?.[2];
     if (!code) throw new Error(`templates/${template}: no block for ${path}`);
     const target = resolve(project, path);
     mkdirSync(dirname(target), { recursive: true });
