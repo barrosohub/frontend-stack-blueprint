@@ -41,7 +41,9 @@ below 1.0, including axum, sqlx, and tracing.
    reason in `pre_1_0` and its range stays inside one minor. `pnpm check` enforces both.
    Review the reason in every upgrade.
 10. **Hosting.** Cloudflare Containers is the default, Workers suits small APIs, and an
-    own server is approved without a waiver.
+    own server is approved without a waiver. The template uses the `durable_object`
+    scheduling policy, a public beta, because Cloudflare deprecated the `default` one.
+    The image does not depend on Cloudflare, so an own server is the way out.
 11. **Structure.** Modules by feature in one crate. A workspace starts with the second
     binary or with shared code.
 
@@ -57,6 +59,13 @@ below 1.0, including axum, sqlx, and tracing.
   workflow, a task runner file, or a script in `scripts/` runs them. `--run` executes them.
 - Only direct dependencies are checked. Loco and openidconnect still bring chrono
   indirectly; cargo-deny covers the whole tree.
+
+## Guide and templates
+
+- `agents/rust.md` is generated like the frontend guide, from the `rust` rules in
+  `agent-contract.json` and the versions in `stack.yaml`.
+- `templates/rust-api.md` and `templates/rust-postgres.md` hold whole files. CI writes them
+  to a project, runs the checker with `--run`, starts the image, and tests against Postgres.
 
 ## Versioning
 

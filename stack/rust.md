@@ -1,0 +1,90 @@
+---
+title: "Rust"
+version: "4.2.0"
+updated: "2026-12-25"
+tier: 1
+---
+
+# Rust
+
+> For Rust APIs, command-line tools, MCP servers, and libraries. The rules and the full
+> version table are in the [Rust guide](../agents/rust.md). This page explains the choices.
+> The decision is [ADR-035](../docs/adr/0009-rust-stack.md).
+
+Start an API from the [Rust API template](../templates/rust-api.md). A tool or a library
+uses the same `rust-toolchain.toml`, `deny.toml`, `[lints]`, and checks, without the HTTP
+crates.
+
+## Choices
+
+| Need            | Default                      | Why                                                                                                 | Alternative                                  |
+| --------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| HTTP            | axum, tower-http             | The tokio team maintains it, and middleware comes from tower instead of a framework of its own      | actix-web; Loco for a full-stack application |
+| Errors          | thiserror, anyhow            | Callers match on typed errors; startup code only needs context                                      |                                              |
+| Relational data | sqlx                         | Checks each query against the real schema at compile time                                           | SeaORM, when the team wants an ORM           |
+| Dates           | jiff                         | Time zones are part of the types; chrono is unmaintained (RUSTSEC-2026-0543) and banned             |                                              |
+| API contract    | utoipa                       | The OpenAPI file comes from the code, so it cannot describe another API                             |                                              |
+| Login           | axum-login, tower-sessions   | The browser only holds an `HttpOnly` cookie, and a session can be revoked                           |                                              |
+| External login  | openidconnect                | Implements the protocol checks (state, nonce, PKCE) for any OpenID provider                         |                                              |
+| Logs            | tracing                      | axum, tower-http, and sqlx already emit to it                                                       |                                              |
+| Tests           | cargo-nextest, plus doctests | Runs each test in its own process; it does not run documentation tests, so `cargo test --doc` stays |                                              |
+| Dependencies    | cargo-deny                   | Covers advisories, licenses, banned crates, and sources with one policy file                        |                                              |
+
+## Crates below 1.0
+
+axum, sqlx, tracing, and others are still below 1.0. They are accepted because
+`stack.yaml` records a reason for each and keeps its range inside one minor. Cargo helps:
+`axum = "0.8.9"` never resolves to `0.9`. Read the changelog before you move to a new
+minor, and upgrade `axum-login`, `tower-sessions`, and `tower-sessions-sqlx-store`
+together.
+
+## Structure
+
+```text
+src/
+  main.rs      startup, shutdown, and nothing else
+  lib.rs       builds the router; tests call it
+  config.rs    environment, read once
+  error.rs     the error type that every handler returns
+  clock.rs     a feature: routes, types, logic, and unit tests
+tests/         calls the router over HTTP types
+```
+
+- A feature is one module. When it grows, turn `clock.rs` into `clock/mod.rs` with
+  private modules inside.
+- Create a workspace when a second binary or shared code appears, not before.
+- Put lints, edition, and dependency versions in `[workspace.lints]`,
+  `[workspace.package]`, and `[workspace.dependencies]` once a workspace exists.
+
+## Errors
+
+A handler returns one error type that becomes a response. An expected failure has its own
+variant and a stable `code`. Everything else becomes `Internal`: the log gets the cause,
+and the client gets "internal error". `error.rs` in the template shows it.
+
+Clippy reports `unwrap` outside tests. Use `expect` only for something that the code just
+proved, never for input or I/O.
+
+## Async
+
+- `tokio::task::spawn_blocking` is for slow synchronous work, such as password hashing or
+  reading a large file. A handler that blocks stops other requests on the same thread.
+- Do not keep a `std::sync::Mutex` guard across an `.await`. Copy what you need out of it.
+- Give outgoing calls a timeout too. The template already limits incoming requests.
+
+## Login
+
+- Store sessions on the server with `tower-sessions-sqlx-store`. The cookie is `HttpOnly`,
+  `Secure`, and `SameSite=Lax`, and holds only an identifier.
+- `SameSite=Lax` does not replace a check on state-changing requests. Accept only JSON, and
+  verify the `Origin` header when another site shares your domain.
+- Change the session identifier at login. axum-login does this; keep it when you write your
+  own flow.
+- openidconnect brings chrono as an indirect dependency. Allow it in `deny.toml` with
+  `wrappers`, as the template explains.
+
+## Hosting
+
+Cloudflare Containers is the default, and the same image runs on your own server. Read
+[Cloudflare Containers](../targets/cloudflare-containers.md) for limits, cost, and when
+Workers fits better.

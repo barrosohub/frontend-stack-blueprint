@@ -122,6 +122,8 @@ const versions = {
   packages: new Map([
     ["vite", new Set(["8.4.2"])],
     ["pnpm", new Set(["12.29.0"])],
+    ["axum", new Set(["0.8.9"])],
+    ["rust", new Set(["1.101.0"])],
   ]),
   minimums: new Map([
     ["React", "19.2.9"],
@@ -136,6 +138,7 @@ for (const text of [
   "React ≥19 or React >= 19.2",
   "| Vite | ≥8.0 | 8.4.2 | `vite` |",
   "| Other | 2.0.0 | `pnpm add other` |",
+  'axum = "0.8.9"\nchannel = "1.101.0"\nother = "1.2.3"',
 ]) {
   assert.deepEqual(versionDrift(text, versions), [], text);
 }
@@ -145,6 +148,9 @@ for (const text of [
   "React ≥19.2.8",
   "React Router ≥7",
   "| Vite | ≥8.0 | 8.3.0 | `vite` |",
+  'axum = "0.8.8"',
+  'axum = { version = "0.8.8", features = ["ws"] }',
+  'channel = "1.100.0"',
 ]) {
   assert.equal(versionDrift(text, versions).length, 1, text);
 }

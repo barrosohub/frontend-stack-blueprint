@@ -91,7 +91,9 @@ Choose the simplest storage primitive that matches the consistency model:
   a cloud shell backing `@xterm/xterm` when an authorized remote sandbox is
   explicitly required).
 - **Guardrail:** Containers are GA (with filesystem snapshots still in Beta as
-  of `2026-12-06`). Never spin up Containers for standard CRUD APIs or static UI.
+  of `2026-12-06`). Never spin up Containers for static UI or for a
+  standard CRUD API in TypeScript, which runs on Workers. A Rust API is different:
+  Containers is its default host. See [Cloudflare Containers](cloudflare-containers.md).
 
 ## Deferred Betas & Explicit Exclusions
 

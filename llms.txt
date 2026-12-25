@@ -1,14 +1,15 @@
 # Stack Blueprint
 
 > Technology decisions, rules, and checks for coding agents. Version 4.1.0
-> (2026-12-25). It covers the frontend stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
+> (2026-12-25). It covers a frontend stack and a Rust stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
-Using the blueprint in a project? Read only the frontend guide first, then open the
+Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.
 
 ## Start here
 
 - [Frontend guide](agents/frontend.md): rules, defaults, versions, and profiles
+- [Rust guide](agents/rust.md): the same for Rust APIs, tools, and libraries
 - [stack.yaml](stack.yaml): versions and install commands, the source of truth
 - [Apply the blueprint](skills/apply-stack-blueprint/SKILL.md): agent skill
 - [Changing this repository](AGENTS.md): for maintainers only
@@ -32,6 +33,7 @@ page for the layer you are changing.
 - [Managed Services (optional)](stack/managed-services.md)
 - [Observability](stack/observability.md)
 - [Production Reliability](stack/reliability.md)
+- [Rust](stack/rust.md)
 - [Frontend Security & Supply Chain](stack/security.md)
 - [State & Data](stack/state-and-data.md)
 - [Styling & Animation](stack/styling.md)
@@ -42,6 +44,7 @@ page for the layer you are changing.
 
 - [Deployment Targets — Overview](targets/TARGETS.md)
 - [Browser Target](targets/browser.md)
+- [Cloudflare Containers (Rust APIs)](targets/cloudflare-containers.md)
 - [Cloudflare Pages Target](targets/cloudflare-pages.md)
 - [Cloudflare Platform Capabilities (optional)](targets/cloudflare-platform-capabilities.md)
 - [Cloudflare Workers Static Assets Target](targets/cloudflare-workers-static-assets.md)
@@ -71,6 +74,8 @@ page for the layer you are changing.
 - [Template: Performance Budgets](templates/performance-budgets.md)
 - [Template: Playwright Configuration](templates/playwright.config.md)
 - [Template: Project Structure](templates/project-structure.md)
+- [Template: Rust API](templates/rust-api.md)
+- [Template: Rust with Postgres](templates/rust-postgres.md)
 - [Template: Tailwind CSS v4](templates/tailwind.config.md)
 - [Template: TypeScript 7 project references](templates/tsconfig.json.md)
 - [Template: Vite 8 configuration](templates/vite.config.md)

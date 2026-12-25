@@ -1,6 +1,6 @@
 # 🏗️ Stack Blueprint
 
-> **The canonical stack reference for AI coding agents.** Frontend today; a Rust backend stack is planned for 4.2.0.
+> **The canonical stack reference for AI coding agents.** It covers a frontend stack and a Rust stack.
 
 Formerly `frontend-stack-blueprint`. Upgrading from 3.x: see [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
 
@@ -16,7 +16,7 @@ A **public repository** that serves as the **single source of truth** for modern
 
 ### ✅ What It IS
 
-- Specification of the recommended stack for new projects: frontend today, Rust backend planned
+- Specification of the recommended stack for new projects: a frontend stack and a Rust stack
 - Prescriptive, versioned documentation optimized for LLMs
 - Architectural principles and quality rules that agents must follow
 - An evolving reference with semantic versioning

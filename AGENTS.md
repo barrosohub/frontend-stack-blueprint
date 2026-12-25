@@ -1,7 +1,8 @@
 # Stack Blueprint: Maintainer Guide
 
 > For agents that change **this repository**. To apply the blueprint in another
-> project, read [agents/frontend.md](agents/frontend.md) instead.
+> project, read [agents/frontend.md](agents/frontend.md) or
+> [agents/rust.md](agents/rust.md) instead.
 
 This repository holds decisions, rules, and checks. It has no application code. The
 rules in `agents/` describe consuming projects, not this one.
@@ -24,6 +25,8 @@ Never edit them by hand.
 
 - `pnpm check` runs everything that works offline. Run it before every commit.
 - `pnpm test:templates` builds a real project from the templates. It needs the network.
+- `pnpm test:rust-templates` does the same for Rust. It needs Rust, cargo-nextest, and
+  cargo-deny, plus Docker and `DATABASE_URL` for the image and the Postgres page.
 - Add a conformance case in `scripts/test-conformance.mjs` for every checker change,
   and a golden scenario in `evals/scenarios.json` when profile selection changes.
 

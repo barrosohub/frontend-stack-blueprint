@@ -8,8 +8,8 @@ tokens: "~3000"
 
 # Stack Blueprint — Complete Manifesto
 
-> This document is the **complete reference** for the frontend stack, the only
-> stack the blueprint covers today. A Rust backend stack is planned for `4.2.0`.
+> This document is the **complete reference** for the frontend stack. The Rust stack
+> has its own page: [Rust](rust.md).
 > It combines all layers into a single document. For individual layers,
 > see the dedicated files in this directory.
 

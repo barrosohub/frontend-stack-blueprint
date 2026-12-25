@@ -51,6 +51,7 @@ export function documentedVersions(stack) {
   })(stack);
   allow("pnpm", stack.tooling.pnpm.current);
   allow("shadcn", stack.ui.shadcn_ui.current);
+  allow("rust", stack.rust.toolchain.current);
 
   const minimums = new Map();
   for (const [name, path] of Object.entries(proseNames)) {
@@ -71,6 +72,18 @@ export function versionDrift(content, { packages, minimums }) {
     if (allowed && !allowed.has(version)) {
       drift.push(
         `${name}@${version} disagrees with stack.yaml (${[...allowed].join(", ")})`,
+      );
+    }
+  }
+
+  // Cargo.toml lines such as `axum = "0.8.9"` or `jiff = { version = "1.1.1" }`.
+  for (const [, name, version] of content.matchAll(
+    /^([a-z][\w-]*) = (?:\{ version = )?"(\d+\.\d+\.\d+)"/gm,
+  )) {
+    const allowed = packages.get(name === "channel" ? "rust" : name);
+    if (allowed && !allowed.has(version)) {
+      drift.push(
+        `${name} = "${version}" disagrees with stack.yaml (${[...allowed].join(", ")})`,
       );
     }
   }

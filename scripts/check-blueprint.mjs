@@ -48,15 +48,18 @@ for (const [path, expected] of versionSurfaces) {
 const agentFiles = [
   "AGENTS.md",
   "agents/frontend.md",
+  "agents/rust.md",
   "llms.txt",
   "llms-full.txt",
 ];
 
-requireText(
-  "AGENTS.md",
-  "(agents/frontend.md)",
-  "pointer to the project guide",
-);
+for (const guide of ["frontend", "rust"]) {
+  requireText(
+    "AGENTS.md",
+    `(agents/${guide}.md)`,
+    `pointer to the ${guide} guide`,
+  );
+}
 
 // CLAUDE.md is a one-line pointer: Claude Code imports AGENTS.md through it.
 if (read("CLAUDE.md").trim() !== "@AGENTS.md") {
@@ -127,9 +130,15 @@ const requiredFiles = [
   "scripts/test-conformance.mjs",
   "scripts/test-machine-contracts.mjs",
   "scripts/test-templates.mjs",
+  "scripts/test-rust-templates.mjs",
+  "stack/rust.md",
+  "targets/cloudflare-containers.md",
+  "templates/rust-api.md",
+  "templates/rust-postgres.md",
   "scripts/test-eslint-preset.mjs",
   "eslint/index.js",
   "skills/apply-stack-blueprint/references/frontend.md",
+  "skills/apply-stack-blueprint/references/rust.md",
   ".github/workflows/blueprint-integrity.yml",
   ".github/dependabot.yml",
   "docs/research/2026-12-stack-refresh.md",

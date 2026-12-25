@@ -57,5 +57,11 @@
     ]
   },
   "required_checks": ["api:integration"],
-  "references": ["docs/adr/0009-rust-stack.md"]
+  "references": [
+    "stack/rust.md",
+    "templates/rust-api.md",
+    "templates/rust-postgres.md",
+    "targets/cloudflare-containers.md",
+    "docs/adr/0009-rust-stack.md"
+  ]
 }

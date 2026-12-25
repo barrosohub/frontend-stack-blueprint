@@ -89,8 +89,9 @@ rather than executable application boilerplate.
 
 - [x] Rust stack profiles
 - [x] Conformance checks that read `Cargo.toml`
-- [ ] Guide, documentation, and templates for standalone APIs
-- [ ] CI that compiles the Rust templates
+- [x] Guide, documentation, and templates for standalone APIs
+- [x] CI that compiles the Rust templates
+- [ ] Golden Rust scenarios answered by real agents
 
 ### v4.3.0 — React and Rust in One Repository
 

@@ -9,13 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Rust profiles:** `rust` is a stack profile for APIs, command-line tools, MCP servers, and libraries, and `rust-api` adds the requirements of an HTTP API ([ADR-035](docs/adr/0009-rust-stack.md)). The guide, documentation, and templates follow before the release.
+- **Rust profiles:** `rust` is a stack profile for APIs, command-line tools, MCP servers, and libraries, and `rust-api` adds the requirements of an HTTP API ([ADR-035](docs/adr/0009-rust-stack.md)).
+- **Rust guide:** `agents/rust.md` has the rules, defaults, versions, and profiles for Rust projects. The installable skill carries a copy.
+- **Rust documentation:** [the Rust stack](stack/rust.md), and [Cloudflare Containers](targets/cloudflare-containers.md) with the limits and cost of running Rust on Cloudflare.
+- **Rust templates:** [an axum API](templates/rust-api.md) with its image, CI, and Cloudflare files, and [Postgres with sqlx](templates/rust-postgres.md). CI builds and runs both.
 - **Cargo in the checker:** it reads `Cargo.toml`, `Cargo.lock`, and `rust-toolchain.toml`, resolves workspaces, and does not need Rust installed. With `--run` it executes the five cargo checks.
 - **Rust versions:** `stack.yaml` (`schema_version` `1.3`) has a `rust` section. A crate below 1.0 needs a recorded reason and a range inside one minor.
 - **Banned crate:** chrono, which is unmaintained (RUSTSEC-2026-0543). Use jiff.
 
 ### Changed
 
+- The ban on Cloudflare Containers for standard CRUD APIs now covers only TypeScript APIs. Containers is the default host of a Rust API.
+- `llms-full.txt` holds both guides.
+- The version drift check also reads crate and toolchain versions in `Cargo.toml` and `rust-toolchain.toml` examples.
 - A project without `package.json` can satisfy `production.script-ci` with a `ci` recipe in a `justfile` or a `Makefile`.
 
 ### Fixed
