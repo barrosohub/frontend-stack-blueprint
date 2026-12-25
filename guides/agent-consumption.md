@@ -1,7 +1,7 @@
 ---
 title: "Agent-Native Consumption"
-version: "4.0.0"
-updated: "2026-12-24"
+version: "4.1.0"
+updated: "2026-12-25"
 tier: 2
 ---
 
@@ -132,7 +132,7 @@ The project guide, `llms.txt`, and `llms-full.txt` are generated. Change
 
 ## Evaluate an Agent
 
-Run `pnpm eval:self-test` to verify the scorer. Supply real agent selections with
-`pnpm eval -- --results <file>` as documented in [`evals/README.md`](../evals/README.md).
+[`evals/README.md`](../evals/README.md) has the results of real agents and explains how to
+run the scenarios in yours. `pnpm eval:self-test` verifies the scorer.
 Golden scenarios are regression tests for the blueprint's interpretation, not a
 substitute for testing code produced by the agent.

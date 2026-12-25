@@ -295,6 +295,9 @@ for (const path of [
   }
 }
 
+// Install commands pin a release tag; it must be the release they are part of.
+const releaseTag = /barrosohub\/stack-blueprint#v(\d+\.\d+\.\d+)/g;
+
 const linkPattern = /\[[^\]]*\]\(([^)]+)\)/g;
 const checkedExtensions = new Set([".md", ".mdc"]);
 
@@ -309,6 +312,12 @@ for (const absolutePath of walk(root)) {
   }
 
   const source = readFileSync(absolutePath, "utf8");
+  for (const [reference, tag] of source.matchAll(releaseTag)) {
+    if (tag !== version)
+      failures.push(
+        `${absolutePath.slice(root.length + 1)}: ${reference} must pin v${version}`,
+      );
+  }
   for (const match of source.matchAll(linkPattern)) {
     const target = match[1].trim().replace(/^<|>$/g, "");
     if (/^(?:https?:|mailto:|#)/i.test(target)) continue;
