@@ -1,6 +1,6 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "blueprint_version": "4.0.0",
   "source": "stack.yaml",
   "foundations": [
@@ -10,23 +10,11 @@
     },
     {
       "id": "foundation.preflight",
-      "rule": "Run Impact Preflight before official CLIs or non-trivial writes."
+      "rule": "Prefer the official CLI when the official docs recommend one. Before you run it, or make any non-trivial write, do an Impact Preflight: list the files it will change, the overwrite risk, and configuration conflicts. If the impact is not trivial, ask first."
     },
     {
       "id": "foundation.scope",
       "rule": "Activate only profiles and capabilities supported by explicit project evidence."
-    },
-    {
-      "id": "foundation.vite-first",
-      "rule": "Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval."
-    },
-    {
-      "id": "foundation.native-speed",
-      "rule": "Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass."
-    },
-    {
-      "id": "foundation.cloudflare-first",
-      "rule": "Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out."
     },
     {
       "id": "foundation.verify",
@@ -73,15 +61,189 @@
       "rule": "Do not infer optional profiles from preference alone."
     },
     {
-      "id": "prohibited.silent-drift",
-      "rule": "Do not edit generated agent blocks manually; regenerate them from this contract."
-    },
-    {
       "id": "prohibited.public-sourcemaps",
       "rule": "Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them."
     }
   ],
+  "rules": [
+    {
+      "id": "frontend.typing",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Write strict TypeScript. Never use `any`; use `unknown` with type guards.",
+      "verified_by": ["eslint"]
+    },
+    {
+      "id": "frontend.feature-modules",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Organize code by feature in `src/features/`, not by file type.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.imports",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Import across folders with the `@/*` alias, never with deep relative paths.",
+      "verified_by": ["eslint"]
+    },
+    {
+      "id": "frontend.logic-in-hooks",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Keep business logic in hooks and plain functions, not in components.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.vite-first",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "frontend.native-speed",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.cloudflare-first",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "frontend.tests",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Write tests for hooks and utilities, and make CI run typecheck, lint, unit tests, and the production build.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "frontend.external-data",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Validate external API data and public environment variables at runtime, and never put a secret in client code.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.async-recovery",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Give every request a timeout and cancellation, and show loading, error, and retry states.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.accessibility",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Meet WCAG 2.2 AA in deployed UI, with automated checks plus manual keyboard, focus, zoom, and screen-reader checks.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "frontend.production",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Before a production release, document browser support, performance budgets (LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75), and a tested rollback.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "frontend.new-packages",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "Ask before you install a package that is not in this guide or the layer pages.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.design-contract",
+      "stack": "frontend",
+      "level": "required",
+      "rule": "If the project has a root `DESIGN.md`, read it before UI work and regenerate its tokens after you change it.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "frontend.package-manager",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.routing",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Routing: TanStack Router. Use React Router for teams that already have it or need SSR.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.state",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "State: TanStack Query for server data and Zustand for shared client state.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.forms",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Forms with two or more fields: React Hook Form with Zod.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.ui",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.styling",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.dates",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Dates: date-fns, with `@date-fns/tz` for time zones.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.data-and-auth",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.services",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.quality-tools",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "frontend.compiler",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "React Compiler: opt in gradually after compatibility checks.",
+      "verified_by": ["review"]
+    }
+  ],
   "references": [
+    "agents/frontend.md",
     "guides/agent-consumption.md",
     "profiles/README.md",
     "schemas/stack.schema.json",

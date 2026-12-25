@@ -1,470 +1,103 @@
 STACK BLUEPRINT v4.0.0 (2026-12-24)
-Applies to ANY frontend project; a Rust backend stack is planned for 4.1.0.
 Repository: https://github.com/barrosohub/stack-blueprint
-Audience: external coding agents consuming this repo as stack reference.
-Local maintenance protocol: .claude/skills/blueprint-maintenance/SKILL.md
+Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
-================================================================================
-STACK
-================================================================================
+# Stack Blueprint: Frontend Guide
 
-LANGUAGE, TOOLING & RUNTIME:
-  TypeScript ≥7 (strict mode, no `any`, use unknown + type guards)
-  React ≥19.2.9 (function product components; class Error Boundaries allowed)
-  pnpm ≥12 (priority package manager)
-  → Pin pnpm 12.29.0; use Corepack only when bundled, otherwise install pnpm explicitly
-  → Use `pnpm add`, `pnpm add -D`, `pnpm exec`, and `pnpm dlx`
-  Node.js 26 LTS default (minimum >=22.22, required by the Vite 8 / React Router 8 baseline)
-  Bun ≥1 (alternative runtime only)
-  → Bun does not replace pnpm as the default package manager
+> Rules for projects that use the Stack Blueprint `4.0.0` (2026-12-24).
+> The project's own instructions and the user's requests come first. When they
+> conflict with this guide, follow them and say so.
 
-ROUTING:
-  TanStack Router ≥1 (default, type-safe routing)
-  React Router ≥8 (alternative, for teams already using it or SSR/Remix)
-  → If not specified by developer, use TanStack Router
-  → If ambiguous, ASK the developer
-
-BUILD & TEST:
-  Vite ≥8 (dev server + production build; Rolldown bundler + Oxc transforms/minifier, Rust)
-  → Vite-First Build Policy (MANDATORY, TOP PRIORITY): Vite is the dev server, build tool, and
-    plugin host for every web UI, desktop renderer (Electron/Tauri), PWA, and Cloudflare frontend
-  → Scaffold with `pnpm create vite@9.4.0 <project> --template react-ts`; React via @vitejs/plugin-react 6 (Oxc)
-  → SSR/SSG only through Vite-based frameworks (React Router 8 framework mode; TanStack Start and Void under evaluation)
-  → NEVER add webpack, Rspack/Rsbuild, Parcel, Create React App, or Next.js without a time-boxed waiver
-  → Native-Speed Tooling Policy: prefer GA Rust/native tooling on the build/test critical path
-    (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12); pre-1.0 tools (Oxfmt, tsrs) and Vite+
-    adoption stay under evaluation until their promotion gates pass
-  Vitest ≥5 (unit + integration testing, ≥5.0.5)
-  Playwright ≥1.61 (critical E2E against production artifact)
-  @axe-core/playwright (automated accessibility smoke)
-  MSW (capability-gated network mocks when APIs are consumed)
-  Husky + lint-staged (optional local feedback; CI is mandatory)
-  ESLint (flat config) + Prettier (formatting)
-  → CI with frozen lockfile is the authoritative protected-branch gate
-
-PRODUCTION RELIABILITY (MANDATORY BY APPLICABLE PROFILE):
-  Core → frozen install + typecheck + lint + unit/integration + production build
-  Deployed UI → critical Playwright journeys + accessibility + target matrix
-  Networked UI → typed env + fetch cancellation/timeout + Zod responses + MSW scenarios
-  Production service → field/lab budgets + preview smoke + release identity + rollback
-  Component platform → isolated interaction + accessibility + visual regression
-  → Default accessibility target: WCAG 2.2 Level AA
-  → Field targets at p75: LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1
-  → Use Baseline Widely Available by default; document actual engines and fallbacks
-  → Test slow, offline, cancelled, unauthorized, rate-limited, 5xx, and malformed data
-  → Storybook is optional for reusable component platforms, never a base dependency
-  → See stack/reliability.md
-
-SECURITY & SUPPLY CHAIN:
-  Validate public config once in src/config/env.ts
-  → Every VITE_* value is client-visible and MUST NOT contain secrets
-  → Commit one lockfile and use pnpm install --frozen-lockfile in CI
-  → Enable Dependabot, Dependency Review, CodeQL, and secret scanning where available
-  → Pin GitHub Actions to verified full commit SHAs with minimum permissions
-  → Roll CSP from report-only to enforced; avoid injection sinks and unsafe eval/inline
-  → Use Trusted Types when the browser matrix supports it
-  → Telemetry requires PII denylist, sampling, consent, retention, and cost ownership
-  → See stack/security.md
-
-API & NETWORK BOUNDARIES (WHEN NETWORKED):
-  Platform fetch is the default; do not add Axios without a concrete unmet requirement
-  → Validate every external response with Zod before domain code
-  → Accept AbortSignal and apply a finite timeout to every request
-  → Normalize cancelled, timeout, network, HTTP, decode, and domain errors
-  → Retry bounded idempotent operations only; TanStack Query normally owns retry
-  → Reuse MSW handlers across integration and deterministic browser scenarios
-  → See stack/api-boundaries.md
-
-UI COMPONENTS (headless):
-  Base UI (default for new shadcn projects)
-  Radix UI and React Aria Components (supported explicit alternatives)
-  Floating UI (tooltip/popover positioning)
-  Embla Carousel (carousels and sliders)
-  cmdk (command palette ⌘K)
-
-UI COMPONENTS (pre-styled, recommended):
-  shadcn/ui (declared Base UI, Radix, or React Aria base; copy-paste not npm)
-  → Suggested by default for 80%+ of projects
-  → Official CLI-First: use `pnpm dlx shadcn@4.24.1 init --base base` for baseline setup
-  → Never manually recreate baseline files generated by the official CLI
-
-FORMS & VALIDATION:
-  React Hook Form (form state management)
-  Zod (schema validation with type inference)
-  @hookform/resolvers/zod (integration bridge)
-  → Required for any form with 2+ fields
-
-DATA ACCESS (OPTIONAL):
-  Prisma ORM ≥7 (recommended when the project needs ORM-backed relational data access)
-  → Pin prisma@^7.10.1 and @prisma/client@^7.10.1 while npm prisma@latest points to 8.0.0-rc
-  → Only use when the project has backend, server-side, or edge runtime
-  → Do not add an ORM to purely static apps
-  → If paired with Cloudflare D1, follow the official Prisma + D1 guide
-  → Do not treat Prisma Migrate as the default D1 workflow
-
-AUTHENTICATION (OPTIONAL):
-  Better Auth ≥1 (recommended when the project needs login/session management)
-  → Requires a server-side runtime and auth handler; not mandatory for public/static apps
-  → Use the React client from `better-auth/react` and `useSession()` for auth session state
-  → Do not mirror auth session or tokens into Zustand
-
-MANAGED SERVICES (OPTIONAL):
-  Neon Postgres (recommended when the project needs managed Postgres)
-  → Use Neon as the default managed Postgres provider
-  → Use **Cloudflare Hyperdrive** whenever Cloudflare Workers connect to Neon/PostgreSQL for global connection pooling and caching
-  → `@neondatabase/serverless` is the preferred direct JS/edge integration outside Hyperdrive
-  Cloudflare D1 (recommended when the project needs Cloudflare-native serverless SQL)
-  → SQLite semantics; not a replacement for Postgres
-  → Only use when Cloudflare worker, function, or edge runtime is in scope
-  Cloudflare R2 (recommended when the project needs object storage)
-  → Use S3-compatible APIs or Cloudflare bindings
-  → Do not add storage credentials directly to client-side code
-  Cloudflare KV (recommended when the project needs key-value storage)
-  → Includes Workers KV Instant (Quicksilver, sub-2ms p99 reads); eventually consistent workloads only
-  → Not a relational or strongly consistent transactional store (use D1 or Durable Objects SQLite)
-  Cloudflare Turnstile (optional bot protection for public forms/auth)
-  → Privacy-first CAPTCHA replacement; always pair frontend widget with server-side siteverify
-  Cloudflare Images & Stream (optional edge media optimization & adaptive video)
-  → Prefer over raw R2 files when media resizing, AVIF/WebP delivery, or video streaming applies
-  Cloudflare AI Gateway (optional model-agnostic BFF/Worker LLM proxy)
-  → Protects provider API keys, adds Auto Router, caching, rate limits, User Insights, and Web Search API
-  Resend (recommended GA default when the project needs transactional or broadcast email)
-  → Use from trusted backend/serverless code, not from presentation components (Cloudflare Email Service remains Public Beta)
-  → Do not add provider SDKs or Cloudflare bindings by default when the project does not need the capability
-
-DATES & TIME:
-  date-fns ≥4.1 (tree-shakable, immutable)
-  @date-fns/tz (timezone via TZDate, built-in since v4)
-  → No Moment.js, no Luxon, no Day.js
-
-STYLING & ANIMATION:
-  Tailwind CSS ≥4 (utility-first CSS)
-  clsx (conditional class concatenation)
-  tailwind-merge (resolves Tailwind class conflicts)
-  → cn() utility required: twMerge(clsx(inputs))
-  Motion (declarative animations and gestures)
-  → Package: motion (successor to framer-motion)
-  → Import: import { motion } from 'motion/react'
-  → No CSS-in-JS ever (no styled-components, no emotion)
-
-DESIGN.md DESIGN CONTRACT (PROVISIONAL, OPTIONAL):
-  Canonical term: DESIGN.md Design Contract
-  Root DESIGN.md carries product visual intent and source token values
-  → Activate only for an explicit brand, multi-screen consistency, or agent-generated UI need
-  → Specification is pre-1.0; pin @google/design.md exactly to 0.5.0
-  → Use the cross-platform `designmd` binary in package scripts
-  → Validate before exporting Tailwind 4 tokens to src/app/design-tokens.css
-  → Never hand-edit generated design-tokens.css or ship the starter template unchanged
-  → When root DESIGN.md exists, read it before creating or restyling UI
-  → See stack/design-system.md for precedence, lifecycle, and CI rules
-
-STATE & DATA:
-  Zustand (client state, lightweight, minimal boilerplate)
-  → Primary client state manager. Battle-tested, ~1KB bundle.
-  → Install: pnpm add zustand
-  → TanStack Store reaching v1 triggers review; it does not automatically replace Zustand.
-  TanStack Query ≥5.60 (server state, cache, fetching)
-  → No Redux, no MobX
-
-CONTENT & EDITING:
-  Lexical (rich text, primary — Meta-backed)
-  ProseMirror (rich text, fallback for complex collab only)
-  Shiki (syntax highlighting with themes)
-
-ADVANCED CAPABILITIES (OPTIONAL — INSTALL ONLY WHEN REQUIRED):
-  Markdown → react-markdown + remark-gfm + rehype-sanitize
-  Data tables → @tanstack/react-table
-  Business charts → Recharts
-  Technical diagrams → Mermaid (strict/sandbox security level)
-  Code editing → CodeMirror 6; keep Shiki for read-only highlighting
-  Terminal → @xterm/xterm in UI + node-pty in trusted host only
-  Collaboration → Yjs for explicit concurrent/offline-first requirements
-  PDF viewing → PDF.js worker path
-  → Activate only the capability the product actually needs
-  → Define security, accessibility, performance, lifecycle, and tests
-  → See stack/advanced-capabilities.md for mandatory boundaries
-
-INTERNATIONALIZATION:
-  Format.js (runtime formatting: numbers, dates, plurals)
-  react-intl (React bindings for Format.js)
-
-OBSERVABILITY:
-  Sentry (recommended when production error operations apply)
-  OpenTelemetry (capability-gated distributed tracing)
-  Statsig (capability-gated feature flags and experimentation)
-  → Do not install all three on project initialization
-  → Every activated tool needs owner, release ID, sampling, privacy, retention, and cost policy
-
-ICONS:
-  Lucide (default — clean, minimal)
-  Phosphor (alternative — flexible, 6 weights)
-  Tabler (alternative — stroke-based, 5400+ icons)
-  Iconoir (alternative — 1,383+ geometric icons / 1,671 SVGs incl. solid variants, MIT; iconoir-react)
-  → If dev doesn't specify, use Lucide
-
-================================================================================
-ARCHITECTURE (MANDATORY — these are RULES, not suggestions)
-================================================================================
-
-1. MODULAR BY FEATURE
-   Structure by feature/domain, NEVER by file type.
-   Each feature: components, hooks, utils, types, tests — co-located.
-   Feature query hooks use shared/api; they never reimplement transport or
-   response validation, nor hand-roll retry/caching (TanStack Query owns both).
-   Reusable query keys live alongside the feature's hooks.
-   shared/ only for code used by 2+ features with a stable responsibility.
-   Barrel files (index.ts) with named exports per module.
-   Path aliases: @/* → src/*. Never ../../../
-
-2. STRONG TYPING
-   strict: true mandatory. No `any` ever → use `unknown` + type guards.
-   Props MUST have explicit interfaces/types.
-   Exported and complex boundaries require explicit types; useful local inference is allowed.
-   Discriminated unions for complex states.
-   Zod for ALL external data validation.
-
-3. COMPOSITION OVER INHERITANCE
-   Components accept children, render props, or slots.
-   Hooks as primary logic reuse mechanism.
-   Configurations externalized (never hardcoded).
-
-4. DRY — Don't Repeat Yourself
-   Extract only after stable shared semantics and change pressure are demonstrated.
-   Business logic NEVER duplicated.
-   Constants and configs in dedicated files.
-   BUT: don't abstract prematurely.
-
-5. KISS — Keep It Simple
-   Simplest solution that solves the problem.
-   Components: single responsibility, max ~150 lines.
-   Functions: single responsibility, max ~30 lines.
-   Self-documenting names.
-
-6. YAGNI — You Aren't Gonna Need It
-   Don't build for the future.
-   Don't add libs "just in case".
-   Don't create abstractions without concrete need.
-   Implement minimum. Refactor when need arises.
-
-7. REACT COMPILER
-   Stable 1.x; enable incrementally after compatibility and performance validation.
-   Preserve measured memoization until adoption is proven.
-   Until adopted: manual memoization only when measurable.
-
-8. VALIDATE BOUNDARIES AT RUNTIME
-   Validate environment configuration once and all external API responses.
-   Keep public browser config separate from trusted server secrets.
-
-9. CONTROL ASYNC LIFECYCLE
-   Cancellation, finite timeout, stale-response protection, bounded safe retries,
-   explicit loading/empty/offline/error states, and useful recovery are required.
-
-10. DECLARE COMPATIBILITY
-   Document browser/runtime support. Use Baseline Widely Available by default.
-   Exceptions require feature detection, progressive enhancement, fallback, and tests.
-
-11. PROVE PRODUCTION READINESS
-   CI, production-artifact E2E, accessibility, performance, security, release identity,
-   rollout, and rollback are evidence, not optional polish.
-
-================================================================================
-UNIVERSAL GOVERNANCE PROTOCOL (TECHNOLOGY-AGNOSTIC)
-================================================================================
-
-1. SINGLE SOURCE OF TRUTH
-   If rules or versions appear in multiple files, one canonical artifact
-   must govern all others. In this repo, use stack.yaml as canonical.
-
-2. NO MULTI-SURFACE DRIFT
-   When changing a rule, update every agent entry point in the same
-   change set. Never leave partial sync.
-
-3. DETERMINISTIC TERMINOLOGY
-   Use one canonical term per concept across all files. Avoid synonyms
-   that can confuse agents and automation.
-
-4. EXPLICIT TEMPORALITY
-   Use concrete versions and dates for temporal claims. Avoid ambiguous
-   "latest/current" language without a timestamp.
-
-5. TRACEABLE DECISIONS
-   Never silently remove consolidated decisions. Deprecate with rationale
-   and migration path.
-
-6. AMBIGUOUS CONTEXT
-   If requirements are conflicting or unclear, ask the developer instead
-   of guessing.
-
-7. OFFICIAL CLI-FIRST
-   If an official CLI exists and official docs recommend it for setup or
-   installation, prefer that CLI over manual scaffolding.
-
-8. IMPACT PREFLIGHT
-   Before running any official CLI, evaluate file changes, overwrite risk,
-   structural conflicts, and config compatibility. If impact is non-trivial
-   or uncertain, ask developer confirmation before running the CLI.
-
-================================================================================
-RULES FOR AGENTS
-================================================================================
-
-1. Structure by features — never components/, hooks/ at root
-2. Type boundaries — explicit types on exported/public boundaries and props; useful local inference is allowed
-3. Extract logic — zero business logic inline in components
-4. **Name with intention** — `useAuthSession` not `useAuth`
-5. **Clean exports** — barrel files with named exports
-6. **Don't install without need** — native JS/TS solves it? Don't add a lib
-7. **No empty abstractions** — no wrappers that only delegate
-8. **Test** — Vitest on every module (hooks and utils at minimum)
-9. **Validate inputs** — external data ALWAYS with Zod
-10. **Handle errors** — Error Boundaries, try/catch, NEVER silent fail
-11. **Use cn()** — always combine Tailwind classes with cn(), never template literals
-12. **Use path aliases** — imports with `@/features/...`, never `../../../`
-13. **Run Production Reliability gate** — execute every check required by the applicable profile
-14. **Resolve conflicts canonically** — if docs conflict, follow stack.yaml and report drift
-15. **Official CLI-First** — use official docs-recommended CLI over manual scaffolding
-16. **Impact Preflight** — evaluate overwrite/structure/config risk before CLI; ask confirmation if risk is non-trivial or uncertain
-17. **Data access when needed** — use Prisma ≥7 for ORM-backed server-side or edge relational data access; do not add ORM to purely static apps
-18. **Authentication when needed** — use Better Auth ≥1; do not add auth by default to projects without login
-19. **Managed services when needed** — use Neon Postgres, Cloudflare D1, Cloudflare R2, Cloudflare KV, and Resend by capability; do not add them by default to every project
-20. **Tooling default** — use pnpm unless the developer explicitly overrides the package manager
-21. **Runtime optionality** — Bun is runtime-only alternative; Node.js remains the default runtime
-22. **Advanced Capabilities only when needed** — never install the optional workbench suite as a blanket dependency set
-23. **Honor DESIGN.md when present** — read the root contract before UI work; update it before intentional token changes and regenerate Tailwind tokens
-24. **Validate boundaries** — typed environment and Zod-validated external responses
-25. **Control async lifecycle** — cancellation, timeout, bounded retry, recovery
-26. **Declare compatibility** — explicit browser/runtime matrix and progressive fallbacks
-27. **Operate releases** — preview smoke, immutable release identity, privacy, rollout, rollback
-28. **Cloudflare-First** — deploy every web front-end to Cloudflare Workers Static Assets by default; other hosts only on explicit request or a recorded Cloudflare non-fit
-29. **Vite-First** — build, dev-serve, and test every web UI with Vite ≥8 + Vitest; no other bundler or non-Vite meta-framework without a recorded waiver
-30. **Native speed** — prefer GA Rust/native tooling; keep pre-1.0 tools under evaluation
-
-================================================================================
-BANNED TECHNOLOGIES
-================================================================================
-
-any (type) → Use unknown + type guards
-redux → Use Zustand
-mobx → Use Zustand
-styled-components → Use Tailwind CSS
-emotion → Use Tailwind CSS
-jest → Use Vitest
-moment → Use date-fns
-dayjs → Use date-fns
-formik → Use React Hook Form + Zod
-yup → Use Zod
-css-in-js (any) → Use Tailwind CSS
-product UI class components → Use functions; class Error Boundaries are permitted
-deep relative imports → Use @/* path aliases
-webpack → Use Vite (Rolldown/Oxc)
-rspack / rsbuild → Use Vite (Rolldown/Oxc)
-parcel → Use Vite (Rolldown/Oxc)
-react-scripts (Create React App) → Use pnpm create vite
-next.js → Use a Vite SPA or Vite-based SSR (React Router 8 framework mode)
-
-================================================================================
-DEPLOYMENT TARGETS (Cloudflare-First Deployment Policy — Cloudflare is the mandatory #1 web target)
-================================================================================
-
-1. ALWAYS start with the stack core
-2. ONLY consult targets/ if the project requires it
-3. Project doesn't specify where it runs → Browser target for the runtime, Cloudflare Workers Static Assets for hosting
-4. Every target inherits the applicable Production Reliability profile
-5. Any web front-end needing hosting → Cloudflare Workers Static Assets (mandatory #1 default; add `@cloudflare/vite-plugin` when a Worker runtime is needed)
-6. Existing Pages project → keep Pages unless migration has an approved runtime benefit; never choose Pages for a new project
-7. Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out
-8. Project asks for desktop/mobile/PWA → consult relevant target
-9. Ambiguous context → ASK the developer. NEVER guess.
-
-BROWSER (default):
-  Baseline Widely Available is the default platform policy.
-  Document actual browser families/versions, mobile/desktop scope, and fallbacks.
-  Test Chromium, Firefox, and WebKit unless the product contract defines another matrix.
-  Require preview smoke, security/cache headers, release identity, and rollback.
-
-CLOUDFLARE WORKERS STATIC ASSETS (mandatory #1 default — Cloudflare-First Deployment Policy):
-  Deploy built frontend output via `wrangler.jsonc` whenever hosting is needed and the provider is unspecified.
-  → Static-only: `pnpm build && pnpm exec wrangler deploy`
-  → With Worker runtime/API: add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA), use `wrangler preview` for branch previews protected by Cloudflare Access, and enable Workers Observability/Traces (OTel)
-  → Workers-only GA extensions (DO SQLite, Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers): see targets/cloudflare-platform-capabilities.md
-  Does not automatically imply D1, KV, R2, or Workers runtime bindings unless product capabilities require them.
-
-CLOUDFLARE PAGES (existing projects only):
-  Legacy only: strictly for maintaining existing Pages projects; never for a new project, even on request (`pnpm dlx wrangler@4 pages deploy dist`).
-
-VERCEL (secondary; never the default):
-  Use only when explicitly requested or when a recorded constraint rules Cloudflare out (same rule for Netlify).
-  Typical CLI path: `pnpm dlx vercel@68`
-
-ELECTRON (desktop — JS-only team, max compatibility):
-  + Electron ≥45 + Forge + electron-updater
-  Renderer stays unprivileged; preload exposes narrow typed APIs; main/utility owns privileged work
-  Terminal: xterm.js in renderer, node-pty only in trusted main/utility process via validated IPC
-  Bundle: 80–150 MB | RAM: 200–300 MB | Startup: 1–2s
-
-TAURI (desktop — lightweight, future mobile):
-  + Tauri ≥2.10 + Rust + Tauri plugins
-  Bundle: 3–10 MB | RAM: 30–40 MB | Startup: <500ms
-
-PWA (web with offline):
-  + vite-plugin-pwa
-
-================================================================================
-QUALITY GATE
-================================================================================
-
-Pre-commit (Husky + lint-staged):
-  *.{ts,tsx} → eslint --fix → prettier --write
-  *.{json,md,css} → prettier --write
-
-Code with lint errors NEVER enters the repo.
-
-Authoritative CI (applicable checks):
-  pnpm install --frozen-lockfile
-  pnpm typecheck
-  pnpm lint
-  pnpm test:unit
-  pnpm build
-  pnpm test:e2e
-
-Protect the default branch with required checks. Preserve useful failure reports
-without secrets. Local hooks do not replace CI.
-
-================================================================================
-cn() UTILITY (required in every project)
-================================================================================
-
-// src/shared/utils/cn.ts
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
-}
-
-================================================================================
-VERSION: 4.0.0 | DATE: 2026-12-24 | SCHEMA: stack.yaml
-================================================================================
-
-<!-- BEGIN GENERATED: AGENT CONTRACT -->
-
-## Agent-Native Contract (generated)
-
-Blueprint `4.0.0`. Canonical machine sources:
-`stack.yaml`, `agent-contract.json`, `schemas/`, and `profiles/`.
-
-Foundations:
+## Before you change anything
 
 - Inspect the consuming repository before proposing dependencies or file changes.
-- Run Impact Preflight before official CLIs or non-trivial writes.
+- Prefer the official CLI when the official docs recommend one. Before you run it, or make any non-trivial write, do an Impact Preflight: list the files it will change, the overwrite risk, and configuration conflicts. If the impact is not trivial, ask first.
 - Activate only profiles and capabilities supported by explicit project evidence.
-- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
-- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
-- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 
-Profile activation:
+## Required
+
+- Write strict TypeScript. Never use `any`; use `unknown` with type guards.
+- Organize code by feature in `src/features/`, not by file type.
+- Import across folders with the `@/*` alias, never with deep relative paths.
+- Keep business logic in hooks and plain functions, not in components.
+- Use Vite >=8 (Rolldown/Oxc) as the dev server, build tool, and plugin host and Vitest as the unit runner for every web UI; never introduce another bundler or a non-Vite meta-framework without a time-boxed waiver that records explicit developer approval.
+- Prefer GA Rust/native-compiled tooling on the build and test critical path; keep pre-1.0 or beta tools under evaluation until their promotion gates pass.
+- Deploy every web front-end to Cloudflare first: Workers Static Assets with Wrangler, plus @cloudflare/vite-plugin when a Worker runtime is needed, is the mandatory top-priority default target; use Cloudflare Pages only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out.
+- Write tests for hooks and utilities, and make CI run typecheck, lint, unit tests, and the production build.
+- Validate external API data and public environment variables at runtime, and never put a secret in client code.
+- Give every request a timeout and cancellation, and show loading, error, and retry states.
+- Meet WCAG 2.2 AA in deployed UI, with automated checks plus manual keyboard, focus, zoom, and screen-reader checks.
+- Before a production release, document browser support, performance budgets (LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75), and a tested rollback.
+- Ask before you install a package that is not in this guide or the layer pages.
+- If the project has a root `DESIGN.md`, read it before UI work and regenerate its tokens after you change it.
+
+## Defaults
+
+Use these in a new project. In an existing project, keep a different choice that
+works and suggest recording it as a decision, instead of migrating without being asked.
+
+- Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.
+- Routing: TanStack Router. Use React Router for teams that already have it or need SSR.
+- State: TanStack Query for server data and Zustand for shared client state.
+- Forms with two or more fields: React Hook Form with Zod.
+- UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
+- Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
+- Dates: date-fns, with `@date-fns/tz` for time zones.
+- Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.
+- Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend.
+- Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.
+- React Compiler: opt in gradually after compatibility checks.
+
+## Never
+
+- Do not install the full catalog by default.
+- Do not place secrets in client-visible environment variables or generated reports.
+- Do not infer optional profiles from preference alone.
+- Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
+- Do not add a banned technology: any (type), redux, mobx, styled-components, emotion, css-in-js (any), jest, moment, dayjs, formik, yup, product UI class components, deep relative imports, webpack, rspack, parcel, create-react-app, next.js.
+
+## Technologies
+
+Install a row only when the project needs it. "Tested" is the version the blueprint
+was verified with, not necessarily the newest one.
+
+| Technology         | Range              | Tested  | When                                | Install                                                                                     |
+| ------------------ | ------------------ | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| TypeScript         | `>=7.0.0 <8.0.0`   | 7.0.2   | Always                              | `@typescript/native@npm:typescript@^7.0.2 typescript@npm:@typescript/typescript6@^6.0.2`    |
+| React              | `>=19.2.9 <20.0.0` | 19.3.1  | Always                              | `react react-dom`                                                                           |
+| Vite               | `>=8.0.0 <9.0.0`   | 8.4.2   | Always                              | `vite`                                                                                      |
+| Vitest             | `>=5.0.5 <6.0.0`   | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom`              |
+| pnpm               | `>=12.0.0 <13.0.0` | 12.29.0 | Always                              |                                                                                             |
+| ESLint             | `>=10.0.0 <11.0.0` | 10.17.0 | Always                              | `eslint @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-react-refresh` |
+| Prettier           | any                | 3.10.2  | Always                              | `prettier`                                                                                  |
+| TanStack Router    | `>=1.0.0 <2.0.0`   | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                                    |
+| React Router       | `>=8.0.0 <9.0.0`   | 8.5.4   | Routing, or SSR                     | `react-router`                                                                              |
+| Playwright         | `>=1.61.0 <2.0.0`  | 1.66.0  | Deployed UI                         | `@playwright/test`                                                                          |
+| axe for Playwright | any                | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                                      |
+| TanStack Query     | `>=5.60.0 <6.0.0`  | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                                      |
+| Zod                | `>=4.0.0 <5.0.0`   | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                                   |
+| MSW                | `>=3.0.0 <4.0.0`   | 3.0.10  | Tests against APIs                  | `msw`                                                                                       |
+| Zustand            | `>=5.0.0 <6.0.0`   | 5.1.0   | Shared client state                 | `zustand`                                                                                   |
+| React Hook Form    | `>=7.55.0 <8.0.0`  | 7.93.0  | Forms                               | `react-hook-form`                                                                           |
+| Base UI            | any                | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                                            |
+| Tailwind CSS       | `>=4.0.0 <5.0.0`   | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                             |
+| Motion             | `>=15.0.0 <16.0.0` | 15.0.2  | Animation                           | `motion`                                                                                    |
+| date-fns           | `>=4.1.0 <5.0.0`   | 4.4.0   | Dates                               | `date-fns`                                                                                  |
+| Lucide             | any                | 1.90.0  | Icons, default                      | `lucide-react`                                                                              |
+| react-intl         | `>=12.0.0 <13.0.0` | 12.2.3  | Translation                         | `react-intl`                                                                                |
+| Lexical            | any                | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                                    |
+| Prisma             | `>=7.0.0 <8.0.0`   | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                                     |
+| Better Auth        | `>=1.0.0 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                               |
+| Sentry             | `>=11.0.0 <12.0.0` | 11.27.0 | Production errors                   | `@sentry/react`                                                                             |
+| Storybook          | `>=11.0.0 <12.0.0` | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                                     |
+| Electron           | `>=45.0.0 <46.0.0` | 45.7.0  | Desktop app                         | `electron`                                                                                  |
+| vite-plugin-pwa    | `>=2.0.0 <3.0.0`   | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                                           |
+
+Details and examples for each layer: https://github.com/barrosohub/stack-blueprint/tree/main/stack
+
+## Profiles
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
 - Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
@@ -472,14 +105,25 @@ Profile activation:
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
 
-Prohibited behavior:
+| Profile                 | Use it when                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `browser-app`           | The project renders an interactive user interface in a browser.                                                                         |
+| `cloudflare-worker-app` | The product deploys static assets or an edge BFF/runtime to Cloudflare Workers.                                                         |
+| `component-platform`    | The repository owns a reusable design system or a large shared component surface.                                                       |
+| `core`                  | Every consuming project.                                                                                                                |
+| `design-system`         | The product activates a root DESIGN.md visual identity and token source.                                                                |
+| `electron-app`          | The product requires Electron desktop APIs or trusted native integrations.                                                              |
+| `frontend`              | The project ships or builds a React user interface. Every UI profile extends it, so select it directly only when no UI profile applies. |
+| `networked-app`         | The frontend consumes HTTP, GraphQL, realtime, or other remote data.                                                                    |
+| `production-service`    | The project is deployed for real users or business operations.                                                                          |
+| `pwa`                   | The product explicitly requires installability, offline behavior, or service-worker caching.                                            |
+| `tauri-app`             | The product requires Tauri native desktop or mobile capabilities with a Rust backend.                                                   |
 
-- Do not install the full catalog by default.
-- Do not place secrets in client-visible environment variables or generated reports.
-- Do not infer optional profiles from preference alone.
-- Do not edit generated agent blocks manually; regenerate them from this contract.
-- Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
+## Check the project
 
-Apply or audit the contract with `skills/apply-stack-blueprint/SKILL.md` and
-`node scripts/check-project-conformance.mjs --project <path> --format json`.
-<!-- END GENERATED: AGENT CONTRACT -->
+```sh
+npx --yes github:barrosohub/stack-blueprint check --project <path>
+```
+
+Add `--run` to also execute the project's typecheck, lint, unit test, and build
+scripts. Without it, the score only shows that files, versions, and scripts exist.

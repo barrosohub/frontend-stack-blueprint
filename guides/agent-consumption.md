@@ -16,7 +16,7 @@ into a project generator.
 1. `stack.yaml` is the version and technology source of truth and validates against
    `schemas/stack.schema.json`.
 2. `agent-contract.json` contains the compact execution and safety rules shared by
-   all agent entry points.
+   all generated agent files, each marked `required` or `default`.
 3. `profiles/*.json` declares evidence expected from different project shapes.
 4. A consuming repository records selected profiles and exceptions in
    `blueprint.config.json`.
@@ -111,13 +111,12 @@ data, or other secrets in a waiver or report.
 
 Use [`skills/apply-stack-blueprint/SKILL.md`](../skills/apply-stack-blueprint/SKILL.md)
 when the client can load repository skills. Otherwise give the agent
-`agent-contract.json`, the selected profiles, and this guide. In both cases the
+[`agents/frontend.md`](../agents/frontend.md), the selected profiles, and this page. In both cases the
 agent must inspect first, present Impact Preflight, preserve project-local rules,
 apply only authorized changes, and rerun both project checks and conformance.
 
-Generated sections in the four agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`) are owned by
-`agent-contract.json`. Update the contract and run `pnpm generate:agents`; do not
-edit those blocks by hand.
+The project guide, `llms.txt`, and `llms-full.txt` are generated. Change
+`stack.yaml`, `agent-contract.json`, or `profiles/`, and run `pnpm generate:agents`.
 
 ## Evaluate an Agent
 

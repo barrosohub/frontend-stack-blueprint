@@ -76,7 +76,7 @@ portable, and usable in private repositories without uploading source or metadat
 - Agents receive a deterministic path from context to profiles, plan, changes, and
   verification.
 - Optional capabilities stay explicit and reviewable.
-- Four generated entry points share a generated source (`CLAUDE.md` imports `AGENTS.md`) instead of copy-pasted policy.
+- Generated guides share one source instead of copy-pasted policy. Until ADR-033 (`2026-12-24`), four entry points shared only a generated block.
 - Consumers can audit adoption incrementally with owned, expiring exceptions.
 - Golden scenarios make interpretation regressions visible.
 

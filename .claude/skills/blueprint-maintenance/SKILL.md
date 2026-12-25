@@ -10,7 +10,7 @@ compatibility: Designed for Claude Code, VSCode Copilot, Codex, and Antigravity.
 license: MIT
 metadata:
   author: barrosohub
-  version: "1.4"
+  version: "1.5"
   scope: internal
 ---
 
@@ -32,7 +32,7 @@ These invariants apply regardless of framework, language, or tooling:
 
 1. **Single source of truth** — every project must define one canonical artifact
    for versions/rules (manifest/config/spec) and all other docs derive from it.
-2. **No multi-surface drift** — if a rule exists in multiple entry points, all
+2. **No multi-surface drift** — if a rule exists in more than one file, all
    must be updated in the same change set.
 3. **Deterministic terminology** — one canonical term per concept; avoid synonyms
    that can confuse agents and automation.
@@ -106,7 +106,6 @@ Before editing, ALWAYS:
 | Electron             | https://github.com/electron/electron/releases                                       |
 | Tauri                | https://github.com/tauri-apps/tauri/releases                                        |
 | Sentry               | https://github.com/getsentry/sentry-javascript/releases                             |
-| Cursor rules         | https://docs.cursor.com/context/rules                                               |
 | Claude Code          | https://docs.anthropic.com/en/docs/claude-code                                      |
 | Copilot instructions | https://docs.github.com/en/copilot                                                  |
 | react-markdown       | https://github.com/remarkjs/react-markdown                                          |
@@ -131,11 +130,9 @@ Before editing, ALWAYS:
 2. Check breaking changes between current → new
 3. Update stack.yaml (single source of truth for versions)
 4. Update stack/<layer>.md where the tech is documented
-5. Update llms-full.txt if version is mentioned there
-6. Update CHANGELOG.md with the bump
-7. Do NOT touch entry points (AGENTS.md, .cursor/rules/*.mdc, llms*.txt) for patch versions
-   unless the version is explicitly shown there
-8. Verify: grep -r "old_version" . to catch any missed references
+5. Update CHANGELOG.md with the bump
+6. Run pnpm generate:agents, then pnpm check, which reports documents that still
+   show the old version
 ```
 
 ### B. Add New Technology (MINOR)
@@ -156,8 +153,8 @@ Before editing, ALWAYS:
      consuming product with a visual identity may activate it at repository root
    - Update stack.yaml with install commands
    - Update stack/STACK.md manifesto table
-   - Update ALL entry points: AGENTS.md, .cursor/rules/*.mdc, llms.txt,
-     llms-full.txt (CLAUDE.md only imports AGENTS.md; never add rules to it)
+   - Add or update its rule in agent-contract.json, add it to the technology list in
+     scripts/generate-agent-entrypoints.mjs, and run pnpm generate:agents
 
 3. Version:
    - Bump MINOR in stack.yaml blueprint_version
@@ -178,7 +175,7 @@ Before editing, ALWAYS:
 
 2. Move tech from stack files to backlog/deprecated.md
 3. Add migration guidance to guides/migration-paths.md
-4. Update ALL entry points and stack.yaml
+4. Update stack.yaml and agent-contract.json, then run pnpm generate:agents
 5. Bump MAJOR version
 6. Update CHANGELOG.md with full explanation
 
@@ -193,7 +190,7 @@ NEVER silently remove a technology. Always leave a trail.
 3. Must NOT contradict existing principles without explicit note
 4. Bump MAJOR version
 5. Update stack/architecture.md
-6. Update ALL entry points that reference the principle
+6. Update its rule in agent-contract.json, then run pnpm generate:agents
 ```
 
 ---
@@ -208,11 +205,9 @@ ALWAYS check:
 □ stack/STACK.md                (full manifesto)
 □ stack/<specific-layer>.md     (detail file)
 
-THEN sync entry points:
-□ AGENTS.md                     (Canonical root entry point; Claude Code imports it via CLAUDE.md `@AGENTS.md`)
-□ .cursor/rules/*.mdc           (Cursor IDE)
-□ llms.txt                      (index)
-□ llms-full.txt                 (complete single-file)
+□ agent-contract.json           (rules, each `required` or `default`)
+
+THEN run pnpm generate:agents, which writes agents/*.md, llms.txt, and llms-full.txt.
 
 IF version changed:
 □ CHANGELOG.md
@@ -230,10 +225,10 @@ IF technology added/removed:
 When `stack.yaml`, project profiles, or agent policy changes:
 
 1. Update the corresponding schema and `agent-contract.json`.
-2. Regenerate all four bounded entry-point blocks with `pnpm generate:agents`.
+2. Regenerate the agent files with `pnpm generate:agents`.
 3. Validate the consumer skill with the skill validator.
 4. Add or update a golden scenario when profile or capability selection changes.
-5. Run `pnpm check`; never edit a generated agent block directly.
+5. Run `pnpm check`; never edit a generated file directly.
 
 Run the automated integrity gate first:
 
@@ -241,25 +236,21 @@ Run the automated integrity gate first:
 pnpm check
 ```
 
-It validates schemas, generated entry-point parity, the conformance fixture, eval
-self-tests, release markers, banned-list parity, required canonical files, and
-local Markdown links. The following manual checks remain useful for reviewing the
+It validates schemas, generated files, the conformance fixture, eval self-tests,
+release markers, documented versions, required canonical files, and local Markdown
+links. The following manual checks remain useful for reviewing the
 semantic intent of a change:
 
-Run these checks whenever stack rules, versions, or entry points changed:
+Run these checks whenever stack rules, versions, or agent files changed:
 
 ```
 1. Version parity:
    rg -n 'blueprint_version|^version: "'
 
-2. Canonical rule parity across entry points:
-   rg -n 'motion/react|@date-fns/tz|TanStack Store replaces Zustand|deep relative imports|CSS-in-JS'
+2. Rule parity: compare the changed rule in agent-contract.json with stack/STACK.md
+   and the layer page
 
-3. Banned list parity:
-   Compare stack.yaml banned entries with AGENTS.md /
-   .cursor/rules/*.mdc / llms-full.txt
-
-4. Automated integrity, schemas, generated parity, conformance fixture, and evals:
+3. Automated integrity, schemas, generated parity, conformance fixture, and evals:
    pnpm check
 ```
 
@@ -286,8 +277,8 @@ removed previously. In this case you MUST:
 2. **Never remove a banned technology** from `backlog/deprecated.md`
    without MAJOR version bump and explicit RFC
 3. **Never change `stack.yaml` schema** without updating this skill
-4. **Never edit only one entry point** — if AGENTS.md changes, ALL
-   entry points must be checked for consistency
+4. **Never edit a generated file** — `agents/*.md`, `llms.txt`, and
+   `llms-full.txt` come from `pnpm generate:agents`
 5. **Never use cached/memorized versions** — always verify against
    official release pages before claiming a version number
 6. **Never merge changes that break the tiered structure** (Tier 0-4)

@@ -78,13 +78,20 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v4.1.0 — Rust Backend
+### v4.1.0 — Usable by Any Agent
+
+- [x] Checker that runs without a clone, separates evidence from execution, and accepts permanent decisions
+- [x] Project guides generated from one source, apart from the maintainer guide (`ADR-033`)
+- [ ] Code rules as an ESLint configuration, and an installable skill
+- [ ] Golden scenarios run in real agents, with published results
+
+### v4.2.0 — Rust Backend
 
 - [ ] Rust stack profiles, documentation, and templates for standalone APIs
 - [ ] Conformance checks that read `Cargo.toml`
 - [ ] CI that compiles the Rust templates
 
-### v4.2.0 — React and Rust in One Repository
+### v4.3.0 — React and Rust in One Repository
 
 - [ ] `apps/web` and `apps/api` layout with a committed OpenAPI contract checked in CI
 

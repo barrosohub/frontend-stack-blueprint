@@ -1,6 +1,6 @@
 # 🏗️ Stack Blueprint
 
-> **The canonical stack reference for AI coding agents.** Frontend today; a Rust backend stack is planned for 4.1.0.
+> **The canonical stack reference for AI coding agents.** Frontend today; a Rust backend stack is planned for 4.2.0.
 
 Formerly `frontend-stack-blueprint`. Upgrading from 3.x: see [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
 
@@ -84,39 +84,40 @@ A **public repository** that serves as the **single source of truth** for modern
 
 ## For AI Agents
 
-This repository provides a canonical `AGENTS.md` plus a small set of generated entry points:
+| File                                                                             | Read it to                                        |
+| -------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [`agents/frontend.md`](agents/frontend.md)                                       | Follow the blueprint in a frontend project        |
+| [`skills/apply-stack-blueprint/SKILL.md`](skills/apply-stack-blueprint/SKILL.md) | Inspect a project, plan changes, and verify them  |
+| [`stack.yaml`](stack.yaml)                                                       | Get versions and install commands as data         |
+| [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt)                      | Browse the index, or load every guide as one file |
+| [`AGENTS.md`](AGENTS.md)                                                         | Change this repository (maintainers only)         |
 
-| File                                                                     | Agent                      | Purpose                                              |
-| ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------- |
-| [`AGENTS.md`](AGENTS.md)                                                 | Universal (canonical root) | AGENTS.md standard; Copilot, Codex, Cursor, and more |
-| [`CLAUDE.md`](CLAUDE.md)                                                 | Claude Code                | One-line `@AGENTS.md` import                         |
-| [`.cursor/rules/stack-blueprint.mdc`](.cursor/rules/stack-blueprint.mdc) | Cursor IDE                 | Cursor rules (modern format)                         |
-| [`llms.txt`](llms.txt)                                                   | Any LLM                    | Structured index                                     |
-| [`llms-full.txt`](llms-full.txt)                                         | Any LLM                    | Complete stack in one file                           |
-| [`stack.yaml`](stack.yaml)                                               | Tooling                    | Machine-readable manifest                            |
-
-The agent-native contract is not a project generator. It adds validated schemas,
-capability profiles, a consumer skill, conformance reports, and golden evals so an
-agent can apply this contextual guide without guessing or blanket-installing the
-catalog. Start with [`guides/agent-consumption.md`](guides/agent-consumption.md).
+The guides and both `llms` files are generated from `stack.yaml`,
+`agent-contract.json`, and `profiles/`, so they cannot disagree.
 
 ### How to Use in Your Project
 
-**Claude Code** — Add to your project's `CLAUDE.md`:
+**Check a project.** It needs no clone and no configuration beyond
+`blueprint.config.json`:
+
+```sh
+npx --yes github:barrosohub/stack-blueprint check --project .
+```
+
+**Give the rules to your agent.** Claude Code can import the guide from a local clone in
+`CLAUDE.md`:
 
 ```
-@../stack-blueprint/AGENTS.md
+@../stack-blueprint/agents/frontend.md
 ```
 
-This repository's own `CLAUDE.md` is the one-line `@AGENTS.md` import, which keeps older Claude Code sessions working.
+For Codex, Cursor, Copilot, opencode, and other tools that read `AGENTS.md`, add a line to
+your project's `AGENTS.md` that tells the agent to read
+`https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/agents/frontend.md`
+before it changes dependencies, configuration, or project structure.
 
-**GitHub Copilot, Codex, and other AGENTS.md readers** — They read the root `AGENTS.md` automatically.
-
-**Cursor** — The repo includes `.cursor/rules/*.mdc`, which Cursor auto-reads from `.cursor/rules/`, and also reads `AGENTS.md`.
-
-**Any Agent** — Point the agent to `llms-full.txt` for complete context, or load
-[`skills/apply-stack-blueprint/SKILL.md`](skills/apply-stack-blueprint/SKILL.md)
-to inspect a project, select profiles, and verify conformance.
+See [Agent-Native Consumption](guides/agent-consumption.md) for profiles, decisions, and
+waivers.
 
 ### Agent Installation Policy
 
@@ -146,8 +147,9 @@ not required dependencies.
 stack-blueprint/
 │
 ├── 📋 Entry Points (Tier 0)
-│   ├── AGENTS.md (canonical) / CLAUDE.md (@AGENTS.md) / .cursor/rules/*.mdc
-│   ├── llms.txt / llms-full.txt
+│   ├── agents/frontend.md               Generated guide for projects
+│   ├── llms.txt / llms-full.txt         Generated index and full text
+│   ├── AGENTS.md / CLAUDE.md            For maintainers of this repository
 │   ├── stack.yaml / agent-contract.json
 │   └── schemas/ / profiles/ / blueprint.config.example.json
 │
@@ -234,9 +236,8 @@ See [`CHANGELOG.md`](CHANGELOG.md) for history.
 
 See [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for guidelines on proposing additions, removals, and upgrades.
 
-> **⚠️ Note on entry point sync:** Multiple files duplicate stack rules
-> (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`). When
-> updating rules, ensure all entry points are updated consistently.
+> **Note:** `agents/`, `llms.txt`, and `llms-full.txt` are generated. Change the source
+> and run `pnpm generate:agents`; see [`AGENTS.md`](AGENTS.md).
 
 ---
 

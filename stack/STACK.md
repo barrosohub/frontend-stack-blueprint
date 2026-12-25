@@ -9,7 +9,7 @@ tokens: "~3000"
 # Stack Blueprint — Complete Manifesto
 
 > This document is the **complete reference** for the frontend stack, the only
-> stack the blueprint covers today. A Rust backend stack is planned for `4.1.0`.
+> stack the blueprint covers today. A Rust backend stack is planned for `4.2.0`.
 > It combines all layers into a single document. For individual layers,
 > see the dedicated files in this directory.
 
@@ -170,7 +170,7 @@ Each layer has its own document:
 ## Agent-Native Consumption Contract
 
 - `stack.yaml` and its JSON Schema define the canonical machine-readable stack.
-- `agent-contract.json` generates the shared block in all four generated agent entry points (`AGENTS.md`, `.cursor/rules/*.mdc`, `llms.txt`, `llms-full.txt`); `CLAUDE.md` imports `AGENTS.md`.
+- `agent-contract.json` holds every rule as `required` or `default`. The project guide in `agents/`, `llms.txt`, and `llms-full.txt` are generated from it, `stack.yaml`, and `profiles/`.
 - `core` applies to every project and is language-neutral. A stack profile (`frontend`) holds the technology baseline, and every UI profile extends it. Optional profiles activate only from explicit evidence.
 - Consumers record profiles, permanent decisions, and expiring waivers in `blueprint.config.json`.
 - The local checker reports file, package, script, and evidence conformance as JSON
