@@ -95,6 +95,12 @@ proved, never for input or I/O.
   deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] }]
   ```
 
+## Security
+
+`unsafe` is forbidden and cargo-deny covers known advisories, but neither sees a missing
+authorization check. Follow the [security review guide](../guides/security-review.md) when a
+change touches login, permissions, uploads, secrets, payments, or personal data.
+
 ## Hosting
 
 Cloudflare Containers is the default, and the same image runs on your own server. Read

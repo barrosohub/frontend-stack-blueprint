@@ -65,6 +65,9 @@ jobs:
       - name: Build and check a project from the templates
         run: pnpm test:templates
 
+      - name: Run the scripts of the security review template
+        run: pnpm test:security-template
+
   rust-templates:
     runs-on: ubuntu-latest
     timeout-minutes: 30

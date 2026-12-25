@@ -807,6 +807,22 @@ try {
     1,
     finding("production.script-ci", "pass"),
   );
+  // A missing threat model is a warning, and an empty file is not a threat model.
+  checkRust(
+    "threat-model",
+    all(
+      production,
+      write("THREAT-MODEL.md", "## Principals\n\n- P1 Visitor\n"),
+    ),
+    1,
+    /"id": "production\.threat-model",\s*"severity": "warning",\s*"status": "pass"/,
+  );
+  checkRust(
+    "threat-model-empty",
+    all(production, write("THREAT-MODEL.md", "# Threat model\n")),
+    1,
+    /"id": "production\.threat-model",\s*"severity": "warning",\s*"status": "fail"/,
+  );
   checkRust(
     "ci-recipe-placeholder",
     all(

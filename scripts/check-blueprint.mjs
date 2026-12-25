@@ -131,6 +131,11 @@ const requiredFiles = [
   "scripts/test-machine-contracts.mjs",
   "scripts/test-templates.mjs",
   "scripts/test-rust-templates.mjs",
+  "scripts/test-security-template.mjs",
+  "guides/security-review.md",
+  "templates/threat-model.md",
+  "templates/security-review-ci.md",
+  "docs/adr/0010-security-review.md",
   "stack/rust.md",
   "targets/cloudflare-containers.md",
   "templates/rust-api.md",
@@ -286,7 +291,7 @@ for (const relPath of staleScanFiles) {
     for (const line of lines) {
       if (
         /\bnpm install\b/.test(line) &&
-        !/\bnpm install (?:--global|-g) pnpm@/.test(line)
+        !/\bnpm install (?:--global|-g) \S+@\d/.test(line)
       ) {
         failures.push(
           `${relPath}: legacy npm install command (${line.trim()})`,
@@ -312,6 +317,22 @@ for (const path of [
 
 // Install commands pin a release tag; it must be the release they are part of.
 const releaseTag = /barrosohub\/stack-blueprint#v(\d+\.\d+\.\d+)/g;
+
+// The security skill runs with the agent's permissions, so documents name one commit.
+const { source: reviewSkill, commit: reviewCommit } =
+  YAML.parse(stackYaml).security.review_skill;
+for (const path of [
+  "guides/security-review.md",
+  "templates/security-review-ci.md",
+]) {
+  const commits = read(path)
+    .split("\n")
+    .filter((line) => line.includes(reviewSkill) || /^\s+ref: /.test(line))
+    .flatMap((line) => line.match(/\b[0-9a-f]{40}\b/g) ?? []);
+  if (commits.length === 0 || commits.some((sha) => sha !== reviewCommit)) {
+    failures.push(`${path}: must pin ${reviewSkill} to ${reviewCommit}`);
+  }
+}
 
 const linkPattern = /\[[^\]]*\]\(([^)]+)\)/g;
 const checkedExtensions = new Set([".md", ".mdc"]);

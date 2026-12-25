@@ -171,6 +171,12 @@ security:
     note: "All VITE_* values are client-visible and must never contain secrets."
   supply_chain:
     requirements: "single lockfile, frozen CI install, Dependabot, Dependency Review, CodeQL, secret scanning, minimum permissions, Actions pinned to full commit SHAs"
+  review_skill:
+    name: "security-audit"
+    source: "cloudflare/security-audit-skill"
+    commit: "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
+    evaluated: "2026-12-25"
+    note: "Agent skill, MIT. Pinned to a commit that was read; see guides/security-review.md before moving it."
   browser:
     requirements: "CSP rollout, avoid injection sinks, sanitize untrusted rich content, Trusted Types when compatible"
 
