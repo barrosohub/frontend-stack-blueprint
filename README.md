@@ -1,258 +1,197 @@
-# 🏗️ Stack Blueprint
+<div align="center">
 
-> **The canonical stack reference for AI coding agents.** It covers a frontend stack and a Rust stack.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
+  <img alt="Stack Blueprint" src="assets/brand/logo-light.svg" height="72">
+</picture>
 
-Formerly `frontend-stack-blueprint`. Upgrading from 3.x: see [Blueprint 3.4 → 4.0](guides/migration-paths.md#blueprint-34--40).
+<h3>One tested stack that your coding agent can read, apply, and check.</h3>
 
-[![Version](https://img.shields.io/badge/version-4.2.0-blue.svg)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![LLM-Friendly](https://img.shields.io/badge/LLM-friendly-purple.svg)](llms.txt)
+<p>
+  Decisions, versions, and rules for <strong>frontend</strong> and <strong>Rust</strong> projects.<br>
+  Your agent follows them, and one command shows whether the project does.
+</p>
 
----
+<p>
+  <a href="CHANGELOG.md"><img alt="Version 4.2.0" src="https://img.shields.io/badge/version-4.2.0-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="#the-stacks"><img alt="Stacks: frontend and Rust" src="https://img.shields.io/badge/Stacks-Frontend%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
+</p>
 
-## What Is This?
+<p>
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#the-stacks">The stacks</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#profiles">Profiles</a> &nbsp;·&nbsp;
+  <a href="#documentation">Documentation</a> &nbsp;·&nbsp;
+  <a href="#contributing">Contributing</a>
+</p>
 
-A **public repository** that serves as the **single source of truth** for modern technology decisions. Designed from the ground up to be **read and applied by AI coding agents** (Claude Code, GitHub Copilot, Codex, Cursor, Gemini) when bootstrapping or contributing to **any new project it covers**.
-
-### ✅ What It IS
-
-- Specification of the recommended stack for new projects: a frontend stack and a Rust stack
-- Prescriptive, versioned documentation optimized for LLMs
-- Architectural principles and quality rules that agents must follow
-- An evolving reference with semantic versioning
-
-### ❌ What It Is NOT
-
-- Not a boilerplate/template with executable code
-- Not specific to web OR desktop — the frontend stack covers both and more
-- Not documentation for any single technology
-
----
-
-## The Frontend Stack at a Glance
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│                       STACK BLUEPRINT                        │
-├──────────────────────────────────────────────────────────────┤
-│                                                              │
-│  LANGUAGE       TypeScript ≥7 (strict, no `any`)            │
-│  UI FRAMEWORK   React ≥19.2.9                               │
-│  ROUTING        TanStack Router ≥1 (default)                │
-│                 React Router ≥8 (alternative)                │
-│  TOOLING        pnpm ≥12 · Node 26 LTS · Bun alt            │
-│  BUILD          Vite ≥8 · Rolldown/Oxc (mandatory, top)     │
-│  TEST           Vitest ≥5 · Playwright ≥1.61                │
-│  QUALITY        CI merge gate · Husky · ESLint · Prettier   │
-│  RELIABILITY    WCAG 2.2 AA · Web Vitals · rollback         │
-│  SECURITY       typed env · supply chain · CSP              │
-│                                                              │
-│  COMPONENTS     Base UI · Radix/React Aria alt · Embla       │
-│  UI PRE-STYLED  shadcn/ui (explicit base)                    │
-│  STYLING        Tailwind CSS ≥4 + clsx + tailwind-merge      │
-│  ANIMATION      Motion (`import from 'motion/react'`)        │
-│  DESIGN (opt)   DESIGN.md contract (alpha, provisional)      │
-│                                                              │
-│  FORMS          React Hook Form + Zod                        │
-│  DATA ACCESS    Prisma ≥7 (optional, pinned v7)              │
-│  AUTH (opt)     Better Auth ≥1                               │
-│  MANAGED (opt)  Neon Postgres · Cloudflare D1/R2/KV          │
-│                 Hyperdrive · Turnstile · Images/Stream       │
-│                 Cloudflare AI Gateway · Resend               │
-│  DATES          date-fns ≥4.1 (+@date-fns/tz)               │
-│  STATE          Zustand                                      │
-│  SERVER STATE   TanStack Query ≥5.60                         │
-│                                                              │
-│  RICH TEXT      Lexical (primary) · ProseMirror (fallback)   │
-│  SYNTAX         Shiki                                        │
-│  ADVANCED (opt) Markdown · Tables · Charts · Mermaid         │
-│                 CodeMirror · Terminal · Yjs · PDF.js         │
-│  I18N           Format.js + react-intl                       │
-│                                                              │
-│  OBSERVABILITY  Sentry · OTel · CF Web Analytics · Statsig   │
-│  ICONS          Lucide (default) | Phosphor | Tabler         │
-│                 Iconoir (alternative)                        │
-│                                                              │
-├──────────────────────────────────────────────────────────────┤
-│  DEPLOY #1      Cloudflare Workers Static Assets (mandatory) │
-│  TARGETS (opt)  Browser · Workers Platform · Pages (existing)│
-│                 Vercel (on request) · Electron · Tauri · PWA │
-└──────────────────────────────────────────────────────────────┘
-```
+</div>
 
 ---
 
-## For AI Agents
+Ask a coding agent to start a project and it picks libraries from memory: some old, some abandoned, and different each time. Stack Blueprint gives it one set of choices that were already made and tested together.
 
-| File                                                                             | Read it to                                        |
-| -------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [`agents/frontend.md`](agents/frontend.md)                                       | Follow the blueprint in a frontend project        |
-| [`skills/apply-stack-blueprint/SKILL.md`](skills/apply-stack-blueprint/SKILL.md) | Inspect a project, plan changes, and verify them  |
-| [`stack.yaml`](stack.yaml)                                                       | Get versions and install commands as data         |
-| [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt)                      | Browse the index, or load every guide as one file |
-| [`AGENTS.md`](AGENTS.md)                                                         | Change this repository (maintainers only)         |
+- **Decided.** One default for each job, with [the reason written down](DECISIONS.md) and a list of what not to use.
+- **Current.** Versions live in one file, [`stack.yaml`](stack.yaml), with the range that is supported and the version that was tested.
+- **Checkable.** A command compares your project with the rules and points to the evidence for each one.
+- **Flexible.** Your project's own instructions come first. You can record a permanent decision or a temporary exception.
 
-The guides and both `llms` files are generated from `stack.yaml`,
-`agent-contract.json`, and `profiles/`, so they cannot disagree.
+It is not a boilerplate: there is no app to clone. It works in new projects and in ones you already have.
 
-### How to Use in Your Project
+## Quick start
 
-**Check a project.** It needs no clone and no configuration beyond
-`blueprint.config.json`:
+### 1. Give it to your agent
 
-```sh
-npx --yes github:barrosohub/stack-blueprint check --project .
-```
-
-**Install the skill.** It lets your agent inspect the project, plan changes, and verify
-them. The installer asks which agents to install it for:
+Install the skill. The installer asks which agents you use:
 
 ```sh
 npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint
 ```
 
-**Enforce the code rules.** The [ESLint template](templates/eslint.config.md) includes
-`stack-blueprint/eslint`, which rejects deep relative imports, banned packages, class
-components, and unvalidated environment variables.
+Then ask for what you want, for example:
 
-**Give the rules to your agent.** Claude Code can import the guide from a local clone in
-`CLAUDE.md`:
+> Use the Stack Blueprint to start a dashboard with login. Show me the plan before you change anything.
 
-```
-@../stack-blueprint/agents/frontend.md
-```
+<details>
+<summary><strong>Prefer not to install a skill?</strong> Add one line to your project's <code>AGENTS.md</code></summary>
 
-For Codex, Cursor, Copilot, opencode, and other tools that read `AGENTS.md`, add a line to
-your project's `AGENTS.md` that tells the agent to read
-`https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/agents/frontend.md`
-before it changes dependencies, configuration, or project structure.
+<br>
 
-See [Agent-Native Consumption](guides/agent-consumption.md) for profiles, decisions, and
-waivers.
-
-### Agent Installation Policy
-
-- **Official CLI-First:** if official docs recommend a CLI, agents must
-  prefer that CLI over manual scaffolding.
-- **Impact Preflight:** before any official CLI execution, agents must
-  evaluate file changes, overwrite risk, structural conflicts, and config
-  compatibility.
-- If impact is non-trivial or uncertain, agents must ask for developer
-  confirmation before running the CLI.
-
----
-
-## Visual Prototyping (Optional)
-
-Start from an approved visual reference or a product brief. Use the
-[visual prototyping workflow](stack/design-system.md#from-visual-reference-to-implementation)
-to compare directions, capture the decisions in `DESIGN.md`, and validate a real
-UI slice. Image generators and prototyping tools are interchangeable aids,
-not required dependencies.
-
----
-
-## Documentation Structure
-
-```
-stack-blueprint/
-│
-├── 📋 Entry Points (Tier 0)
-│   ├── agents/frontend.md               Generated guide for projects
-│   ├── llms.txt / llms-full.txt         Generated index and full text
-│   ├── AGENTS.md / CLAUDE.md            For maintainers of this repository
-│   ├── stack.yaml / agent-contract.json
-│   └── schemas/ / profiles/ / blueprint.config.example.json
-│
-├── 🤖 Agent Execution
-│   ├── skills/apply-stack-blueprint/     Consumer workflow, installable
-│   ├── eslint/                          ESLint preset for projects
-│   ├── scripts/check-project-conformance.mjs
-│   ├── scripts/generate-agent-entrypoints.mjs
-│   └── evals/                           Golden scenarios and scorer
-│
-├── 📦 stack/ (Tier 1 — The Stack)
-│   ├── STACK.md          Full manifesto
-│   ├── architecture.md   Mandatory principles
-│   ├── core.md           TypeScript, React, Routing
-│   ├── tooling.md        pnpm, Node.js, Bun
-│   ├── build-and-test.md Vite-First, Native-Speed, Vitest, Quality
-│   ├── reliability.md    Production Definition of Done
-│   ├── security.md       Environment, browser, supply chain
-│   ├── api-boundaries.md Fetch, validation, cancellation, MSW
-│   ├── ui.md             Base UI, Radix, React Aria, shadcn/ui
-│   ├── forms.md          RHF + Zod
-│   ├── data-access.md    Data Access (optional)
-│   ├── auth.md           Better Auth (optional)
-│   ├── managed-services.md Managed Services (optional)
-│   ├── styling.md        Tailwind, Motion
-│   ├── design-system.md  DESIGN.md visual contract (optional)
-│   ├── state-and-data.md Zustand + TanStack Query
-│   ├── dates.md          date-fns
-│   ├── content.md        Lexical, ProseMirror, Shiki
-│   ├── advanced-capabilities.md Capability-gated workbench surfaces
-│   ├── i18n.md           Format.js
-│   ├── observability.md  Sentry, OTel, Statsig
-│   └── icons.md          Lucide, Phosphor, Tabler, Iconoir
-│
-├── 🎯 targets/ (Tier 2 — Optional)
-│   ├── browser.md / cloudflare-workers-static-assets.md
-│   ├── cloudflare-platform-capabilities.md
-│   ├── cloudflare-pages.md / vercel.md
-│   └── electron.md / tauri.md / pwa.md
-│
-├── 📖 guides/ (Tier 2)
-│   ├── new-project-setup.md
-│   ├── package-versions.md
-│   ├── project-structure.md
-│   ├── agent-consumption.md
-│   └── migration-paths.md
-│
-├── 🔧 templates/ (Tier 2)
-│   ├── tsconfig / vite / vitest / Playwright / CI / wrangler configs
-│   ├── env / API boundary / performance budgets
-│   ├── Dependabot supply-chain updates
-│   ├── cn-utility.md / zod-form-example.md
-│   └── DESIGN.example.md
-│
-├── 💡 rationale/ (Tier 3 — Why Each Choice)
-│   ├── why-pnpm.md / why-bun-runtime.md
-│   ├── cloudflare-pages-vs-vercel.md
-│   ├── why-prisma.md / why-cloudflare-d1.md / why-cloudflare-kv.md
-│   ├── why-neon.md / why-cloudflare-r2.md / why-resend.md
-│   ├── why-advanced-capabilities.md
-│   ├── why-design-md.md
-│   ├── why-production-reliability.md
-│   ├── why-agent-native-contracts.md
-│   └── why-*.md files for every technology
-│
-└── 🔮 backlog/ (Tier 4 — Evolution)
-    ├── ROADMAP.md / under-evaluation.md / deprecated.md
+```md
+Before you change dependencies, configuration, or project structure, read
+https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/agents/frontend.md
 ```
 
----
+For a Rust project, use `agents/rust.md` at the end of the address.
 
-## Versioning
+Codex, Cursor, Copilot, opencode, and Claude Code (v2.1.277 or later) read `AGENTS.md`. If your project also has a `CLAUDE.md`, add the line `@AGENTS.md` to it, because Claude Code then reads only that file by default.
 
-| Type      | Bump  | Examples                                      |
-| --------- | ----- | --------------------------------------------- |
-| **MAJOR** | X.0.0 | Swap core tech (React → other), new principle |
-| **MINOR** | 1.X.0 | New lib, new target, new category             |
-| **PATCH** | 1.0.X | Version bump, docs fix                        |
+</details>
 
-See [`CHANGELOG.md`](CHANGELOG.md) for history.
+### 2. Choose what applies to your project
 
----
+Create `blueprint.config.json` in the project, with the [profiles](#profiles) that describe it. The skill can do this for you:
+
+```json
+{
+  "blueprint_version": "4.2.0",
+  "profiles": ["browser-app", "production-service"]
+}
+```
+
+### 3. Check the project
+
+You need Node.js, but no clone:
+
+```sh
+npx --yes github:barrosohub/stack-blueprint check --project .
+```
+
+This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:
+
+```text
+- Status: PASS
+- Evidence score: 100% (files, versions, and scripts that exist)
+- Profiles: core, frontend, browser-app, cloudflare-worker-app, production-service, design-system
+- Findings: 33 passed, 0 failed, 0 waived, 2 decided, 1 warnings
+```
+
+The score shows that files, versions, and scripts exist, not that they work. Add `--run` to also run the project's own checks, only in projects you trust.
+
+## The stacks
+
+You install only what your project needs. Optional items stay out until something asks for them.
+
+### Frontend
+
+| Job             | Default                                                                                     | Also supported                          |
+| --------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Language and UI | [TypeScript ≥7, React ≥19.2.9](stack/core.md)                                               |                                         |
+| Build and tests | [Vite ≥8, Vitest ≥5, Playwright ≥1.61](stack/build-and-test.md)                             |                                         |
+| Packages        | [pnpm ≥12 on Node 26 LTS](stack/tooling.md)                                                 | Bun runtime                             |
+| Routing         | [TanStack Router ≥1](stack/core.md)                                                         | React Router ≥8                         |
+| Components      | [shadcn/ui on Base UI](stack/ui.md)                                                         | Radix, React Aria                       |
+| Styling         | [Tailwind CSS ≥4, Motion](stack/styling.md)                                                 |                                         |
+| Data and state  | [TanStack Query ≥5.60, Zustand](stack/state-and-data.md)                                    |                                         |
+| Forms           | [React Hook Form, Zod](stack/forms.md)                                                      |                                         |
+| Hosting         | [Cloudflare Workers Static Assets](targets/cloudflare-workers-static-assets.md)             | [Vercel, on request](targets/vercel.md) |
+| Desktop and PWA | Optional: [Electron](targets/electron.md), [Tauri](targets/tauri.md), [PWA](targets/pwa.md) |                                         |
+
+Also covered: [login](stack/auth.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
+
+### Rust
+
+For APIs, command-line tools, MCP servers, and libraries.
+
+| Job          | Default                                                   | Also supported       |
+| ------------ | --------------------------------------------------------- | -------------------- |
+| HTTP         | axum with tower-http, on tokio                            | actix-web, Loco      |
+| Database     | sqlx with Postgres or SQLite                              | SeaORM               |
+| API contract | OpenAPI generated with utoipa                             |                      |
+| Login        | axum-login with tower-sessions                            |                      |
+| Dates        | jiff                                                      |                      |
+| Checks       | rustfmt, clippy, cargo-nextest, cargo-deny                |                      |
+| Hosting      | [Cloudflare Containers](targets/cloudflare-containers.md) | Workers, your server |
+
+See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md).
+
+## How it works
+
+| Step           | What happens                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Read**    | The agent reads a short guide, for [frontend](agents/frontend.md) or [Rust](agents/rust.md). Each rule is marked as required or a default. |
+| **2. Inspect** | It looks at your project and picks only the profiles that the project shows it needs.                                                      |
+| **3. Plan**    | It lists the files it will change and the risks, and asks you first when the impact is not trivial.                                        |
+| **4. Check**   | It runs your project's checks and the blueprint's checker, and reports what passed and what did not.                                       |
+
+The guides are generated from the same data that the checker reads, so they cannot disagree. We also [test the blueprint in real agents](evals/README.md#results) and publish the answers, including the ones that went wrong.
+
+For code rules that a linter can prove, the [ESLint preset](templates/eslint.config.md) rejects banned packages, deep relative imports, class components, and environment variables that nobody validated.
+
+## Profiles
+
+A profile is a set of requirements for one kind of project. `core` always applies, and the others add to it.
+
+| Your project                              | Profile                     |
+| ----------------------------------------- | --------------------------- |
+| Runs in the browser                       | `browser-app`               |
+| Calls an API                              | `networked-app`             |
+| Runs on Cloudflare Workers                | `cloudflare-worker-app`     |
+| Works offline or can be installed         | `pwa`                       |
+| Is a desktop app                          | `electron-app`, `tauri-app` |
+| Is a component library                    | `component-platform`        |
+| Has a visual contract in `DESIGN.md`      | `design-system`             |
+| Is a Rust API                             | `rust-api`                  |
+| Is a Rust tool, MCP server, or library    | `rust`                      |
+| Is another kind of React and Vite project | `frontend`                  |
+| Has real users                            | `production-service`        |
+
+If a requirement does not fit, record a decision (permanent) or a waiver (with an expiry date). See [how to use both](guides/agent-consumption.md#decisions).
+
+## Documentation
+
+| I want to                           | Read                                                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Start a project                     | [New project setup](guides/new-project-setup.md)                                               |
+| Copy a configuration that works     | [Templates](templates/)                                                                        |
+| Know why something was chosen       | [Decisions](DECISIONS.md) and [rationale](rationale/)                                          |
+| Use the checker in CI or a monorepo | [Agent-native consumption](guides/agent-consumption.md)                                        |
+| Review a change for security        | [Security review](guides/security-review.md)                                                   |
+| Upgrade from an older version       | [Migration paths](guides/migration-paths.md)                                                   |
+| Load everything into a model        | [`llms.txt`](llms.txt) (index) or [`llms-full.txt`](llms-full.txt) (both guides)               |
+| See what comes next                 | [Roadmap](backlog/ROADMAP.md) and [technologies under evaluation](backlog/under-evaluation.md) |
+
+This project was formerly `frontend-stack-blueprint`. If you use 3.x, see [how to upgrade to 4.0](guides/migration-paths.md#blueprint-34--40).
 
 ## Contributing
 
-See [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for guidelines on proposing additions, removals, and upgrades.
+Suggestions to add, remove, or upgrade a technology are welcome, with evidence. Start with the [contributing guide](.github/CONTRIBUTING.md). To change this repository, read [`AGENTS.md`](AGENTS.md) and run `pnpm check` before you commit.
 
-> **Note:** `agents/`, `llms.txt`, and `llms-full.txt` are generated. Change the source
-> and run `pnpm generate:agents`; see [`AGENTS.md`](AGENTS.md).
-
----
+Versions follow [Semantic Versioning](https://semver.org): replacing a core technology is a major version, and a new option is a minor one. Every change is in the [changelog](CHANGELOG.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+[MIT](LICENSE)

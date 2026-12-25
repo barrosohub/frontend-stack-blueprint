@@ -37,7 +37,7 @@ if (version !== packageVersion || version !== contractVersion) {
 }
 
 const versionSurfaces = [
-  ["README.md", `version-${version}-blue.svg`],
+  ["README.md", `version-${version}-2563EB`],
   ["backlog/ROADMAP.md", `## Current: v${version} (${updated})`],
 ];
 
@@ -61,11 +61,11 @@ for (const guide of ["frontend", "rust"]) {
   );
 }
 
-// CLAUDE.md is a one-line pointer: Claude Code imports AGENTS.md through it.
-if (read("CLAUDE.md").trim() !== "@AGENTS.md") {
-  failures.push("CLAUDE.md: must contain only the `@AGENTS.md` import");
-}
+// AGENTS.md is the only root entry point. By default, Claude Code reads it only when
+// no CLAUDE.md exists, so a new CLAUDE.md would hide it.
 for (const removed of [
+  "CLAUDE.md",
+  ".claude/CLAUDE.md",
   ".cursorrules",
   ".github/copilot-instructions.md",
   ".cursor/rules/stack-blueprint.mdc",
@@ -155,7 +155,8 @@ const requiredFiles = [
   "docs/adr/0007-generated-guides-and-rule-levels.md",
   "docs/adr/0008-eslint-preset-and-installable-skill.md",
   "docs/adr/0009-rust-stack.md",
-  "CLAUDE.md",
+  "docs/adr/0010-security-review.md",
+  "docs/adr/0011-agents-md-only.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];
 
