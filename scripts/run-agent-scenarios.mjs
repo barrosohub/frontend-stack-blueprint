@@ -96,7 +96,9 @@ const agents = {
       events.some(
         ({ step_update: step }) =>
           step?.state === "DONE" &&
-          step.tool_info?.parameters?.Path?.endsWith("references/frontend.md"),
+          /references\/(frontend|rust)\.md$/.test(
+            step.tool_info?.parameters?.Path,
+          ),
       ),
   },
   // Repository skills need a permanent trust entry, so hermes reads the files instead.
