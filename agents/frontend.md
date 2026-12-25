@@ -98,8 +98,8 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Profiles
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
-- Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies.
-- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated.
+- Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
 

@@ -4,7 +4,7 @@
 
 Stack Blueprint 4.0 (formerly Frontend Stack Blueprint) is a
 documentation-and-contract repository, not an application starter. It covers the
-frontend stack; a Rust backend stack is planned for 4.2.0. `stack.yaml` and `agent-contract.json` are canonical machine
+frontend stack and a Rust stack for APIs, tools, and libraries. `stack.yaml` and `agent-contract.json` are canonical machine
 surfaces; the generated agent files must remain synchronized.
 
 ## Active Decisions
@@ -18,8 +18,8 @@ surfaces; the generated agent files must remain synchronized.
   and ESLint 10 form the baseline toolchain.
 - Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
-  reason in `stack.yaml` and a range inside one minor. The guide and templates are still
-  to come in 4.2.0.
+  reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
+  default host. CI compiles and runs the templates (`pnpm test:rust-templates`).
 - Rules have a level: **required**, or **default**, which an existing project may replace with a recorded decision.
 - Vite-First Build Policy (ADR-030): Vite ≥8 (Rolldown + Oxc) + Vitest is the
   mandatory, top-priority build foundation; webpack, Rspack/Rsbuild, Parcel,

@@ -124,5 +124,5 @@
     "rust:doctest",
     "rust:deny"
   ],
-  "references": ["docs/adr/0009-rust-stack.md"]
+  "references": ["stack/rust.md", "docs/adr/0009-rust-stack.md"]
 }

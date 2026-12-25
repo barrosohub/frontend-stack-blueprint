@@ -35,7 +35,7 @@ function at(path) {
 }
 
 // Technology, stack.yaml path, and when it applies. Versions come from the path.
-const technologies = [
+const frontendTechnologies = [
   ["TypeScript", "core.typescript", "Always"],
   ["React", "core.react", "Always"],
   ["Vite", "build.vite", "Always"],
@@ -66,6 +66,43 @@ const technologies = [
   ["Electron", "targets.electron", "Desktop app"],
   ["vite-plugin-pwa", "targets.pwa", "Installable or offline app"],
 ];
+
+const rustTechnologies = [
+  ["Rust", "rust.toolchain", "Always"],
+  ...["crates", "tools"].flatMap((group) =>
+    Object.entries(stack.rust[group]).map(([name, { role, status }]) => [
+      name,
+      `rust.${group}.${name}`,
+      status === "default" ? role : `${role} (${status})`,
+    ]),
+  ),
+];
+
+// What differs between the guides besides rules, versions, and profiles.
+const guides = {
+  frontend: {
+    title: "Stack Blueprint: Frontend Guide",
+    technologies: frontendTechnologies,
+    bans: stack.banned.filter(({ crates }) => !crates),
+    details: `Details and examples for each layer: ${repository}/tree/main/stack`,
+    run: `Add \`--run\` to also execute the project's typecheck, lint, unit test, and build
+scripts. Without it, the score only shows that files, versions, and scripts exist.`,
+  },
+  rust: {
+    title: "Stack Blueprint: Rust Guide",
+    technologies: rustTechnologies,
+    bans: stack.banned.filter(({ crates }) => crates),
+    details: `Add a crate with \`cargo add\` and a tool with \`cargo install\`. Crates marked
+"alternative" or "optional" replace a default; do not add them next to it.
+
+- Reasons and examples: ${repository}/blob/main/stack/rust.md
+- A complete API to start from: ${repository}/blob/main/templates/rust-api.md
+- Hosting and its limits: ${repository}/blob/main/targets/cloudflare-containers.md`,
+    run: `The checker needs Node.js, but not Rust. Add \`--run\` to also execute formatting,
+clippy, the tests, and cargo-deny. Without it, the score only shows that files, versions,
+and commands exist.`,
+  },
+};
 
 function table(headers, rows) {
   const line = (cells) => `| ${cells.join(" | ")} |`;
@@ -106,7 +143,8 @@ function rulesFor(stackId, level) {
   );
 }
 
-function guide(stackId, title) {
+function guide(stackId) {
+  const { title, technologies, bans, details, run } = guides[stackId];
   return `# ${title}
 
 > Rules for projects that use the Stack Blueprint \`${stack.blueprint_version}\` (${stack.updated}).
@@ -131,10 +169,7 @@ ${bullets(rulesFor(stackId, "default"))}
 ## Never
 
 ${bullets(contract.prohibited)}
-- Do not add a banned technology: ${stack.banned
-    .filter(({ crates }) => !crates)
-    .map(({ name }) => name)
-    .join(", ")}.
+- Do not add a banned technology: ${bans.map(({ name }) => name).join(", ")}.
 
 ## Technologies
 
@@ -155,7 +190,7 @@ ${table(
   }),
 )}
 
-Details and examples for each layer: ${repository}/tree/main/stack
+${details}
 
 ## Profiles
 
@@ -175,8 +210,7 @@ ${table(
 npx --yes github:barrosohub/stack-blueprint check --project <path>
 \`\`\`
 
-Add \`--run\` to also execute the project's typecheck, lint, unit test, and build
-scripts. Without it, the score only shows that files, versions, and scripts exist.
+${run}
 `;
 }
 
@@ -194,36 +228,38 @@ function titles(directory, skip = []) {
     .join("\n");
 }
 
-const frontend = guide("frontend", "Stack Blueprint: Frontend Guide");
+const generated = Object.keys(guides).map((id) => [id, guide(id)]);
 
 const outputs = new Map([
-  ["agents/frontend.md", `<!-- ${notice} -->\n\n${frontend}`],
-  // A copy, because an installed skill has only the files in its own folder.
-  [
-    "skills/apply-stack-blueprint/references/frontend.md",
-    `<!-- ${notice} -->\n\n${frontend}`,
-  ],
+  // The copy exists because an installed skill has only the files in its own folder.
+  ...generated.flatMap(([id, text]) =>
+    ["agents", "skills/apply-stack-blueprint/references"].map((directory) => [
+      `${directory}/${id}.md`,
+      `<!-- ${notice} -->\n\n${text}`,
+    ]),
+  ),
   [
     "llms-full.txt",
     `STACK BLUEPRINT v${stack.blueprint_version} (${stack.updated})
 Repository: ${repository}
 ${notice}
 
-${frontend}`,
+${generated.map(([, text]) => text).join("\n")}`,
   ],
   [
     "llms.txt",
     `# Stack Blueprint
 
 > Technology decisions, rules, and checks for coding agents. Version ${stack.blueprint_version}
-> (${stack.updated}). It covers the frontend stack. ${notice}
+> (${stack.updated}). It covers a frontend stack and a Rust stack. ${notice}
 
-Using the blueprint in a project? Read only the frontend guide first, then open the
+Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.
 
 ## Start here
 
 - [Frontend guide](agents/frontend.md): rules, defaults, versions, and profiles
+- [Rust guide](agents/rust.md): the same for Rust APIs, tools, and libraries
 - [stack.yaml](stack.yaml): versions and install commands, the source of truth
 - [Apply the blueprint](skills/apply-stack-blueprint/SKILL.md): agent skill
 - [Changing this repository](AGENTS.md): for maintainers only

@@ -32,11 +32,11 @@
     },
     {
       "id": "activation.stack",
-      "rule": "Every project resolves to at least one stack profile. `frontend` (TypeScript, React, Vite, Vitest) is the only one today, and every UI profile already extends it; select it directly only when no UI profile applies."
+      "rule": "Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies."
     },
     {
       "id": "activation.optional",
-      "rule": "Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, and design-system profiles are capability-gated."
+      "rule": "Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated."
     },
     {
       "id": "activation.design",
@@ -240,10 +240,144 @@
       "level": "default",
       "rule": "React Compiler: opt in gradually after compatibility checks.",
       "verified_by": ["review"]
+    },
+    {
+      "id": "rust.toolchain",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Pin an exact Rust version in `rust-toolchain.toml`, use edition 2024 in every crate, commit `Cargo.lock`, and build with `--locked`.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "rust.unsafe",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Forbid `unsafe` in the `[lints]` table of every crate. A crate that cannot avoid it needs a recorded exception.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "rust.checks",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Make CI run `cargo fmt --check`, clippy with `-D warnings`, cargo-nextest, the documentation tests, and cargo-deny.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "rust.tests",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Test each feature through its public interface. For an API, send requests to the router and check the status and the body.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "rust.structure",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Organize code in modules by feature. Keep one crate until a second binary or shared code needs a workspace, and keep `main.rs` to startup and shutdown.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.errors",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Return errors instead of panicking: no `unwrap`, `expect`, or `panic!` in code that handles a request. Use `thiserror` for errors that callers match on and `anyhow` for context.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.error-responses",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Answer with a stable error code and a safe message. Log the cause, and never send it to the client.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.external-data",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Read configuration once at startup and stop when it is invalid. Deserialize input into types, validate it, and never build SQL by joining strings.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.limits",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Give every incoming request and every outgoing call a timeout, limit body sizes, and finish open requests on `SIGTERM`.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.async",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Do not block the async runtime: use `spawn_blocking` for slow synchronous work, and do not hold a standard-library lock across an `.await`.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.sessions",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Keep login sessions in `HttpOnly`, `Secure`, `SameSite` cookies. Never give the browser a token that it must store.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.new-crates",
+      "stack": "rust",
+      "level": "required",
+      "rule": "Ask before you add a crate that is not in this guide. Accept one below 1.0 only with a recorded reason and a range inside one minor.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "rust.http",
+      "stack": "rust",
+      "level": "default",
+      "rule": "HTTP: axum with tower-http. actix-web is a supported alternative, and Loco suits a full-stack application.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "rust.data",
+      "stack": "rust",
+      "level": "default",
+      "rule": "Relational data: sqlx with Postgres or SQLite and compile-time checked queries. SeaORM is the alternative when the team wants an ORM.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.dates",
+      "stack": "rust",
+      "level": "default",
+      "rule": "Dates: jiff, with `jiff-sqlx` in queries.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.openapi",
+      "stack": "rust",
+      "level": "default",
+      "rule": "API contract: generate OpenAPI from the code with utoipa, commit the file, and make CI fail when it is stale.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.login",
+      "stack": "rust",
+      "level": "default",
+      "rule": "Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.logs",
+      "stack": "rust",
+      "level": "default",
+      "rule": "Logs: `tracing`, as JSON in production, without secrets or personal data.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.hosting",
+      "stack": "rust",
+      "level": "default",
+      "rule": "Hosting: Cloudflare Containers. Workers suits a small API whose crates compile to WebAssembly, and your own server is approved without an exception.",
+      "verified_by": ["review"]
     }
   ],
   "references": [
     "agents/frontend.md",
+    "agents/rust.md",
     "guides/agent-consumption.md",
     "profiles/README.md",
     "schemas/stack.schema.json",

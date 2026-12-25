@@ -830,7 +830,7 @@ try {
       `No stack profile selected; add one of: ${stackIds.join(", ")}`,
     );
   }
-  const waivers = withCurrentIds(config.waivers, profileCatalog);
+  const waivers = withCurrentIds(config.waivers ?? [], profileCatalog);
   const decisions = withCurrentIds(config.decisions ?? [], profileCatalog);
   const exceptionIds = [...waivers, ...decisions].map(({ id }) => id);
   if (new Set(exceptionIds).size !== exceptionIds.length) {

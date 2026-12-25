@@ -785,7 +785,23 @@ rust:
       current: "4.1.0"
       evaluated: "2026-12-25"
       install: "openidconnect@4"
-      note: "It brings chrono as an indirect dependency."
+      note: "It brings chrono and rsa (RUSTSEC-2023-0071), so cargo-deny needs the two exceptions in stack/rust.md. Signing with an RSA key is affected; verifying is not."
+    tower:
+      role: "Calls the axum router from tests"
+      status: "default"
+      min: ">=0.5.0 <0.6.0"
+      current: "0.5.3"
+      evaluated: "2026-12-25"
+      install: "tower@0.5 --dev --features util"
+      pre_1_0: "axum is built on it, so it is already in the dependency tree."
+    http-body-util:
+      role: "Reads response bodies in tests"
+      status: "default"
+      min: ">=0.1.0 <0.2.0"
+      current: "0.1.5"
+      evaluated: "2026-12-25"
+      install: "http-body-util@0.1 --dev"
+      pre_1_0: "The hyper team's companion to http-body, already in the axum dependency tree."
   tools:
     cargo-nextest:
       role: "Test runner; doctests still need cargo test --doc"
@@ -803,6 +819,14 @@ rust:
       evaluated: "2026-12-25"
       install: "cargo-deny@0.22 --locked"
       pre_1_0: "One policy file covers all four checks; a tool, so it never ships in the binary."
+    sqlx-cli:
+      role: "Migrations, and query data for builds without a database"
+      status: "default"
+      min: ">=0.9.0 <0.10.0"
+      current: "0.9.1"
+      evaluated: "2026-12-25"
+      install: "sqlx-cli@0.9 --locked"
+      pre_1_0: "The command-line tool of sqlx; keep it on the same minor."
 
 banned:
   - { name: "any (type)", reason: "Use unknown + type guards" }

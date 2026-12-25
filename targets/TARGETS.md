@@ -1,7 +1,7 @@
 ---
 title: "Deployment Targets — Overview"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.2.0"
+updated: "2026-12-25"
 tier: 2
 ---
 
@@ -24,7 +24,8 @@ hosting, or packaging, attach a **deployment target**.
 6. Existing Pages project MAY stay on Pages; do not force a migration without a runtime benefit, and never choose Pages for a new project
 7. Vercel, Netlify, or any other host ONLY on explicit developer request or a recorded constraint that rules Cloudflare out
 8. Project asks for desktop/mobile/PWA → consult relevant target
-9. Ambiguous context → ASK the developer. NEVER guess.
+9. Rust API needs hosting → use Cloudflare Containers; Workers for a small API whose crates compile to WebAssembly; the project's own server needs no exception
+10. Ambiguous context → ASK the developer. NEVER guess.
 ```
 
 ## Available Targets
@@ -34,6 +35,7 @@ hosting, or packaging, attach a **deployment target**.
 | **Browser** (default)                | Every web project                                              | + Baseline policy, browser matrix, preview/smoke/rollback                |
 | **Cloudflare Workers Static Assets** | ⭐ Every web frontend (mandatory #1 default)                   | + Static assets, Wrangler, optional `@cloudflare/vite-plugin` & previews |
 | **Cloudflare Platform Capabilities** | Cloudflare Workers requiring edge runtime/AI/realtime bindings | + DO SQLite, Queues, Workflows, AI, Realtime, Browser Run, Containers    |
+| **Cloudflare Containers**            | A Rust API (default host)                                      | + Dockerfile, Worker in front, Wrangler                                  |
 | **Cloudflare Pages**                 | Existing Pages projects only                                   | + Pages hosting, Wrangler CLI                                            |
 | **Vercel**                           | Explicit request or recorded Cloudflare non-fit only           | + Vercel platform, optional Vercel CLI                                   |
 | **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥45, Forge 8, electron-updater                                |
@@ -80,6 +82,7 @@ this comparison and **ask the developer**.
 - [Browser](browser.md)
 - [Cloudflare Workers Static Assets](cloudflare-workers-static-assets.md)
 - [Cloudflare Platform Capabilities (Workers-only GA)](cloudflare-platform-capabilities.md)
+- [Cloudflare Containers](cloudflare-containers.md)
 - [Cloudflare Pages](cloudflare-pages.md)
 - [Vercel](vercel.md)
 - [Electron](electron.md)

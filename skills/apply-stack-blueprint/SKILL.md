@@ -10,8 +10,10 @@ user instructions and explicit product requirements authoritative.
 
 This skill works on its own, without a clone of the blueprint:
 
-- [references/frontend.md](references/frontend.md) has the rules, defaults, versions,
-  bans, and profiles. Read it before step 3.
+- The reference for the project's stack has the rules, defaults, versions, bans, and
+  profiles. Read it before step 3:
+  [references/frontend.md](references/frontend.md) for a web or desktop UI,
+  [references/rust.md](references/rust.md) for a Rust API, tool, or library.
 - The checker runs with `npx`. It needs Node.js 22.22 or later and network access.
 - Details and templates for one layer are at
   <https://github.com/barrosohub/stack-blueprint>, in `stack/` and `templates/`. Open
@@ -20,11 +22,12 @@ This skill works on its own, without a clone of the blueprint:
 ## Workflow
 
 1. Inspect the target repository without writing. Read its agent instructions,
-   package manifest, lockfile, build and test configs, CI, targets, and product docs.
+   manifest (`package.json` or `Cargo.toml`), lockfile, build and test configs, CI,
+   targets, and product docs.
 2. If the project has no supported stack, say so and stop instead of forcing one.
 3. Select profiles from the "Profiles" table in the reference. `core` is implicit, and
-   every UI profile already includes `frontend`; list `frontend` only when no UI
-   profile applies. Activate an optional profile only when product requirements or
+   every UI profile already includes `frontend`, and `rust-api` includes `rust`; list a
+   stack profile only when no such profile applies. Activate an optional profile only when product requirements or
    repository evidence support it. Ask first when an ambiguous profile would change
    the architecture or the installed capabilities.
 4. Write the selection to `blueprint.config.json`, in the format below. If creating the
@@ -45,7 +48,7 @@ This skill works on its own, without a clone of the blueprint:
 8. Run the project's own typecheck, lint, unit, build, browser, security,
    accessibility, and release checks that apply.
 9. Run the checker again with `--run`, which also executes the project's typecheck,
-   lint, unit test, and build scripts. Use it only on a project you trust. An evidence
+   lint, unit test, and build scripts, or the cargo checks in a Rust project. Use it only on a project you trust. An evidence
    score without executed checks does not prove that the project works.
 
 ## Configuration Format

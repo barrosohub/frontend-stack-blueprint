@@ -1,0 +1,118 @@
+<!-- Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents. -->
+
+# Stack Blueprint: Rust Guide
+
+> Rules for projects that use the Stack Blueprint `4.1.0` (2026-12-25).
+> The project's own instructions and the user's requests come first. When they
+> conflict with this guide, follow them and say so.
+
+## Before you change anything
+
+- Inspect the consuming repository before proposing dependencies or file changes.
+- Prefer the official CLI when the official docs recommend one. Before you run it, or make any non-trivial write, do an Impact Preflight: list the files it will change, the overwrite risk, and configuration conflicts. If the impact is not trivial, ask first.
+- Activate only profiles and capabilities supported by explicit project evidence.
+- Run the applicable project checks and the conformance checker after changes.
+- Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
+
+## Required
+
+- Pin an exact Rust version in `rust-toolchain.toml`, use edition 2024 in every crate, commit `Cargo.lock`, and build with `--locked`.
+- Forbid `unsafe` in the `[lints]` table of every crate. A crate that cannot avoid it needs a recorded exception.
+- Make CI run `cargo fmt --check`, clippy with `-D warnings`, cargo-nextest, the documentation tests, and cargo-deny.
+- Test each feature through its public interface. For an API, send requests to the router and check the status and the body.
+- Organize code in modules by feature. Keep one crate until a second binary or shared code needs a workspace, and keep `main.rs` to startup and shutdown.
+- Return errors instead of panicking: no `unwrap`, `expect`, or `panic!` in code that handles a request. Use `thiserror` for errors that callers match on and `anyhow` for context.
+- Answer with a stable error code and a safe message. Log the cause, and never send it to the client.
+- Read configuration once at startup and stop when it is invalid. Deserialize input into types, validate it, and never build SQL by joining strings.
+- Give every incoming request and every outgoing call a timeout, limit body sizes, and finish open requests on `SIGTERM`.
+- Do not block the async runtime: use `spawn_blocking` for slow synchronous work, and do not hold a standard-library lock across an `.await`.
+- Keep login sessions in `HttpOnly`, `Secure`, `SameSite` cookies. Never give the browser a token that it must store.
+- Ask before you add a crate that is not in this guide. Accept one below 1.0 only with a recorded reason and a range inside one minor.
+
+## Defaults
+
+Use these in a new project. In an existing project, keep a different choice that
+works and suggest recording it as a decision, instead of migrating without being asked.
+
+- HTTP: axum with tower-http. actix-web is a supported alternative, and Loco suits a full-stack application.
+- Relational data: sqlx with Postgres or SQLite and compile-time checked queries. SeaORM is the alternative when the team wants an ORM.
+- Dates: jiff, with `jiff-sqlx` in queries.
+- API contract: generate OpenAPI from the code with utoipa, commit the file, and make CI fail when it is stale.
+- Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.
+- Logs: `tracing`, as JSON in production, without secrets or personal data.
+- Hosting: Cloudflare Containers. Workers suits a small API whose crates compile to WebAssembly, and your own server is approved without an exception.
+
+## Never
+
+- Do not install the full catalog by default.
+- Do not place secrets in client-visible environment variables or generated reports.
+- Do not infer optional profiles from preference alone.
+- Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
+- Do not add a banned technology: chrono.
+
+## Technologies
+
+Install a row only when the project needs it. "Tested" is the version the blueprint
+was verified with, not necessarily the newest one.
+
+| Technology                | Range              | Tested  | When                                                     | Install                                             |
+| ------------------------- | ------------------ | ------- | -------------------------------------------------------- | --------------------------------------------------- |
+| Rust                      | `>=1.94.0 <2.0.0`  | 1.101.0 | Always                                                   |                                                     |
+| axum                      | `>=0.8.0 <0.9.0`   | 0.8.9   | HTTP framework                                           | `axum@0.8`                                          |
+| actix-web                 | `>=4.18.2 <5.0.0`  | 4.25.0  | HTTP framework (alternative)                             | `actix-web@4`                                       |
+| loco-rs                   | `>=1.4.0 <2.0.0`   | 1.4.0   | Full-stack framework on axum (optional)                  | `loco-rs@1`                                         |
+| tower-http                | `>=0.7.0 <0.8.0`   | 0.7.1   | HTTP middleware for axum: timeouts, body limits, tracing | `tower-http@0.7`                                    |
+| tokio                     | `>=1.54.1 <2.0.0`  | 1.55.0  | Async runtime                                            | `tokio@1`                                           |
+| serde                     | `>=1.0.0 <2.0.0`   | 1.0.230 | Serialization                                            | `serde@1 --features derive`                         |
+| serde_json                | `>=1.0.157 <2.0.0` | 1.0.157 | JSON                                                     | `serde_json@1`                                      |
+| thiserror                 | `>=2.0.0 <3.0.0`   | 2.0.24  | Error types in libraries and domain code                 | `thiserror@2`                                       |
+| anyhow                    | `>=1.0.103 <2.0.0` | 1.0.105 | Error context in binaries                                | `anyhow@1`                                          |
+| tracing                   | `>=0.1.40 <0.2.0`  | 0.1.45  | Structured logs and spans                                | `tracing@0.1`                                       |
+| tracing-subscriber        | `>=0.3.20 <0.4.0`  | 0.3.24  | Log output and filters                                   | `tracing-subscriber@0.3 --features env-filter,json` |
+| sqlx                      | `>=0.9.0 <0.10.0`  | 0.9.1   | SQL with compile-time checks, for Postgres or SQLite     | `sqlx@0.9`                                          |
+| sea-orm                   | `>=2.0.0 <3.0.0`   | 2.0.4   | ORM (alternative)                                        | `sea-orm@2`                                         |
+| jiff                      | `>=1.0.0 <2.0.0`   | 1.1.1   | Dates and time zones                                     | `jiff@1`                                            |
+| jiff-sqlx                 | `>=1.0.0 <2.0.0`   | 1.0.0   | jiff types in sqlx queries                               | `jiff-sqlx@1`                                       |
+| utoipa                    | `>=6.0.0 <7.0.0`   | 6.0.0   | OpenAPI generated from the code                          | `utoipa@6`                                          |
+| utoipa-axum               | `>=0.3.0 <0.4.0`   | 0.3.0   | utoipa routes for axum                                   | `utoipa-axum@0.3`                                   |
+| axum-login                | `>=0.19.0 <0.20.0` | 0.19.0  | Login and authorization on sessions                      | `axum-login@0.19`                                   |
+| tower-sessions            | `>=0.15.0 <0.16.0` | 0.15.0  | Cookie sessions                                          | `tower-sessions@0.15`                               |
+| tower-sessions-sqlx-store | `>=0.16.0 <0.17.0` | 0.16.0  | Sessions stored through sqlx                             | `tower-sessions-sqlx-store@0.16`                    |
+| openidconnect             | `>=4.0.0 <5.0.0`   | 4.1.0   | Login with an external provider                          | `openidconnect@4`                                   |
+| tower                     | `>=0.5.0 <0.6.0`   | 0.5.3   | Calls the axum router from tests                         | `tower@0.5 --dev --features util`                   |
+| http-body-util            | `>=0.1.0 <0.2.0`   | 0.1.5   | Reads response bodies in tests                           | `http-body-util@0.1 --dev`                          |
+| cargo-nextest             | `>=0.9.0 <0.10.0`  | 0.9.154 | Test runner; doctests still need cargo test --doc        | `cargo-nextest@0.9 --locked`                        |
+| cargo-deny                | `>=0.22.0 <0.23.0` | 0.22.3  | Advisories, licenses, banned crates, and sources         | `cargo-deny@0.22 --locked`                          |
+| sqlx-cli                  | `>=0.9.0 <0.10.0`  | 0.9.1   | Migrations, and query data for builds without a database | `sqlx-cli@0.9 --locked`                             |
+
+Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
+"alternative" or "optional" replace a default; do not add them next to it.
+
+- Reasons and examples: https://github.com/barrosohub/stack-blueprint/blob/main/stack/rust.md
+- A complete API to start from: https://github.com/barrosohub/stack-blueprint/blob/main/templates/rust-api.md
+- Hosting and its limits: https://github.com/barrosohub/stack-blueprint/blob/main/targets/cloudflare-containers.md
+
+## Profiles
+
+- The core profile applies to every consuming project and holds only language-neutral rules.
+- Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
+- Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
+- Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
+
+| Profile              | Use it when                                                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`               | Every consuming project.                                                                                                                  |
+| `production-service` | The project is deployed for real users or business operations.                                                                            |
+| `rust-api`           | A Rust project serves an HTTP API.                                                                                                        |
+| `rust`               | The project builds a Rust API, command-line tool, MCP server, or library. The Rust backend of a Tauri app belongs to `tauri-app` instead. |
+
+## Check the project
+
+```sh
+npx --yes github:barrosohub/stack-blueprint check --project <path>
+```
+
+The checker needs Node.js, but not Rust. Add `--run` to also execute formatting,
+clippy, the tests, and cargo-deny. Without it, the score only shows that files, versions,
+and commands exist.
