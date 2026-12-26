@@ -376,7 +376,10 @@
         "cloudflare_images",
         "cloudflare_stream",
         "cloudflare_ai_gateway",
-        "resend"
+        "resend",
+        "brevo",
+        "smtp2go",
+        "cloudflare_email"
       ],
       "properties": {
         "neon": {
@@ -407,6 +410,15 @@
           "$ref": "#/$defs/managedServiceSpec"
         },
         "resend": {
+          "$ref": "#/$defs/managedServiceSpec"
+        },
+        "brevo": {
+          "$ref": "#/$defs/managedServiceSpec"
+        },
+        "smtp2go": {
+          "$ref": "#/$defs/managedServiceSpec"
+        },
+        "cloudflare_email": {
           "$ref": "#/$defs/managedServiceSpec"
         }
       }

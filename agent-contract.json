@@ -242,7 +242,7 @@
       "id": "frontend.services",
       "stack": "frontend",
       "level": "default",
-      "rule": "Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend.",
+      "rule": "Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend for email. Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options.",
       "verified_by": ["review"]
     },
     {

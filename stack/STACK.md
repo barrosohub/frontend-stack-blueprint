@@ -111,7 +111,7 @@ non-fit, without making any cloud provider part of the mandatory core stack.
 | Bot Protection (optional)                  | Cloudflare Turnstile                                                     | Managed service        | ⭐ Recommended privacy-first CAPTCHA alternative                     |
 | Media & Video (optional)                   | Cloudflare Images & Stream                                               | Managed service        | ⭐ Recommended for edge image optimization and adaptive video        |
 | AI Proxy (optional)                        | Cloudflare AI Gateway                                                    | Managed service        | ⭐ Recommended BFF/Worker LLM gateway, cache, and cost control       |
-| Email (optional)                           | Resend                                                                   | Managed service        | ⭐ Recommended when transactional/marketing email is needed          |
+| Email (optional)                           | Resend; Brevo, SMTP2GO, or Cloudflare Email                              | Managed service        | ⭐ Recommended when transactional/marketing email is needed          |
 | Dates                                      | date-fns                                                                 | ≥4.1 (`4.4.0`)         | ✅ Core                                                              |
 | Dates (tz)                                 | @date-fns/tz                                                             | 1.5.0                  | ✅ Core (when needed)                                                |
 | Client State                               | Zustand                                                                  | ≥5.0 (`5.1.0`)         | ✅ Core                                                              |
@@ -145,7 +145,8 @@ Each layer has its own document:
 - [Forms](forms.md) — React Hook Form + Zod
 - [Data Access](data-access.md) — Prisma when ORM-backed server-side or edge data access is required
 - [Authentication](auth.md) — Better Auth when login/session management is required
-- [Managed Services](managed-services.md) — Neon, Cloudflare D1, Cloudflare R2, Cloudflare KV, and Resend when those capabilities are required
+- [Managed Services](managed-services.md) — Neon, Cloudflare D1, Cloudflare R2, Cloudflare KV, and AI Gateway when those capabilities are required
+- [Email](email.md) — Resend, Brevo, SMTP2GO, and Cloudflare Email Sending
 - [Styling](styling.md) — Tailwind, cn(), Motion
 - [DESIGN.md Design Contract](design-system.md) — Optional visual intent and token source
 - [State & Data](state-and-data.md) — Zustand + TanStack Query

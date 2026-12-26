@@ -1,7 +1,7 @@
 ---
 title: "Managed Services (optional)"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "4.3.0"
+updated: "2026-12-25"
 tier: 1
 ---
 
@@ -167,43 +167,19 @@ blueprint backend-first.
 
 - Place LLM calls behind **AI Gateway** on a trusted BFF/Worker (paired with Workers AI or external providers) so API keys never ship to the browser and cost, caching, _User Insights_, and _Web Search API_ remain centrally controlled.
 
-## Email (optional): Resend
+## Email (optional)
 
-| Attribute   | Value                                                    |
-| ----------- | -------------------------------------------------------- |
-| Role        | Transactional email and audience/broadcast workflows     |
-| Integration | API-first; `resend` SDK is the usual backend integration |
-| Status      | ⭐ Recommended optional (GA portable default)            |
+Resend is the recommendation. Brevo, SMTP2GO, and Cloudflare Email Sending are supported options. See
+[Email](email.md) to choose one, and for the rules that hold for all of them.
 
-> Note: Cloudflare Email Service (_Email Sending_) remains in Public Beta as of
-> `2026-12-06` and requires Cloudflare DNS; Resend remains the approved GA
-> default and is tracked against Email Service in [backlog/under-evaluation.md](../backlog/under-evaluation.md).
-
-### When to Use
-
-- Use Resend when the project needs transactional email, contact audiences, or marketing broadcasts
-- Prefer it when the team wants a developer-oriented email API with straightforward backend integration
-- Do NOT add it to projects that do not send email
-
-### Boundary
-
-- Resend should be called from trusted server-side code, workers, or backend functions
-- Domain setup, deliverability, unsubscribe handling, and webhook processing remain application responsibilities
-- Resend is the email delivery layer; it does not replace product-level messaging rules or user preference models
-
-### Official CLI-First + Impact Preflight
-
-- Resend does not define a mandatory CLI-first setup path in the same way as Neon or Wrangler-driven R2 flows
-- Prefer the official API/SDK docs for integration and apply Impact Preflight before any provider-specific automation that changes domains, webhooks, or sending configuration
-
-### Rules
+## Rules
 
 - Recommend these providers only when the matching capability is required
 - Do not install provider SDKs by default in every frontend project
 - Keep secrets, service tokens, and privileged operations out of client-side presentation code
 - Cloudflare D1, KV, R2, Hyperdrive, AI Gateway, and Workers-only runtime capabilities ([targets/cloudflare-platform-capabilities.md](../targets/cloudflare-platform-capabilities.md)) should only be added when the project has a Worker, function, or server-side/edge runtime in scope
 
-### References
+## References
 
 - Neon docs: [Connect Neon to your stack](https://neon.com/docs/get-started-with-neon/connect-neon)
 - Cloudflare docs: [D1 get started](https://developers.cloudflare.com/d1/get-started/)
@@ -213,4 +189,4 @@ blueprint backend-first.
 - Cloudflare docs: [Turnstile](https://developers.cloudflare.com/turnstile/)
 - Cloudflare docs: [Images](https://developers.cloudflare.com/images/) and [Stream](https://developers.cloudflare.com/stream/)
 - Cloudflare docs: [AI Gateway](https://developers.cloudflare.com/ai-gateway/)
-- Resend docs: [Introduction](https://resend.com/docs/introduction)
+- Email providers: [sources](email.md#sources)

@@ -278,7 +278,7 @@ Use managed services only when the project actually needs database, object stora
 - Use Cloudflare KV (incl. KV Instant) when the project needs key-value storage for read-heavy or eventually consistent workloads; use **Durable Objects (SQLite)** for strongly consistent edge state or real-time collaboration
 - Use **Cloudflare Turnstile** (with mandatory server `siteverify`) when public forms or auth endpoints need privacy-first bot protection
 - Use **Cloudflare AI Gateway** on a trusted BFF/Worker when the app calls LLMs or Workers AI so API keys never reach the browser
-- Use Resend when the project needs transactional email or audience/broadcast workflows
+- Use Resend when the project sends email, or another provider that [fits the need better](../stack/email.md)
 - Keep provider SDKs, service tokens, and privileged operations out of the base frontend install unless the capability is in scope
 - D1, KV, R2, Hyperdrive, AI Gateway, and Workers runtime extensions should only be added when the project also has Functions, Workers, or another server-side/edge runtime surface
 - Apply **Official CLI-First + Impact Preflight** before Neon, Prisma, or Wrangler commands that modify infrastructure or schema

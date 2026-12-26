@@ -359,8 +359,26 @@ managed_services:
     provider: "Resend"
     role: "transactional-and-marketing-email"
     status: "recommended-optional"
-    evaluated: "2026-03-09"
-    note: "Recommended when a project needs transactional email or audience/broadcast workflows. The `resend` SDK is the usual backend integration when email sending is required."
+    evaluated: "2026-12-25"
+    note: "Recommended when a project sends transactional email or simple broadcasts. Use the `resend` SDK from server code. Account data stays in the United States, even with an EU sending region."
+  brevo:
+    provider: "Brevo"
+    role: "transactional-and-marketing-email"
+    status: "supported-option"
+    evaluated: "2026-12-25"
+    note: "Use when marketing needs campaigns with automation, or when the data must stay in the EU. API and SMTP."
+  smtp2go:
+    provider: "SMTP2GO"
+    role: "transactional-email-smtp-relay"
+    status: "supported-option"
+    evaluated: "2026-12-25"
+    note: "Use when the application already sends through SMTP. Also has an API and EU servers. No campaign tool found."
+  cloudflare_email:
+    provider: "Cloudflare Email Sending"
+    role: "transactional-email"
+    status: "supported-option-beta"
+    evaluated: "2026-12-25"
+    note: "Beta, transactional only. Use in projects on Cloudflare, through the Workers binding, the REST API, or SMTP on port 465. Needs Cloudflare DNS, and the Workers Paid plan to send to any address."
 
 dates:
   date_fns:
