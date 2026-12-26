@@ -398,6 +398,9 @@
         "cloudflare_d1": {
           "$ref": "#/$defs/managedServiceSpec"
         },
+        "qdrant": {
+          "$ref": "#/$defs/managedServiceSpec"
+        },
         "cloudflare_r2": {
           "$ref": "#/$defs/managedServiceSpec"
         },

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] — 2026-12-26
+
+Adds a rule for choosing a database, SQLite, and vector search. Configurations for 4.0 to 4.4 stay valid. See [Blueprint 4.4 → 4.5](guides/migration-paths.md#blueprint-44--45).
+
+### Added
+
+- **Choose a database:** [a guide](stack/databases.md) that starts from where the code runs: SQLite on one server, D1 in a Worker, and Postgres for several servers. It also says how to keep a small graph in tables, and when DuckDB helps ([ADR-048](docs/adr/0022-choose-a-database.md)).
+- **SQLite in Rust:** tested templates for [data, backups, and a small graph](templates/rust-sqlite.md), and for [background jobs](templates/rust-sqlite-jobs.md) without another server. A test kills a worker in the middle of a job.
+- **Vector search:** [a guide](stack/vector-search.md) that first asks if you need it, with costs, seven rules, and what we measured. pgvector is the default, and the templates for [pgvector](templates/rust-vector-search.md) and [Qdrant](templates/rust-qdrant.md) are tested against real servers ([ADR-049](docs/adr/0023-vector-search.md)).
+
 ## [4.4.1] — 2026-12-26
 
 Corrects what an audit of the whole repository found, and makes the Rust templates offer the post-quantum key exchange. Configurations for 4.0 to 4.4.0 stay valid. See [Blueprint 4.4.0 → 4.4.1](guides/migration-paths.md#blueprint-440--441).

@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img alt="Version 4.4.1" src="https://img.shields.io/badge/version-4.4.1-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="CHANGELOG.md"><img alt="Version 4.5.0" src="https://img.shields.io/badge/version-4.5.0-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="#the-stacks"><img alt="Stacks: React and Rust" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
@@ -78,7 +78,7 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 
 ```json
 {
-  "blueprint_version": "4.4.1",
+  "blueprint_version": "4.5.0",
   "profiles": ["browser-app", "production-service"]
 }
 ```
@@ -90,7 +90,7 @@ For a Rust API, use `"profiles": ["rust-api"]`.
 You need Node.js, but no clone. npm 12 needs `--allow-git=root`, and older versions accept it:
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project .
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .
 ```
 
 This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:
@@ -125,23 +125,24 @@ Starting from nothing? Use **React** for the interface and **[Rust first](ration
 | Hosting         | [Cloudflare Workers Static Assets](targets/cloudflare-workers-static-assets.md)             | [Vercel, on request](targets/vercel.md) |
 | Desktop and PWA | Optional: [Electron](targets/electron.md), [Tauri](targets/tauri.md), [PWA](targets/pwa.md) |                                         |
 
-Also covered: [login](stack/auth.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), [email](stack/email.md), [background jobs](stack/messaging.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
+Also covered: [login](stack/auth.md), [databases](stack/databases.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), [email](stack/email.md), [background jobs](stack/messaging.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
 
 ### Backend and tools: Rust
 
 For APIs, command-line tools, MCP servers, and libraries.
 
-| Job          | Default                                                               | Also supported                 |
-| ------------ | --------------------------------------------------------------------- | ------------------------------ |
-| HTTP         | axum with tower-http, on tokio                                        | actix-web, Loco                |
-| Database     | sqlx with Postgres or SQLite                                          | SeaORM                         |
-| API contract | OpenAPI generated with utoipa                                         |                                |
-| Login        | axum-login with tower-sessions                                        |                                |
-| Dates        | jiff                                                                  |                                |
-| Jobs         | [apalis with Postgres, or Cloudflare Queues](stack/messaging.md)      |                                |
-| MCP servers  | [rmcp](templates/rust-mcp.md)                                         |                                |
-| Checks       | rustfmt, clippy, cargo-nextest, cargo-deny                            |                                |
-| Hosting      | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan) | For free: Workers, your server |
+| Job           | Default                                                                    | Also supported                 |
+| ------------- | -------------------------------------------------------------------------- | ------------------------------ |
+| HTTP          | axum with tower-http, on tokio                                             | actix-web, Loco                |
+| Database      | [sqlx with SQLite or Postgres](stack/databases.md)                         | SeaORM                         |
+| API contract  | OpenAPI generated with utoipa                                              |                                |
+| Login         | axum-login with tower-sessions                                             |                                |
+| Dates         | jiff                                                                       |                                |
+| Vector search | [pgvector](stack/vector-search.md)                                         | Vectorize, Qdrant              |
+| Jobs          | [apalis with Postgres or SQLite, or Cloudflare Queues](stack/messaging.md) |                                |
+| MCP servers   | [rmcp](templates/rust-mcp.md)                                              |                                |
+| Checks        | rustfmt, clippy, cargo-nextest, cargo-deny                                 |                                |
+| Hosting       | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan)      | For free: Workers, your server |
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md) or [an MCP server](templates/rust-mcp.md).
 

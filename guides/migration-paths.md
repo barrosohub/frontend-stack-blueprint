@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -8,6 +8,14 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 4.4 → 4.5
+
+Configurations for 4.0 to 4.4 stay valid, and the checker asks for nothing new.
+
+1. **Databases and vector search:** optional. Keep the database that you have. If you use pgvector 0.8 with
+   an index and a filter, check that a search returns every result that you ask for:
+   [rule 3](../stack/vector-search.md#rules) explains the problem and the setting that fixes it.
 
 ## Blueprint 4.4.0 → 4.4.1
 
@@ -93,7 +101,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project .`.
+   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

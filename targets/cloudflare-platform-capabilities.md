@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Platform Capabilities (optional)"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 2
 scope: "optional-capability-gated"
@@ -73,7 +73,8 @@ Choose with [Queues and Background Jobs](../stack/messaging.md), and start from 
 - **Workers AI / Vectorize / AI Search (GA Oct 2026):** Use Workers AI for
   serverless edge inference, Vectorize for custom vector indexes, and AI Search
   (ex-AutoRAG) when the product wants a fully managed index/RAG pipeline over R2
-  or crawled content.
+  or crawled content. [Vector Search](../stack/vector-search.md) says when a project
+  needs an index, and when pgvector is the better choice.
 - **Boundary:** NEVER embed LLM API keys in `VITE_*` variables or execute raw
   prompt injection sinks directly in browser components.
 

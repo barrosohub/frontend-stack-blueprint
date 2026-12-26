@@ -1,6 +1,6 @@
 ---
 title: "Managed Services (optional)"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -11,6 +11,8 @@ This layer recommends providers only when the project needs the
 capability and already has the required backend, server-side, or edge
 runtime surface. These services are optional. They work with a Rust API and with
 TypeScript; where the integration differs, the page says so.
+
+To choose between SQLite, D1, and Postgres, read [Choose a Database](databases.md) first.
 
 ## Database (optional): Neon Postgres
 

@@ -1,6 +1,6 @@
 ---
 title: "Data Access in TypeScript (optional)"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -13,6 +13,9 @@ frontend stack.
 
 > A new backend starts in Rust ([ADR-044](../docs/adr/0018-choose-a-stack.md)), with
 > [sqlx](../templates/rust-postgres.md) instead of Prisma.
+
+This page is about TypeScript. To choose the database, read [Choose a Database](databases.md). A Rust
+backend uses sqlx: see [Rust](rust.md).
 
 ## Prisma ORM ≥7
 

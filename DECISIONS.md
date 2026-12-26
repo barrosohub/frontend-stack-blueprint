@@ -55,6 +55,8 @@ in `docs/adr/` (ADR-027 and later).
 | ADR-045 | Scan agent skills, and Semgrep without CodeQL                                 | 2026-12-25 | [0019-scan-agent-skills-and-code.md](docs/adr/0019-scan-agent-skills-and-code.md)                                                           |
 | ADR-046 | Queues and background jobs                                                    | 2026-12-25 | [0020-queues-and-background-jobs.md](docs/adr/0020-queues-and-background-jobs.md)                                                           |
 | ADR-047 | Post-quantum key exchange                                                     | 2026-12-25 | [0021-post-quantum-key-exchange.md](docs/adr/0021-post-quantum-key-exchange.md)                                                             |
+| ADR-048 | Choose a database                                                             | 2026-12-26 | [0022-choose-a-database.md](docs/adr/0022-choose-a-database.md)                                                                             |
+| ADR-049 | Vector search                                                                 | 2026-12-26 | [0023-vector-search.md](docs/adr/0023-vector-search.md)                                                                                     |
 
 ## Principles
 

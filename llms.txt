@@ -1,6 +1,6 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.4.1
+> Technology decisions, rules, and checks for coding agents. Version 4.5.0
 > (2026-12-26). It covers frontends in React, and backends and tools in Rust. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
@@ -43,12 +43,14 @@ page for the layer you are changing.
 
 ### Every stack
 
+- [Choose a Database (optional)](stack/databases.md)
 - [Email (optional)](stack/email.md)
 - [Managed Services (optional)](stack/managed-services.md)
 - [Queues and Background Jobs (optional)](stack/messaging.md)
 - [Observability](stack/observability.md)
 - [Production Reliability](stack/reliability.md)
 - [Security & Supply Chain](stack/security.md)
+- [Vector Search (optional)](stack/vector-search.md)
 
 ## Deployment targets
 
@@ -103,6 +105,10 @@ page for the layer you are changing.
 - [Template: Background Jobs in Rust](templates/rust-jobs.md)
 - [Template: MCP Server in Rust](templates/rust-mcp.md)
 - [Template: Rust with Postgres](templates/rust-postgres.md)
+- [Template: Vector Search in Rust with Qdrant](templates/rust-qdrant.md)
+- [Template: Rust with SQLite](templates/rust-sqlite.md)
+- [Template: Background Jobs in Rust with SQLite](templates/rust-sqlite-jobs.md)
+- [Template: Vector Search in Rust with Postgres](templates/rust-vector-search.md)
 
 ### Every stack
 
