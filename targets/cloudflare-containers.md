@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Containers (Rust APIs)"
-version: "4.2.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -44,6 +44,11 @@ which had 2 Arm cores and 12 GB of memory on 2026-12-25. Plan for two things:
   `linux/amd64` image only.
 - **Oracle may take back a server that stays idle for 7 days.** Keep the backups somewhere else, and
   write down how to create the server again.
+
+On any server of your own, publish the API through
+[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), which is available on every plan. The server
+connects to Cloudflare, so no port stays open, and that connection uses the
+[post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
 
 Move to Containers when the time you spend on the server costs more than the plan.
 

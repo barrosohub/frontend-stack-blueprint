@@ -9,6 +9,16 @@ tier: 2
 
 > How to migrate from common legacy setups to the Stack Blueprint.
 
+## Blueprint 4.4 → 4.5
+
+Configurations for 4.0 to 4.4 stay valid, and the checker asks for nothing new.
+
+1. **TLS in Rust:** change `tls-rustls` to `tls-rustls-aws-lc-rs` in sqlx, and `tokio-comp` to `tokio` in
+   apalis-postgres. For openidconnect, follow [Login](../stack/rust.md#login). Then
+   `cargo tree --invert ring` must find nothing, even if `Cargo.lock` still lists it, and you can copy the `ring` ban of the template's
+   `deny.toml`. The reason is the
+   [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
+
 ## Blueprint 4.3 → 4.4
 
 Configurations for 4.0 to 4.3 stay valid, and the checker asks for nothing new.

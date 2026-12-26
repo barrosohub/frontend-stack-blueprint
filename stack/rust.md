@@ -1,6 +1,6 @@
 ---
 title: "Rust"
-version: "4.4.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 1
 ---
@@ -94,8 +94,49 @@ proved, never for input or I/O.
   ]
 
   [bans]
-  deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] }]
+  deny = [
+      { crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] },
+      { crate = "ring", use-instead = "aws-lc-rs", reason = "no post-quantum key exchange" },
+  ]
   ```
+
+- The HTTP client inside openidconnect uses `ring`. Leave it out, and pass your own:
+
+  ```sh
+  cargo add openidconnect@4 --no-default-features
+  cargo add reqwest@0.13
+  ```
+
+  ```rust
+  use openidconnect::{HttpRequest, HttpResponse, http};
+  use reqwest::{Client, redirect::Policy};
+
+  /// Without redirects: they could send a request to an internal address.
+  pub fn client() -> reqwest::Result<Client> {
+      Client::builder().redirect(Policy::none()).build()
+  }
+
+  pub async fn send(client: Client, request: HttpRequest) -> reqwest::Result<HttpResponse> {
+      let answer = client.execute(request.try_into()?).await?;
+      let (status, headers) = (answer.status(), answer.headers().clone());
+      let mut response = http::Response::new(answer.bytes().await?.to_vec());
+      *response.status_mut() = status;
+      *response.headers_mut() = headers;
+      Ok(response)
+  }
+  ```
+
+  Call it with `&move |request| send(client.clone(), request)` where openidconnect asks for an
+  HTTP client.
+
+## TLS
+
+Use rustls with `aws-lc-rs`. It offers the
+[post-quantum key exchange](security.md#post-quantum-key-exchange), and `ring` does not. Cargo joins the
+features that all crates ask for: if one of them turns on `tls-rustls` in sqlx, every connection of the
+project uses `ring`. That is why the template's `deny.toml` rejects it.
+
+`aws-lc-rs` compiles C code, so the build needs a C compiler. The image in the template has one.
 
 ## Background Jobs
 

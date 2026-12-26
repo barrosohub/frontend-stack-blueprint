@@ -1,6 +1,6 @@
 ---
 title: "Template: Rust with Postgres"
-version: "4.2.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -13,7 +13,7 @@ this page against a real Postgres.
 1. Add the crates:
 
    ```sh
-   cargo add sqlx@0.9.1 --no-default-features --features macros,migrate,postgres,runtime-tokio,tls-rustls
+   cargo add sqlx@0.9.1 --no-default-features --features macros,migrate,postgres,runtime-tokio,tls-rustls-aws-lc-rs
    cargo add jiff-sqlx@1.0.0 --features postgres
    ```
 
@@ -30,6 +30,10 @@ this page against a real Postgres.
 sqlx checks every `query!` against a real schema at compile time. It reads the schema from
 `DATABASE_URL`, or from `.sqlx` when there is no database, as in the image build. Run
 `cargo sqlx prepare` again after you change a query or a migration.
+
+The connection uses `aws-lc-rs` for TLS, which offers the
+[post-quantum key exchange](../stack/security.md#post-quantum-key-exchange). The shorter
+feature, `tls-rustls`, means `ring`, which does not.
 
 In CI, start a Postgres service, set `DATABASE_URL`, run `cargo sqlx migrate run` before
 clippy, and add `cargo sqlx prepare --check` so that a stale `.sqlx` fails.

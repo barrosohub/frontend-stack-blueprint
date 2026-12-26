@@ -1,6 +1,6 @@
 ---
 title: "Template: Background Jobs in Rust"
-version: "4.4.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -19,10 +19,14 @@ of a job.
 
    ```sh
    cargo add apalis@1.5.0 --no-default-features
-   cargo add apalis-postgres@1.3.0 --no-default-features --features migrate,tokio-comp
+   cargo add apalis-postgres@1.3.0 --no-default-features --features migrate,tokio
    cargo add serde_json@1.0.157
    cargo add tokio@1.55.0 --features time
    ```
+
+   Do not use the feature `tokio-comp` of apalis-postgres. It turns on `ring` inside sqlx, and
+   then every database connection loses the
+   [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
 
 2. Create the files below, and add `pub mod receipts;` to `src/lib.rs`.
 3. Move `DATABASE_URL` from the environment to a `.env` file, also in CI. See
