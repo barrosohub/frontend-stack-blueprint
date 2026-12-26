@@ -11,6 +11,7 @@
   "files": [
     "agent-contract.json",
     "eslint",
+    "oxlint",
     "profiles",
     "schemas",
     "scripts",
@@ -20,7 +21,11 @@
     "stack-blueprint": "scripts/check-project-conformance.mjs"
   },
   "exports": {
-    "./eslint": "./eslint/index.js"
+    "./eslint": "./eslint/index.js",
+    "./oxlint": {
+      "types": "./oxlint/index.d.ts",
+      "default": "./oxlint/index.js"
+    }
   },
   "scripts": {
     "check": "pnpm validate:contracts && pnpm test:contracts && pnpm test:eslint && pnpm test:commits && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
