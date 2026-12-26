@@ -1,7 +1,7 @@
 // Builds the Rust project documented in templates/, runs the checker on it with
 // --run, and starts its image, so a template that does not work fails CI.
 // Each part is one project: "api" adds Postgres, jobs, and vector search, "sqlite"
-// adds SQLite and its jobs, "mcp" is a tool, and "optional" compiles the crates that
+// adds SQLite, its jobs, and its search, "mcp" is a tool, and "optional" compiles the crates that
 // stack/rust.md documents without a template. Name parts to run only those.
 // Docker, DATABASE_URL, and QDRANT_URL are optional on a workstation and required in CI.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -343,7 +343,8 @@ async function testSqlite() {
   check();
 
   addPage("rust-sqlite-jobs");
-  migrateFile("0003_receipts");
+  addPage("rust-sqlite-vector-search");
+  migrateFile("0003_receipts", "0004_passages");
   moveDatabaseUrl(url);
   check();
   if (available("Docker", hasDocker())) await testSqliteOnServer();

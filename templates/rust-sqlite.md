@@ -33,7 +33,8 @@ server with a disk that stays, so it does not fit Cloudflare Containers. CI runs
 
 sqlx checks every `query!` against a real schema at compile time. It reads the schema from
 `DATABASE_URL`, or from `.sqlx` when there is no database, as in the image build. After you change a
-migration or a query, run `cargo sqlx migrate run` and `cargo sqlx prepare` again.
+migration or a query, run `cargo sqlx migrate run --ignore-missing` and `cargo sqlx prepare` again. The option matters
+with the [jobs template](rust-sqlite-jobs.md), which records its own migrations in the same table.
 
 In CI, set `DATABASE_URL`, run `cargo sqlx database setup` before clippy, and add
 `cargo sqlx prepare --check` so that a stale `.sqlx` fails.
