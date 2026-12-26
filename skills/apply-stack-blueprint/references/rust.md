@@ -49,6 +49,7 @@ works and suggest recording it as a decision, instead of migrating without being
 
 - Do not install the full catalog by default.
 - Do not place secrets in client-visible environment variables or generated reports.
+- Do not install a third-party agent skill before you scan it and read its instructions and scripts; `stack/security.md` has the command. Install a fixed commit or tag.
 - Do not infer optional profiles from preference alone.
 - Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
 - Do not add a banned technology: chrono.
@@ -115,7 +116,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint check --project <path>
+npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project <path>
 ```
 
 The checker needs Node.js, but not Rust. Add `--run` to also execute formatting,

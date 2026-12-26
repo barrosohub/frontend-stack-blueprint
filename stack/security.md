@@ -31,7 +31,8 @@ Every maintained production repository MUST:
 2. Install with `pnpm install --frozen-lockfile` in CI.
 3. Enable the dependency graph, Dependabot alerts and scheduled version updates.
 4. Run Dependency Review on pull requests that change dependencies.
-5. Enable CodeQL or an equivalent code-scanning gate for the repository's threat model.
+5. Enable CodeQL. On a private repository without GitHub Code Security, run
+   [Semgrep](#code-scanning-without-codeql) instead.
 6. Run [Betterleaks](https://github.com/betterleaks/betterleaks) in CI on the code and the whole history, and
    enable GitHub secret scanning and push protection where the plan supports them.
 7. Pin GitHub Actions to verified full commit SHAs and grant minimum job permissions.
@@ -72,6 +73,40 @@ without leaving the value in the shell history, run
 - Keep `--redact`, so the report does not write the secret to the CI log.
 - Keep `--network none`, and do not use `-v` or `-a`: they send the secret to its provider to test it.
 - Do not raise `--confidence`. It hides real API keys and passwords.
+
+### Code Scanning Without CodeQL
+
+CodeQL is free on public repositories. A private one needs a GitHub Code Security license. Without it, run
+[Semgrep Community Edition](https://github.com/semgrep/semgrep) in CI:
+
+```sh
+docker run --rm --volume "$PWD:/src:ro" semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 semgrep scan --config p/default --metrics=off --error
+```
+
+- It downloads the rules from semgrep.dev and scans on your machine. `--metrics=off` sends no usage data.
+- It looks at one file at a time. In [our test](../docs/adr/0019-scan-agent-skills-and-code.md#what-we-saw)
+  it missed an SQL injection and a command injection, so it does not replace a
+  [security review](../guides/security-review.md).
+
+### Third-Party Agent Skills
+
+A skill is text and scripts that run with the permissions of your agent. Before you install one that you
+did not write:
+
+1. Download it into an empty folder, and scan it with
+   [SkillSpector](https://github.com/NVIDIA/SkillSpector). It needs [uv](https://docs.astral.sh/uv/):
+
+   ```sh
+   uvx skillspector@2.14.0 scan ./the-skill --no-llm --fail-on-findings
+   ```
+
+2. Read `SKILL.md` and every script. A clean scan does not prove that a skill is safe.
+3. Install one commit or tag that you read, not the newest version.
+
+- Keep `--fail-on-findings`. Without it, a skill with a prompt injection and a script from the internet
+  passed with exit code 0 in our test.
+- `--no-llm` keeps the text of the skill away from a model provider.
+- An alert can be wrong. Read it, and record the ones you accept with `--baseline`.
 
 ## Browser Security Baseline
 

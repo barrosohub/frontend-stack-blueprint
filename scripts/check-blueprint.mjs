@@ -168,6 +168,7 @@ const requiredFiles = [
   "templates/oxlint.config.md",
   "docs/adr/0017-lowest-total-cost.md",
   "docs/adr/0018-choose-a-stack.md",
+  "docs/adr/0019-scan-agent-skills-and-code.md",
   "guides/cost.md",
   "rationale/why-rust-first.md",
   "templates/react-rust.md",
@@ -332,6 +333,8 @@ for (const path of [
 
 // Install commands pin a release tag; it must be the release they are part of.
 const releaseTag = /barrosohub\/stack-blueprint#v(\d+\.\d+\.\d+)/g;
+const withoutTag = /github:barrosohub\/stack-blueprint(?!#)/;
+const keepsOldText = /^(?:CHANGELOG\.md|docs\/|evals\/results\/)/;
 
 // The security skill runs with the agent's permissions, so documents name one commit.
 const { source: reviewSkill, commit: reviewCommit } =
@@ -368,6 +371,12 @@ for (const absolutePath of walk(root)) {
       failures.push(
         `${absolutePath.slice(root.length + 1)}: ${reference} must pin v${version}`,
       );
+  }
+  const path = absolutePath.slice(root.length + 1);
+  if (withoutTag.test(source) && !keepsOldText.test(path)) {
+    failures.push(
+      `${path}: github:barrosohub/stack-blueprint needs #v${version}`,
+    );
   }
   for (const match of source.matchAll(linkPattern)) {
     const target = match[1].trim().replace(/^<|>$/g, "");

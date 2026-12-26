@@ -69,6 +69,10 @@
       "rule": "Do not place secrets in client-visible environment variables or generated reports."
     },
     {
+      "id": "prohibited.unread-skill",
+      "rule": "Do not install a third-party agent skill before you scan it and read its instructions and scripts; `stack/security.md` has the command. Install a fixed commit or tag."
+    },
+    {
       "id": "prohibited.unproven-profile",
       "rule": "Do not infer optional profiles from preference alone."
     },
