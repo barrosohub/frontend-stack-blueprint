@@ -1,13 +1,17 @@
 ---
 title: "Roadmap"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.5.0 (2026-12-26)
+## Current: v4.6.0 (2026-12-26)
+
+- [x] **Go as the second backend language (`ADR-050`):** [when to choose it](../rationale/why-go-second.md), profiles, checker support, a [guide](../stack/go.md), and tested templates for an [API](../templates/go-api.md) and [Postgres](../templates/go-postgres.md)
+
+## Previous: v4.5.0 (2026-12-26)
 
 - [x] **Choose a database (`ADR-048`):** [a guide](../stack/databases.md) for SQLite, D1, and Postgres, small graphs in tables, and DuckDB for analysis only, with tested templates for [SQLite](../templates/rust-sqlite.md) and [its jobs](../templates/rust-sqlite-jobs.md)
 - [x] **Vector search (`ADR-049`):** [a guide](../stack/vector-search.md) that starts from the need, and tested templates for [pgvector](../templates/rust-vector-search.md) and [Qdrant](../templates/rust-qdrant.md)
@@ -117,16 +121,17 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### Next — Go
+### Go — What is missing
 
-- [ ] Go as the second language for a backend, after Rust and before Python: first the ADR and the rule for choosing it, then profiles, checker support, a guide, and tested templates
+- [ ] Tested templates for login, background jobs, and an MCP server in Go, when a real project needs one
+- [ ] A check of licenses for Go modules
 
-### v4.6.0 — Python Stack
+### v4.7.0 — Python Stack
 
 - [x] Foundation (`ADR-038`): uv, Ruff, and ty for [tooling](../rationale/why-astral-python-tooling.md); FastAPI, Litestar, and Django Ninja for [APIs](../rationale/why-fastapi.md)
 - [ ] Profiles, checker support, a guide, and tested templates for Python, before any [Python agent framework](../docs/research/2026-12-vector-and-agent-candidates.md#python-for-later)
 
-### v4.7.0 — AI Agents
+### v4.8.0 — AI Agents
 
 - [ ] One default and at most two alternatives for Python, and guidance for Rust and TypeScript, chosen with the [agent framework criteria](../docs/research/2026-12-vector-and-agent-candidates.md#what-an-agent-framework-must-prove)
 - [ ] A rule for when a project needs a framework and when a model SDK is enough

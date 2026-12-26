@@ -278,9 +278,9 @@
             "enum": ["error", "warning"]
           },
           "file": {
-            "description": "A TOML file in the project or in its workspace root. Cargo.toml is read for every crate, with workspace inheritance.",
+            "description": "A TOML file in the project or in its workspace root. Cargo.toml is read for every crate, with workspace inheritance. go.mod is read for every module of the project, and has one key, `go`.",
             "type": "string",
-            "pattern": "\\.toml$"
+            "pattern": "\\.toml$|^go\\.mod$"
           },
           "key": {
             "type": "string",

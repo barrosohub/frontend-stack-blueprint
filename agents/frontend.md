@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.5.0` (2026-12-26).
+> Rules for projects that use the Stack Blueprint `4.6.0` (2026-12-26).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -42,7 +42,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.
 - Routing: TanStack Router. Use React Router for teams that already have it or need SSR.
 - State: TanStack Query for server data and Zustand for shared client state.
-- With a Rust API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.
+- With a Rust or Go API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.
 - Forms with two or more fields: React Hook Form with Zod.
 - UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
 - Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
@@ -103,12 +103,12 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Profiles
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
-- Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies. If a project uses neither stack, select no profile and follow its own instructions.
-- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
+- Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest), `rust`, or `go`. Every UI profile already extends `frontend`, `rust-api` extends `rust`, and `go-api` extends `go`; select a stack profile directly only when no such profile applies. If a project uses none of these stacks, select no profile and follow its own instructions.
+- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Go is the second choice for a backend. Propose it only for a reason that you name: a Kubernetes operator or a Terraform provider, an official SDK that exists in Go and not in Rust, or a team that will maintain the project and knows Go but not Rust. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
 - Add a queue only when the work cannot finish inside the request. On Cloudflare use Queues for one short step and Workflows for several steps or a wait; with Postgres on a server that is always on, use apalis in Rust, which also works with SQLite, or pg-boss in an existing TypeScript server. Do not add a broker without a real case, and keep a queue that the project already has. Write each job so that it can run twice, limit its attempts and its time, send an identifier instead of the data, and alert on jobs that failed for the last time.
 - Add a database only when data must live longer than the process, and keep the one that the project has. For a new one: SQLite for an API on one server with a disk that stays, D1 for code in a Cloudflare Worker, and Postgres for several servers, containers without a disk, or an extension. Use DuckDB only for analysis. Keep a small graph in tables with recursive queries.
 - Do not add vector search only because the project calls a language model: first try sending the texts in the prompt, or the text search of the database. When search by meaning is needed, use pgvector in the Postgres that the project has, or Vectorize in code that runs only in Workers. Propose Qdrant only after a measured search with filters misses its target. Filter by customer inside the query, start without a vector index, and treat what the search finds as untrusted input.
-- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
+- Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, Rust API, and Go API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
 
@@ -129,7 +129,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Check the project
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project <path>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.6.0 check --project <path>
 ```
 
 Add `--run` to also execute the project's typecheck, lint, unit test, and build

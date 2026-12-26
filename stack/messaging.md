@@ -1,6 +1,6 @@
 ---
 title: "Queues and Background Jobs (optional)"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -16,17 +16,18 @@ runs and what it already has. The decision is [ADR-046](../docs/adr/0020-queues-
 
 ## Choose from the need
 
-| Need                                                           | Choice                                     | Status                |
-| -------------------------------------------------------------- | ------------------------------------------ | --------------------- |
-| The work finishes in a few seconds, and the user can wait      | No queue                                   | Default               |
-| One short step, in a project on Cloudflare                     | **Cloudflare Queues**                      | Default for this need |
-| Several steps, or a wait for a person or a date, on Cloudflare | **Cloudflare Workflows**                   | Default for this need |
-| Jobs in Rust with Postgres, on a server that is always on      | **apalis**                                 | Default for this need |
-| Jobs in Rust with SQLite, on one server                        | **apalis**                                 | Default for this need |
-| Jobs in a TypeScript server that already uses Postgres         | **pg-boss**                                | Supported option      |
-| Several steps outside Cloudflare                               | No default yet                             | Under evaluation      |
-| Messages between several independent services                  | No default yet: NATS JetStream or RabbitMQ | Only with a real case |
-| Many consumers that read a long history again                  | No default yet: Kafka                      | Only with a real case |
+| Need                                                           | Choice                                                                               | Status                |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------- |
+| The work finishes in a few seconds, and the user can wait      | No queue                                                                             | Default               |
+| One short step, in a project on Cloudflare                     | **Cloudflare Queues**                                                                | Default for this need |
+| Several steps, or a wait for a person or a date, on Cloudflare | **Cloudflare Workflows**                                                             | Default for this need |
+| Jobs in Rust with Postgres, on a server that is always on      | **apalis**                                                                           | Default for this need |
+| Jobs in Rust with SQLite, on one server                        | **apalis**                                                                           | Default for this need |
+| Jobs in a TypeScript server that already uses Postgres         | **pg-boss**                                                                          | Supported option      |
+| Jobs in Go                                                     | On Cloudflare, Queues with a small Worker. In Postgres, none yet: River is below 1.0 | Under evaluation      |
+| Several steps outside Cloudflare                               | No default yet                                                                       | Under evaluation      |
+| Messages between several independent services                  | No default yet: NATS JetStream or RabbitMQ                                           | Only with a real case |
+| Many consumers that read a long history again                  | No default yet: Kafka                                                                | Only with a real case |
 
 Templates: [Cloudflare Queues and Workflows](../templates/cloudflare-queues.md),
 [jobs in Rust](../templates/rust-jobs.md), also [with SQLite](../templates/rust-sqlite-jobs.md), and
@@ -89,7 +90,7 @@ These hold for every choice:
 | Technology              | Why                                                                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Temporal                | A server to run or a paid service. Look at it when a long process outside Cloudflare proves the need                                                                                                             |
-| DBOS                    | A candidate for several steps in Postgres. Its Rust crate is below 1.0, and Python comes in 4.6                                                                                                                  |
+| DBOS                    | A candidate for several steps in Postgres. Its Rust crate is below 1.0, and Python comes in 4.7                                                                                                                  |
 | Graphile Worker, BullMQ | They do the same work as pg-boss. BullMQ also needs Redis                                                                                                                                                        |
 | NATS JetStream          | A good first candidate for a broker. By default it confirms a message before it is safe on disk: [Jepsen lost confirmed messages](https://jepsen.io/analyses/nats-2.12.1). Read its `sync_interval` option first |
 

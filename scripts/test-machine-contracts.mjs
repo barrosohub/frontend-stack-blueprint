@@ -3,7 +3,10 @@ import {
   profileGraphFailures,
   requirementIdFailures,
 } from "./lib/profile-graph.mjs";
-import { rustContractFailures } from "./lib/rust-contract.mjs";
+import {
+  goContractFailures,
+  rustContractFailures,
+} from "./lib/backend-contract.mjs";
 import { versionDrift } from "./lib/version-drift.mjs";
 
 function profile(id, parents = []) {
@@ -70,6 +73,7 @@ const usesAxum = {
 };
 const edition = {
   id: "rust.edition",
+  file: "Cargo.toml",
   key: "package.edition",
   any_of: ["2024"],
 };
@@ -118,11 +122,54 @@ assert.match(
   /expects 2021, but stack\.yaml says 2024/,
 );
 
+const huma = { min: ">=2.41.0 <3.0.0", current: "2.41.0" };
+const goFailures = ({ module = huma, minimum = ">=1.26.12 <2.0.0" } = {}) =>
+  goContractFailures(
+    {
+      go: {
+        toolchain: { min: ">=1.26.12 <2.0.0" },
+        modules: { huma: module },
+        tools: {},
+      },
+    },
+    [
+      [
+        "profiles/go.json",
+        {
+          requirements: {
+            packages: [],
+            settings: [
+              {
+                id: "go.toolchain",
+                file: "go.mod",
+                key: "go",
+                min_version: minimum,
+              },
+            ],
+          },
+        },
+      ],
+    ],
+  ).join("\n");
+
+assert.equal(goFailures(), "");
+assert.match(
+  goFailures({ module: { min: ">=0.51.0 <0.52.0", current: "0.51.3" } }),
+  /go\.modules\.huma is below 1\.0 and needs a reason/,
+);
+assert.match(
+  goFailures({ minimum: ">=1.20.0 <2.0.0" }),
+  /but stack\.yaml says >=1\.26\.12 <2\.0\.0/,
+);
+
 const versions = {
   packages: new Map([
     ["vite", new Set(["8.4.2"])],
     ["pnpm", new Set(["12.29.0"])],
     ["axum", new Set(["0.8.9"])],
+    ["go", new Set(["1.27.5"])],
+    ["golang", new Set(["1.27.5"])],
+    ["example.com/web/v2", new Set(["2.4.0"])],
     ["rust", new Set(["1.101.0"])],
   ]),
   minimums: new Map([
@@ -141,6 +188,9 @@ for (const text of [
   "| Vite | ≥8.0 | 8.4.2 | `vite` |",
   "| Other | 2.0.0 | `pnpm add other` |",
   'axum = "0.8.9"\nchannel = "1.101.0"\nother = "1.2.3"',
+  "go get example.com/web/v2@v2.4.0\ngo mod edit -go=1.27.5",
+  "FROM golang:1.27.5-trixie AS build",
+  "go 1.27.5\nrequire example.com/web/v2 v2.4.0",
 ]) {
   assert.deepEqual(versionDrift(text, versions), [], text);
 }
@@ -154,10 +204,14 @@ for (const text of [
   'axum = "0.8.8"',
   'axum = { version = "0.8.8", features = ["ws"] }',
   'channel = "1.100.0"',
+  "go get example.com/web/v2@v2.3.9",
+  "go mod edit -go=1.26.0",
+  "FROM golang:1.26.0-trixie AS build",
+  "\texample.com/web/v2 v2.3.9",
 ]) {
   assert.equal(versionDrift(text, versions).length, 1, text);
 }
 
 console.log(
-  "Machine-contract graph tests OK: valid, cycle, parent, duplicate, requirement ids, Rust versions, version drift.",
+  "Machine-contract graph tests OK: valid, cycle, parent, duplicate, requirement ids, Rust and Go versions, version drift.",
 );

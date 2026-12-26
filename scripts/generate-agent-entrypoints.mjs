@@ -67,12 +67,13 @@ const frontendTechnologies = [
   ["vite-plugin-pwa", "targets.pwa", "Installable or offline app"],
 ];
 
-const rustTechnologies = [
-  ["Rust", "rust.toolchain", "Always"],
-  ...["crates", "tools"].flatMap((group) =>
-    Object.entries(stack.rust[group]).map(([name, { role, status }]) => [
+// The toolchain, and then every library and tool of a backend language.
+const backendTechnologies = (title, language, groups) => [
+  [title, `${language}.toolchain`, "Always"],
+  ...groups.flatMap((group) =>
+    Object.entries(stack[language][group]).map(([name, { role, status }]) => [
       name,
-      `rust.${group}.${name}`,
+      `${language}.${group}.${name}`,
       status === "default" ? role : `${role} (${status})`,
     ]),
   ),
@@ -83,14 +84,14 @@ const guides = {
   frontend: {
     title: "Stack Blueprint: Frontend Guide",
     technologies: frontendTechnologies,
-    bans: stack.banned.filter(({ crates }) => !crates),
+    bans: stack.banned.filter(({ crates, modules }) => !crates && !modules),
     details: `Details and examples for each layer: ${repository}/tree/main/stack`,
     run: `Add \`--run\` to also execute the project's typecheck, lint, unit test, and build
 scripts. Without it, the score only shows that files, versions, and scripts exist.`,
   },
   rust: {
     title: "Stack Blueprint: Rust Guide",
-    technologies: rustTechnologies,
+    technologies: backendTechnologies("Rust", "rust", ["crates", "tools"]),
     bans: stack.banned.filter(({ crates }) => crates),
     details: `Add a crate with \`cargo add\` and a tool with \`cargo install\`. Crates marked
 "alternative" or "optional" replace a default; do not add them next to it.
@@ -101,6 +102,20 @@ scripts. Without it, the score only shows that files, versions, and scripts exis
     run: `The checker needs Node.js, but not Rust. Add \`--run\` to also execute formatting,
 clippy, the tests, and cargo-deny. Without it, the score only shows that files, versions,
 and commands exist.`,
+  },
+  go: {
+    title: "Stack Blueprint: Go Guide",
+    technologies: backendTechnologies("Go", "go", ["modules", "tools"]),
+    bans: stack.banned.filter(({ modules }) => modules),
+    details: `Add a module with \`go get\`, and govulncheck with \`go get -tool\`. golangci-lint and
+sqlc are release binaries.
+
+- Reasons and examples: ${repository}/blob/main/stack/go.md
+- A complete API to start from: ${repository}/blob/main/templates/go-api.md
+- When to choose Go: ${repository}/blob/main/rationale/why-go-second.md`,
+    run: `The checker needs Node.js, but not Go. Add \`--run\` to also execute golangci-lint, the
+tests, and govulncheck. Without it, the score only shows that files, versions, and
+commands exist.`,
   },
 };
 
@@ -241,6 +256,7 @@ const audiences = {
     "templates/rust-sqlite-jobs.md",
     "templates/rust-vector-search.md",
   ],
+  Go: ["stack/go.md", "templates/go-api.md", "templates/go-postgres.md"],
   "Every stack": [
     "stack/databases.md",
     "stack/email.md",
@@ -301,7 +317,7 @@ ${generated.map(([, text]) => text).join("\n")}`,
     `# Stack Blueprint
 
 > Technology decisions, rules, and checks for coding agents. Version ${stack.blueprint_version}
-> (${stack.updated}). It covers frontends in React, and backends and tools in Rust. ${notice}
+> (${stack.updated}). It covers frontends in React, and backends and tools in Rust or Go. ${notice}
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.
@@ -310,6 +326,7 @@ page for the layer you are changing.
 
 - [Frontend guide](agents/frontend.md): rules, defaults, versions, and profiles
 - [Rust guide](agents/rust.md): the same for Rust APIs, tools, and libraries
+- [Go guide](agents/go.md): the same for Go, the second choice for a backend
 - [stack.yaml](stack.yaml): versions and install commands, the source of truth
 - [Apply the blueprint](skills/apply-stack-blueprint/SKILL.md): agent skill
 - [Changing this repository](AGENTS.md): for maintainers only

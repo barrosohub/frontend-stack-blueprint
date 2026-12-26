@@ -1,0 +1,53 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "go-api",
+  "title": "Go API",
+  "description": "HTTP API in Go with server time limits, structured logs, and tests that call it over its public interface.",
+  "extends": ["go"],
+  "activation": {
+    "mode": "capability-gated",
+    "when": "A Go project serves an HTTP API."
+  },
+  "capabilities": [
+    "http-api",
+    "request-limits",
+    "structured-logging",
+    "integration-testing"
+  ],
+  "requirements": {
+    "files": [],
+    "packages": [],
+    "scripts": [],
+    "evidence": [
+      {
+        "id": "go-api.server-limits",
+        "description": "The server limits how long a client may take, because http.Server has no limit by default.",
+        "any_of": ["**/*.go"],
+        "content_any_of": ["ReadHeaderTimeout", "ReadTimeout"],
+        "severity": "error"
+      },
+      {
+        "id": "go-api.logs",
+        "description": "Logs go through log/slog.",
+        "any_of": ["**/*.go"],
+        "content_any_of": ["\"log/slog\""],
+        "severity": "error"
+      },
+      {
+        "id": "go-api.integration-tests",
+        "description": "Tests call the API through its public interface.",
+        "any_of": ["**/*_test.go"],
+        "content_any_of": ["net/http/httptest"],
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": ["api:integration"],
+  "references": [
+    "stack/go.md",
+    "templates/go-api.md",
+    "templates/go-postgres.md",
+    "docs/adr/0024-go-second-backend-language.md"
+  ]
+}

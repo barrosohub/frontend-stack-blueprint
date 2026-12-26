@@ -54,11 +54,11 @@ Read on 2026-12-26. Check the source before you depend on a number.
 **A worker that polls Postgres keeps Neon awake.** At the smallest size, 0.25 CU, a database that never
 pauses uses the 100 hours in about 17 days. On the free plan, use Cloudflare Queues for background work.
 
-## A free host for Rust
+## A free host for a backend
 
 [Cloudflare Containers](../targets/cloudflare-containers.md) needs a paid plan. The
 [page about hosting](../targets/cloudflare-containers.md#start-for-free) has the two free ways to
-run a Rust API.
+run a Rust API. For Go, only your own server is free, because Go has no direct support on Workers.
 
 With your own server, publish the API through [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/).
 It is available on every plan, including the free one. The server opens no port to the internet, and the

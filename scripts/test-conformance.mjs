@@ -22,6 +22,7 @@ const rustFixture = resolve(
   root,
   "tests/fixtures/conformance/compliant-rust-api",
 );
+const goFixture = resolve(root, "tests/fixtures/conformance/compliant-go-api");
 const { version } = JSON.parse(
   readFileSync(resolve(root, "package.json"), "utf8"),
 );
@@ -78,6 +79,17 @@ function checkRust(name, mutate, expectedStatus, expectedText, options) {
   checkFixture(
     rustFixture,
     `rust-${name}`,
+    mutate,
+    expectedStatus,
+    expectedText,
+    options,
+  );
+}
+
+function checkGo(name, mutate, expectedStatus, expectedText, options) {
+  checkFixture(
+    goFixture,
+    `go-${name}`,
     mutate,
     expectedStatus,
     expectedText,
@@ -975,6 +987,86 @@ try {
     ),
     1,
     /unsafe_code = not set \(worker\)/,
+  );
+
+  checkGo("compliant", () => {}, 0, /"status": "pass"/);
+  for (const [name, path, from, to, id] of [
+    ["old-version", "go.mod", "go 1.27.5", "go 1.24.0", "go.toolchain"],
+    ["old-patch", "go.mod", "go 1.27.5", "go 1.26.1", "go.toolchain"],
+    ["no-race", "justfile", " -race", "", "go.test"],
+    [
+      "lint-comment",
+      "justfile",
+      "    golangci-lint run",
+      "    # golangci-lint run",
+      "go.lint",
+    ],
+    [
+      "no-scan",
+      "justfile",
+      "go tool govulncheck",
+      "go vet",
+      "go.vulnerabilities",
+    ],
+    [
+      "no-time-limit",
+      "cmd/api/main.go",
+      "ReadHeaderTimeout: 5 * time.Second,",
+      "",
+      "go-api.server-limits",
+    ],
+    ["other-logs", "cmd/api/main.go", '"log/slog"', '"log"', "go-api.logs"],
+  ]) {
+    checkGo(name, edit(path, from, to), 1, finding(id, "fail"));
+  }
+  checkGo("no-module", remove("go.mod"), 1, finding("go.module", "fail"));
+  // An old `go` line with a newer toolchain builds with the newer one.
+  checkGo(
+    "toolchain-line",
+    edit("go.mod", "go 1.27.5", "go 1.24.0\n\ntoolchain go1.27.5"),
+    0,
+    finding("go.toolchain", "pass"),
+  );
+  // The fixture has golang/protobuf as an indirect module, which it did not choose.
+  checkGo(
+    "banned-module",
+    edit("go.mod", " v1.5.4 // indirect", " v1.5.4"),
+    1,
+    /"observed": "github\.com\/golang\/protobuf@1\.5\.4"/,
+  );
+  checkGo(
+    "checks-in-ci",
+    all(
+      remove("justfile"),
+      write(
+        ".github/workflows/ci.yml",
+        [
+          "- uses: golangci/golangci-lint-action@v10",
+          "- run: go test -race ./...",
+          "- uses: golang/govulncheck-action@v1",
+        ].join("\n"),
+      ),
+    ),
+    0,
+    /"status": "pass"/,
+  );
+  checkGo(
+    "workspace",
+    all(
+      write("go.work", "go 1.27.5\n\nuse (\n\t.\n\t./tools // generators\n)\n"),
+      write("tools/go.mod", "module example.com/tools\n\ngo 1.23.0\n"),
+    ),
+    1,
+    /go = 1\.23\.0 \(example\.com\/tools\)/,
+  );
+  check(
+    "frontend-ignores-go",
+    write(
+      "go.mod",
+      "module example.com/tool\n\ngo 1.20\n\nrequire github.com/golang/mock v1.6.0\n",
+    ),
+    0,
+    /"status": "pass"/,
   );
 
   // A stand-in for cargo, because these cases test the checker, not the crates.

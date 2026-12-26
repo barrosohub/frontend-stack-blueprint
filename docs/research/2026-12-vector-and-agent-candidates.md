@@ -8,7 +8,7 @@ tier: 3
 # Vector Database and Agent Framework Candidates
 
 > **Updated by [ADR-044](../adr/0018-choose-a-stack.md):** Rust comes first for a backend, and the Python stack comes before
-> the agents, in 4.6 and 4.7. The text below is the original plan.
+> the agents, in 4.7 and 4.8. The text below is the original plan.
 
 ## Decision and scope
 

@@ -8,6 +8,7 @@ import addFormats from "ajv-formats";
 import YAML from "yaml";
 import { readCargoProject, readToml } from "./lib/cargo.mjs";
 import { globToRegExp } from "./lib/glob.mjs";
+import { readGoProject } from "./lib/go.mjs";
 
 const blueprintRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -269,7 +270,7 @@ function execute(name, program, args, command, cwd) {
   };
 }
 
-function runChecks(roots, profiles, scripts, cargoProject) {
+function runChecks(roots, profiles, scripts, { cargoProject, goProject }) {
   const [projectRoot] = roots;
   const lockfile = Object.keys(packageManagerByLockfile).find((name) =>
     roots.some((root) => existsSync(resolve(root, name))),
@@ -278,9 +279,10 @@ function runChecks(roots, profiles, scripts, cargoProject) {
   const names = profiles.flatMap(({ requirements }) =>
     requirements.scripts.filter(({ run }) => run).map(({ name }) => name),
   );
-  const commands = cargoProject
-    ? profiles.flatMap(({ requirements }) => requirements.commands ?? [])
-    : [];
+  const commands =
+    cargoProject || goProject
+      ? profiles.flatMap(({ requirements }) => requirements.commands ?? [])
+      : [];
   return [
     ...[...new Set(names)]
       .filter((name) => scripts[name])
@@ -454,7 +456,13 @@ function valueAt(table, key) {
   return value?.level ?? value;
 }
 
-function settingValues(requirement, roots, cargoProject) {
+function settingValues(requirement, roots, { cargoProject, goProject }) {
+  if (requirement.file === "go.mod") {
+    return (goProject?.modules ?? []).map(({ name, goVersion }) => ({
+      owner: name,
+      value: goVersion,
+    }));
+  }
   if (requirement.file === "Cargo.toml") {
     return (cargoProject?.crates ?? []).map(({ name, manifest }) => ({
       owner: name,
@@ -487,12 +495,27 @@ function describeSettings(key, entries) {
   return [...owners].map(([label, names]) => `${label} (${names.join(", ")})`);
 }
 
+// "axum" => ["0.8.9"], from every crate or module of the project.
+function versionsByName(owners = []) {
+  const found = new Map();
+  for (const { dependencies } of owners) {
+    for (const { name, version } of dependencies) {
+      const versions = found.get(name) ?? [];
+      const value = version ?? "unknown version";
+      if (!versions.includes(value)) versions.push(value);
+      found.set(name, versions);
+    }
+  }
+  return found;
+}
+
 function inspectProject({
   roots,
   repositoryRoot,
   projectFiles,
   packageJson,
   cargoProject,
+  goProject,
   profiles,
   waivers,
   decisions,
@@ -515,15 +538,8 @@ function inspectProject({
       }
     }
   }
-  const crateVersions = new Map();
-  for (const { dependencies } of cargoProject?.crates ?? []) {
-    for (const { name, version } of dependencies) {
-      const versions = crateVersions.get(name) ?? [];
-      const value = version ?? "unknown version";
-      if (!versions.includes(value)) versions.push(value);
-      crateVersions.set(name, versions);
-    }
-  }
+  const crateVersions = versionsByName(cargoProject?.crates);
+  const moduleVersions = versionsByName(goProject?.modules);
   const packageScripts = packageJson?.scripts ?? {};
   const scripts = { ...readRecipes(projectRoot), ...packageScripts };
   const evidenceRoots = [...new Set([...roots, repositoryRoot])].filter(
@@ -588,7 +604,10 @@ function inspectProject({
       }
     }
     for (const requirement of profile.requirements.settings ?? []) {
-      const values = settingValues(requirement, roots, cargoProject);
+      const values = settingValues(requirement, roots, {
+        cargoProject,
+        goProject,
+      });
       const accepted = ({ value }) =>
         requirement.any_of
           ? requirement.any_of.includes(value)
@@ -700,6 +719,9 @@ function inspectProject({
       .map((name) => `${name}@${installedVersions.get(name)}`),
     ...bannedNames("crates").flatMap((name) =>
       (crateVersions.get(name) ?? []).map((version) => `${name}@${version}`),
+    ),
+    ...bannedNames("modules").flatMap((name) =>
+      (moduleVersions.get(name) ?? []).map((version) => `${name}@${version}`),
     ),
   ];
   add(
@@ -815,7 +837,7 @@ try {
   const options = argumentsFrom(process.argv.slice(2));
   if (options.help) {
     console.log(
-      "Usage: stack-blueprint check [--project <path>] [--config <path>] [--format json|markdown] [--run]\n\n--run also executes the project's own checks: the typecheck, lint, unit test, and build scripts, and the cargo checks of a Rust project.",
+      "Usage: stack-blueprint check [--project <path>] [--config <path>] [--format json|markdown] [--run]\n\n--run also executes the project's own checks: the typecheck, lint, unit test, and build scripts, and the checks of a Rust or Go project.",
     );
     process.exit(0);
   }
@@ -866,7 +888,7 @@ try {
       .filter(({ activation }) => activation.mode === "stack")
       .map(({ id }) => id);
     throw new Error(
-      `No stack profile selected; add one of: ${stackIds.join(", ")}. If the project uses neither stack, do not add a profile: follow the project's own instructions.`,
+      `No stack profile selected; add one of: ${stackIds.join(", ")}. If the project uses none of these stacks, do not add a profile: follow the project's own instructions.`,
     );
   }
   const waivers = withCurrentIds(config.waivers ?? [], profileCatalog);
@@ -895,6 +917,9 @@ try {
   const cargoProject = usesRust
     ? readCargoProject(projectRoot, cargoRoot, projectFiles)
     : null;
+  const goProject = profiles.some(({ id }) => id === "go")
+    ? readGoProject(projectRoot)
+    : null;
   const roots = [
     ...new Set([
       projectRoot,
@@ -908,12 +933,16 @@ try {
     projectFiles,
     packageJson,
     cargoProject,
+    goProject,
     profiles,
     waivers,
     decisions,
   });
   const checks = options.run
-    ? runChecks(roots, profiles, packageJson?.scripts ?? {}, cargoProject)
+    ? runChecks(roots, profiles, packageJson?.scripts ?? {}, {
+        cargoProject,
+        goProject,
+      })
     : null;
   const report = reportFor(
     projectRoot,

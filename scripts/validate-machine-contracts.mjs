@@ -8,7 +8,10 @@ import {
   profileGraphFailures,
   requirementIdFailures,
 } from "./lib/profile-graph.mjs";
-import { rustContractFailures } from "./lib/rust-contract.mjs";
+import {
+  goContractFailures,
+  rustContractFailures,
+} from "./lib/backend-contract.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -81,6 +84,7 @@ failures.push(
   ...profileGraphFailures(profileDocuments),
   ...requirementIdFailures(profileDocuments),
   ...rustContractFailures(stack, profileDocuments),
+  ...goContractFailures(stack, profileDocuments),
 );
 
 if (failures.length > 0) {

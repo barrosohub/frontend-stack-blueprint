@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "schema_version": "1.0",
+  "id": "go",
+  "title": "Go stack",
+  "description": "Go baseline shared by APIs, command-line tools, and infrastructure software: supported toolchain, lint, tests with the race detector, and a vulnerability scan.",
+  "extends": ["core"],
+  "activation": {
+    "mode": "stack",
+    "when": "The project builds a Go API, command-line tool, Kubernetes operator, Terraform provider, or library."
+  },
+  "capabilities": [
+    "go",
+    "pinned-toolchain",
+    "race-detection",
+    "vulnerability-scan"
+  ],
+  "requirements": {
+    "files": [
+      {
+        "id": "go.module",
+        "description": "A Go module or workspace exists.",
+        "any_of": ["go.mod", "go.work"],
+        "severity": "error"
+      },
+      {
+        "id": "go.lint-config",
+        "description": "A golangci-lint configuration exists.",
+        "any_of": [
+          ".golangci.yml",
+          ".golangci.yaml",
+          ".golangci.toml",
+          ".golangci.json"
+        ],
+        "severity": "error",
+        "scope": "repository"
+      }
+    ],
+    "packages": [],
+    "scripts": [],
+    "evidence": [],
+    "settings": [
+      {
+        "id": "go.toolchain",
+        "description": "go.mod asks for a Go version that still receives security fixes.",
+        "file": "go.mod",
+        "key": "go",
+        "min_version": ">=1.26.12 <2.0.0",
+        "severity": "error"
+      }
+    ],
+    "commands": [
+      {
+        "id": "go.lint",
+        "description": "CI or a task runner runs golangci-lint, which also checks the formatting.",
+        "name": "go:lint",
+        "command": "golangci-lint run",
+        "pattern": "\\bgolangci-lint run\\b|\\bgolangci-lint-action\\b",
+        "severity": "error"
+      },
+      {
+        "id": "go.test",
+        "description": "CI or a task runner runs the tests with the race detector.",
+        "name": "go:test",
+        "command": "go test -race ./...",
+        "pattern": "\\bgo test\\b.*\\s-race\\b",
+        "severity": "error"
+      },
+      {
+        "id": "go.vulnerabilities",
+        "description": "CI or a task runner looks for known vulnerabilities with govulncheck.",
+        "name": "go:vulnerabilities",
+        "command": "go tool govulncheck ./...",
+        "pattern": "\\bgovulncheck(-action)?\\b",
+        "severity": "error"
+      }
+    ]
+  },
+  "required_checks": ["go:lint", "go:test", "go:vulnerabilities"],
+  "references": ["stack/go.md", "docs/adr/0024-go-second-backend-language.md"]
+}

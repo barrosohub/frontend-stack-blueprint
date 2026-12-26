@@ -1,6 +1,6 @@
 ---
 title: "Why Rust First for the Backend"
-updated: "2026-12-25"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -8,8 +8,9 @@ tier: 3
 
 ## Decision
 
-Use Rust for a new API, worker, command-line tool, or MCP server. Use Python when the work depends on its
-ecosystem ([ADR-044](../docs/adr/0018-choose-a-stack.md)).
+Use Rust for a new API, worker, command-line tool, or MCP server. [Go comes second](why-go-second.md), for a
+reason that you can name. Use Python when the work depends on its ecosystem
+([ADR-044](../docs/adr/0018-choose-a-stack.md), [ADR-050](../docs/adr/0024-go-second-backend-language.md)).
 
 ## Reasons
 
@@ -32,6 +33,8 @@ We have not published a benchmark. When a decision depends on speed, measure you
 | Queue worker, or any process that stays on               | Rust                          |
 | MCP server or command-line tool                          | Rust                          |
 | Calls to a language model with a few tools               | Rust: it is HTTP and JSON     |
+| Kubernetes operator, or Terraform provider               | Go: the official tools use it |
+| The team knows Go and not Rust                           | Go, with the reason noted     |
 | Train or fine-tune a model                               | Python                        |
 | Run a model that exists only in a Python library         | Python                        |
 | Data science, notebooks, or model evaluation             | Python                        |
