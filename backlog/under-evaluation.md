@@ -85,19 +85,9 @@ of them changes `stack.yaml` until its promotion criterion is met.
 
 ## Evaluation Criteria
 
-For a technology to be added to the stack, it must:
-
-1. **Solve a real problem** — Address a gap or significantly improve over current solution
-2. **Be stable** — At least v1.0 with production track record. A Rust crate below 1.0 needs a recorded reason (`pre_1_0` in `stack.yaml`)
-3. **Be maintained** — Active development, responsive to issues
-4. **Have ecosystem support** — Works with rest of the stack
-5. **Be AI-friendly** — Sufficient training data for LLMs to generate quality code
-6. **Not duplicate** — Doesn't overlap with existing stack technology
-7. **Have the lowest total cost** — State the free option, its limit, and the next price ([guide](../guides/cost.md))
-
-A build, lint, or test tool must also be measurably faster without losing correctness (Native-Speed Tooling Policy). Speed
-alone never bypasses the criteria above.
+[CONTRIBUTING](../.github/CONTRIBUTING.md#adding-or-replacing-a-technology) has the criteria. A crate below 1.0 also
+needs its reason in `pre_1_0` in `stack.yaml`.
 
 ## How to Propose
 
-See [.github/ISSUE_TEMPLATE/propose-addition.md](../.github/ISSUE_TEMPLATE/propose-addition.md).
+Open an issue with the [form to propose an addition](../.github/ISSUE_TEMPLATE/propose-addition.md).

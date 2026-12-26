@@ -33,5 +33,5 @@ Technologies that were evaluated and explicitly rejected from the stack. The che
 - Technologies on this list are **banned** from new projects
 - If an existing project uses them, see [guides/migration-paths.md](../guides/migration-paths.md)
 - Agents MUST NOT suggest or install banned technologies
-- Reversal requires RFC + MAJOR version bump
+- The end of a ban needs an issue, an ADR, the owner's decision, and a MAJOR version
 - Build-tool bans (webpack, Rspack/Rsbuild, Parcel, Create React App, Next.js) allow only a time-boxed `core.no-banned-packages` waiver that records explicit developer approval ([ADR-030](../docs/adr/0004-vite-first-native-speed-tooling.md))

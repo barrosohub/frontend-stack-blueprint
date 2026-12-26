@@ -20,6 +20,15 @@ labels: ["enhancement"]
 
 <!-- What new features, fixes, or improvements justify this? -->
 
+## Security Advisory
+
+<!-- The identifier, such as GHSA-…, and the first corrected version. Or "None". -->
+
+## Effect on the Checker
+
+<!-- Does a project that conforms today fail with the new minimum? Without an advisory, that is a
+MAJOR version: see "Versions" in CONTRIBUTING. -->
+
 ## Breaking Changes
 
 <!-- Are there breaking changes between current and proposed minimum? -->

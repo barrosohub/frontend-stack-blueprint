@@ -10,7 +10,7 @@ compatibility: Designed for Claude Code, VSCode Copilot, Codex, and Antigravity.
 license: MIT
 metadata:
   author: barrosohub
-  version: "1.6"
+  version: "1.7"
   internal: true
 ---
 
@@ -22,8 +22,8 @@ metadata:
 
 ## Golden Rule
 
-**NEVER remove or weaken a consolidated decision without an explicit RFC
-and MAJOR version bump.** Stable decisions are the foundation of trust.
+**NEVER remove or weaken a consolidated decision without what level 4 of
+CONTRIBUTING requires.** Stable decisions are the foundation of trust.
 If in doubt, ADD context — don't delete existing content.
 
 ## Universal Invariants (Technology-Agnostic)
@@ -47,19 +47,11 @@ These invariants apply regardless of framework, language, or tooling:
 
 ## Before ANY Edit
 
-### 1. Identify the Change Type
+### 1. Identify the Level
 
-| Type                                                            | Version Bump | Approval Required     |
-| --------------------------------------------------------------- | ------------ | --------------------- |
-| Fix typo / broken link                                          | PATCH        | No                    |
-| Bump min version of existing tech                               | PATCH        | Verify compat first   |
-| Add new technology to stack                                     | MINOR        | Yes — full evaluation |
-| Add new deployment target                                       | MINOR        | Yes                   |
-| Change default deployment priority or the agent entry-point set | MINOR        | Yes — ADR             |
-| Remove technology from stack                                    | MAJOR        | Yes — RFC required    |
-| Change architecture principle                                   | MAJOR        | Yes — RFC required    |
-| Rename a profile requirement (keep the old ID in `former_ids`)  | MAJOR        | Yes — ADR             |
-| Add rationale / guide / template                                | PATCH        | No                    |
+[CONTRIBUTING](../../../.github/CONTRIBUTING.md) is the only place with the levels, the evidence, the failure
+checklist, what an agent may not do, the commit types, and the version of each change. Read it first, find
+the level of your change, and do what that level requires.
 
 ### 2. Verify Current State
 
@@ -123,7 +115,9 @@ Before editing, ALWAYS:
 
 ## Update Procedures
 
-### A. Version Bump (PATCH)
+"Versions" in CONTRIBUTING says the version of each change.
+
+### A. Version Bump
 
 ```
 1. Verify new version on official source
@@ -135,19 +129,14 @@ Before editing, ALWAYS:
    show the old version
 ```
 
-### B. Add New Technology (MINOR)
+### B. Add New Technology
 
 ```
-1. Verify the tech against evaluation criteria:
-   - Stable (v1+, production track record)
-   - Maintained (active development)
-   - Ecosystem fit (works with existing stack)
-   - AI-friendly (LLMs generate quality code)
-   - No overlap with existing stack
+1. Answer "Adding or replacing a technology" in CONTRIBUTING, in the issue
 
 2. Create documentation:
    - stack/<layer>.md — add section or new file
-   - rationale/why-<tech>.md — full justification
+   - docs/adr/ — the decision. A rationale/why-<tech>.md is optional
    - templates/<tech>.md — config template if applicable
    - For DESIGN.md, keep the blueprint example under `templates/`; only a
      consuming product with a visual identity may activate it at repository root
@@ -156,18 +145,17 @@ Before editing, ALWAYS:
    - Add or update its rule in agent-contract.json, add it to the technology list in
      scripts/generate-agent-entrypoints.mjs, and run pnpm generate:agents
 
-3. Version:
-   - Bump MINOR in stack.yaml blueprint_version
-   - Add CHANGELOG.md entry
+3. Record it:
+   - Add it to CHANGELOG.md, under Unreleased
    - Update DECISIONS.md
 ```
 
-### C. Remove Technology (MAJOR)
+### C. Remove Technology
 
 ```
 ⚠️ THIS IS THE MOST DANGEROUS OPERATION
 
-1. Write RFC explaining:
+1. Write an issue and an ADR that explain:
    - Why the tech is being removed
    - What replaces it (if anything)
    - Migration path for existing projects
@@ -176,21 +164,32 @@ Before editing, ALWAYS:
 2. Move tech from stack files to backlog/deprecated.md
 3. Add migration guidance to guides/migration-paths.md
 4. Update stack.yaml and agent-contract.json, then run pnpm generate:agents
-5. Bump MAJOR version
-6. Update CHANGELOG.md with full explanation
+5. Explain it in CHANGELOG.md, under Unreleased
 
 NEVER silently remove a technology. Always leave a trail.
 ```
 
-### D. Update Architecture Principle (MAJOR)
+### D. Update Architecture Principle
 
 ```
 1. This changes the FOUNDATION of the blueprint
-2. Requires RFC with justification
+2. Requires an issue, an ADR, and the owner's decision
 3. Must NOT contradict existing principles without explicit note
-4. Bump MAJOR version
-5. Update stack/architecture.md
-6. Update its rule in agent-contract.json, then run pnpm generate:agents
+4. Update stack/architecture.md
+5. Update its rule in agent-contract.json, then run pnpm generate:agents
+```
+
+### E. Release
+
+A release is its own pull request:
+
+```
+1. Choose the version from the entries under Unreleased and the "Versions" table
+2. Update blueprint_version and updated in stack.yaml, and the version in package.json,
+   agent-contract.json, and blueprint.config.example.json
+3. Move the entries in CHANGELOG.md to the new version, and update README.md and backlog/ROADMAP.md
+4. Run pnpm generate:agents, then pnpm check, which names each place with the old version
+5. After the merge, the owner publishes the release, or asks an agent to do it
 ```
 
 ---
@@ -215,7 +214,7 @@ IF version changed:
 
 IF technology added/removed:
 □ DECISIONS.md
-□ rationale/why-*.md
+□ docs/adr/, and rationale/why-*.md if the page exists
 □ backlog/deprecated.md or backlog/under-evaluation.md
 □ README.md (stack diagram, doc structure)
 ```
@@ -275,7 +274,7 @@ removed previously. In this case you MUST:
 1. **Never delete existing rationale** — if a decision changes, ADD the
    new rationale alongside the old one with dates
 2. **Never remove a banned technology** from `backlog/deprecated.md`
-   without MAJOR version bump and explicit RFC
+   without a MAJOR version and an ADR
 3. **Never change `stack.yaml` schema** without updating this skill
 4. **Never edit a generated file** — `agents/*.md`, `llms.txt`, and
    `llms-full.txt` come from `pnpm generate:agents`
@@ -322,35 +321,5 @@ At least once per year (recommended: Q1), perform a full stack audit:
    b. Add newly identified opportunities
    c. Update timelines
 
-5. Bump blueprint_version (at minimum PATCH) with the audit date
-6. Add CHANGELOG.md entry documenting the audit
-```
-
----
-
-## Commit Convention
-
-All commits to this repo MUST follow:
-
-```
-<type>: <description>
-
-Types:
-  feat:     New technology, target, guide, or template
-  fix:      Correct inaccurate information, broken links
-  docs:     Improve clarity, add examples, fix typos
-  bump:     Version bump of existing technology
-  audit:    Annual/periodic review updates
-  refactor: Restructure docs without changing content
-  chore:    Tooling, CI, non-content changes
-```
-
-Examples:
-
-```
-bump: update Vite minimum to >=7.4
-feat: add Biome as ESLint alternative (MINOR)
-fix: correct Node.js requirement for Vite 7
-audit: Q1 2027 annual stack review
-docs: expand TanStack Query caching patterns
+5. Record the audit in CHANGELOG.md, and release it
 ```

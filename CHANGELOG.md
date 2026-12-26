@@ -15,6 +15,7 @@ No existing project has to change.
 - **[Complete stacks at zero](guides/cost.md#complete-stacks-at-zero):** four common stacks with their total, the first limit of each one, and the next price. An agent that proposes a new stack shows the same table.
 - **[Your own server](targets/own-server.md):** how to publish a Rust API with Docker Compose and Cloudflare Tunnel, and the work that stays with you. The Rust templates have a `compose.yaml`, and CI starts the API with it. With SQLite, CI also starts the worker, makes a backup, and replaces the containers.
 - **A Worker for React with a Rust API on your own server:** it serves the web app and sends `/api/*` to the tunnel. CI proves that it keeps the method, the body, the cookies, and the redirects.
+- **A [security policy](.github/SECURITY.md),** with a private form for vulnerabilities, a form to report a defect, and a form for pull requests.
 
 ### Fixed
 
@@ -23,6 +24,7 @@ No existing project has to change.
 ### Changed
 
 - **Your own server is the default host for Rust,** and Cloudflare Containers is the next step (`ADR-051`). A stack with a Rust API can now start at $0, if you have a machine. In return, updates and backups are your work.
+- **[Contribution rules](.github/CONTRIBUTING.md) grow with the risk** (`ADR-052`): four levels, a failure checklist, and an independent review for templates, scripts, CI, and new technology. The commit types and the version table are in one place now.
 
 ## [4.5.1] — 2026-12-26
 
