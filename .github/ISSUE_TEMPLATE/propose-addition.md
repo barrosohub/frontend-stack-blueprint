@@ -32,6 +32,12 @@ labels: ["proposal", "addition"]
 
 <!-- Is there sufficient LLM training data for quality code generation? -->
 
+## Cost
+
+<!-- See guides/cost.md. The free option, or why there is none; the limit that ends it;
+the next price; what it uses while idle; who operates it; how to leave it; official
+source and date. -->
+
 ## Trade-offs
 
 <!-- What are the downsides? Bundle size? Learning curve? -->

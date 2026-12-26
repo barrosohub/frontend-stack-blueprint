@@ -37,6 +37,7 @@ Ask a coding agent to start a project and it picks libraries from memory: some o
 - **Decided.** One default for each job, with [the reason written down](DECISIONS.md) and a list of what not to use.
 - **Current.** Versions live in one file, [`stack.yaml`](stack.yaml), with the range that is supported and the version that was tested.
 - **Checkable.** A command compares your project with the rules and points to the evidence for each one.
+- **Light on cost.** It [starts at zero](guides/cost.md): nothing new to run, then a free tier, then the option that delivers more for the resources it uses.
 - **Flexible.** Your project's own instructions come first. You can record a permanent decision or a temporary exception.
 
 It is not a boilerplate: there is no app to clone. It works in new projects and in ones you already have.
@@ -104,6 +105,8 @@ The score shows that files, versions, and scripts exist, not that they work. Add
 ## The stacks
 
 You install only what your project needs. Optional items stay out until something asks for them.
+
+Starting from nothing? Use **React** for the interface and **[Rust first](rationale/why-rust-first.md)** for the backend. Python is for work that depends on its ecosystem, such as machine learning, and is [not supported yet](backlog/ROADMAP.md#planned). If your project already has a stack, keep it.
 
 ### Frontend: React and TypeScript
 

@@ -14,6 +14,7 @@
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 - When a change touches login, permissions, file uploads, secrets, payments, or personal data, review the diff for security before you finish: who can reach the code, which input they control, and which check stops them. Report the result. Use the `security-audit` skill when it is installed.
+- Start from the lowest total cost: no new component, then a permanent free tier, then a low fixed price. When you propose something new, name its free option, the limit that ends it, and the next price. Choose a paid option when it delivers more for the resources it uses. Cost never justifies data loss, a security gap, or an unmaintained dependency, and is not a reason by itself to migrate an existing project.
 
 ## Required
 
@@ -42,7 +43,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - With a React app in the same repository: `apps/web` and `apps/api`, one origin with the API under `/api`, and one `blueprint.config.json` for each app. Orval turns the committed `openapi.json` into the schemas of the web app.
 - Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.
 - Logs: `tracing`, as JSON in production, without secrets or personal data.
-- Hosting: Cloudflare Containers. Workers suits a small API whose crates compile to WebAssembly, and your own server is approved without an exception.
+- Hosting: Cloudflare Containers, which needs a paid plan. The free ways are your own server, approved without an exception, and Workers, for a small API whose crates compile to WebAssembly.
 
 ## Never
 
@@ -57,35 +58,36 @@ works and suggest recording it as a decision, instead of migrating without being
 Install a row only when the project needs it. "Tested" is the version the blueprint
 was verified with, not necessarily the newest one.
 
-| Technology                | Range              | Tested  | When                                                     | Install                                             |
-| ------------------------- | ------------------ | ------- | -------------------------------------------------------- | --------------------------------------------------- |
-| Rust                      | `>=1.94.0 <2.0.0`  | 1.101.0 | Always                                                   |                                                     |
-| axum                      | `>=0.8.0 <0.9.0`   | 0.8.9   | HTTP framework                                           | `axum@0.8`                                          |
-| actix-web                 | `>=4.18.2 <5.0.0`  | 4.25.0  | HTTP framework (alternative)                             | `actix-web@4`                                       |
-| loco-rs                   | `>=1.4.0 <2.0.0`   | 1.4.0   | Full-stack framework on axum (optional)                  | `loco-rs@1`                                         |
-| tower-http                | `>=0.7.0 <0.8.0`   | 0.7.1   | HTTP middleware for axum: timeouts, body limits, tracing | `tower-http@0.7`                                    |
-| tokio                     | `>=1.54.1 <2.0.0`  | 1.55.0  | Async runtime                                            | `tokio@1`                                           |
-| serde                     | `>=1.0.0 <2.0.0`   | 1.0.230 | Serialization                                            | `serde@1 --features derive`                         |
-| serde_json                | `>=1.0.157 <2.0.0` | 1.0.157 | JSON                                                     | `serde_json@1`                                      |
-| thiserror                 | `>=2.0.0 <3.0.0`   | 2.0.24  | Error types in libraries and domain code                 | `thiserror@2`                                       |
-| anyhow                    | `>=1.0.103 <2.0.0` | 1.0.105 | Error context in binaries                                | `anyhow@1`                                          |
-| tracing                   | `>=0.1.40 <0.2.0`  | 0.1.45  | Structured logs and spans                                | `tracing@0.1`                                       |
-| tracing-subscriber        | `>=0.3.20 <0.4.0`  | 0.3.24  | Log output and filters                                   | `tracing-subscriber@0.3 --features env-filter,json` |
-| sqlx                      | `>=0.9.0 <0.10.0`  | 0.9.1   | SQL with compile-time checks, for Postgres or SQLite     | `sqlx@0.9`                                          |
-| sea-orm                   | `>=2.0.0 <3.0.0`   | 2.0.4   | ORM (alternative)                                        | `sea-orm@2`                                         |
-| jiff                      | `>=1.0.0 <2.0.0`   | 1.1.1   | Dates and time zones                                     | `jiff@1`                                            |
-| jiff-sqlx                 | `>=1.0.0 <2.0.0`   | 1.0.0   | jiff types in sqlx queries                               | `jiff-sqlx@1`                                       |
-| utoipa                    | `>=6.0.0 <7.0.0`   | 6.0.0   | OpenAPI generated from the code                          | `utoipa@6`                                          |
-| utoipa-axum               | `>=0.3.0 <0.4.0`   | 0.3.0   | utoipa routes for axum                                   | `utoipa-axum@0.3`                                   |
-| axum-login                | `>=0.19.0 <0.20.0` | 0.19.0  | Login and authorization on sessions                      | `axum-login@0.19`                                   |
-| tower-sessions            | `>=0.15.0 <0.16.0` | 0.15.0  | Cookie sessions                                          | `tower-sessions@0.15`                               |
-| tower-sessions-sqlx-store | `>=0.16.0 <0.17.0` | 0.16.0  | Sessions stored through sqlx                             | `tower-sessions-sqlx-store@0.16`                    |
-| openidconnect             | `>=4.0.0 <5.0.0`   | 4.1.0   | Login with an external provider                          | `openidconnect@4`                                   |
-| tower                     | `>=0.5.0 <0.6.0`   | 0.5.3   | Calls the axum router from tests                         | `tower@0.5 --dev --features util`                   |
-| http-body-util            | `>=0.1.0 <0.2.0`   | 0.1.5   | Reads response bodies in tests                           | `http-body-util@0.1 --dev`                          |
-| cargo-nextest             | `>=0.9.0 <0.10.0`  | 0.9.154 | Test runner; doctests still need cargo test --doc        | `cargo-nextest@0.9 --locked`                        |
-| cargo-deny                | `>=0.22.0 <0.23.0` | 0.22.3  | Advisories, licenses, banned crates, and sources         | `cargo-deny@0.22 --locked`                          |
-| sqlx-cli                  | `>=0.9.0 <0.10.0`  | 0.9.1   | Migrations, and query data for builds without a database | `sqlx-cli@0.9 --locked`                             |
+| Technology                | Range              | Tested  | When                                                     | Install                                                              |
+| ------------------------- | ------------------ | ------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| Rust                      | `>=1.94.0 <2.0.0`  | 1.101.0 | Always                                                   |                                                                      |
+| axum                      | `>=0.8.0 <0.9.0`   | 0.8.9   | HTTP framework                                           | `axum@0.8`                                                           |
+| actix-web                 | `>=4.18.2 <5.0.0`  | 4.25.0  | HTTP framework (alternative)                             | `actix-web@4`                                                        |
+| loco-rs                   | `>=1.4.0 <2.0.0`   | 1.4.0   | Full-stack framework on axum (optional)                  | `loco-rs@1`                                                          |
+| rmcp                      | `>=3.17.0 <4.0.0`  | 3.17.0  | Official SDK for MCP servers (optional)                  | `rmcp@3 --no-default-features --features server,macros,transport-io` |
+| tower-http                | `>=0.7.0 <0.8.0`   | 0.7.1   | HTTP middleware for axum: timeouts, body limits, tracing | `tower-http@0.7`                                                     |
+| tokio                     | `>=1.54.1 <2.0.0`  | 1.55.0  | Async runtime                                            | `tokio@1`                                                            |
+| serde                     | `>=1.0.0 <2.0.0`   | 1.0.230 | Serialization                                            | `serde@1 --features derive`                                          |
+| serde_json                | `>=1.0.157 <2.0.0` | 1.0.157 | JSON                                                     | `serde_json@1`                                                       |
+| thiserror                 | `>=2.0.0 <3.0.0`   | 2.0.24  | Error types in libraries and domain code                 | `thiserror@2`                                                        |
+| anyhow                    | `>=1.0.103 <2.0.0` | 1.0.105 | Error context in binaries                                | `anyhow@1`                                                           |
+| tracing                   | `>=0.1.40 <0.2.0`  | 0.1.45  | Structured logs and spans                                | `tracing@0.1`                                                        |
+| tracing-subscriber        | `>=0.3.20 <0.4.0`  | 0.3.24  | Log output and filters                                   | `tracing-subscriber@0.3 --features env-filter,json`                  |
+| sqlx                      | `>=0.9.0 <0.10.0`  | 0.9.1   | SQL with compile-time checks, for Postgres or SQLite     | `sqlx@0.9`                                                           |
+| sea-orm                   | `>=2.0.0 <3.0.0`   | 2.0.4   | ORM (alternative)                                        | `sea-orm@2`                                                          |
+| jiff                      | `>=1.0.0 <2.0.0`   | 1.1.1   | Dates and time zones                                     | `jiff@1`                                                             |
+| jiff-sqlx                 | `>=1.0.0 <2.0.0`   | 1.0.0   | jiff types in sqlx queries                               | `jiff-sqlx@1`                                                        |
+| utoipa                    | `>=6.0.0 <7.0.0`   | 6.0.0   | OpenAPI generated from the code                          | `utoipa@6`                                                           |
+| utoipa-axum               | `>=0.3.0 <0.4.0`   | 0.3.0   | utoipa routes for axum                                   | `utoipa-axum@0.3`                                                    |
+| axum-login                | `>=0.19.0 <0.20.0` | 0.19.0  | Login and authorization on sessions                      | `axum-login@0.19`                                                    |
+| tower-sessions            | `>=0.15.0 <0.16.0` | 0.15.0  | Cookie sessions                                          | `tower-sessions@0.15`                                                |
+| tower-sessions-sqlx-store | `>=0.16.0 <0.17.0` | 0.16.0  | Sessions stored through sqlx                             | `tower-sessions-sqlx-store@0.16`                                     |
+| openidconnect             | `>=4.0.0 <5.0.0`   | 4.1.0   | Login with an external provider                          | `openidconnect@4`                                                    |
+| tower                     | `>=0.5.0 <0.6.0`   | 0.5.3   | Calls the axum router from tests                         | `tower@0.5 --dev --features util`                                    |
+| http-body-util            | `>=0.1.0 <0.2.0`   | 0.1.5   | Reads response bodies in tests                           | `http-body-util@0.1 --dev`                                           |
+| cargo-nextest             | `>=0.9.0 <0.10.0`  | 0.9.154 | Test runner; doctests still need cargo test --doc        | `cargo-nextest@0.9 --locked`                                         |
+| cargo-deny                | `>=0.22.0 <0.23.0` | 0.22.3  | Advisories, licenses, banned crates, and sources         | `cargo-deny@0.22 --locked`                                           |
+| sqlx-cli                  | `>=0.9.0 <0.10.0`  | 0.9.1   | Migrations, and query data for builds without a database | `sqlx-cli@0.9 --locked`                                              |
 
 Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 "alternative" or "optional" replace a default; do not add them next to it.
@@ -98,6 +100,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
 - Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
+- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.

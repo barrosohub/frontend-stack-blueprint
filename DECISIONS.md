@@ -49,6 +49,8 @@ the `rationale/` directory.
 | ADR-039 | React and Rust in one repository                                | 2026-12-25 | [0013-react-and-rust-in-one-repository.md](docs/adr/0013-react-and-rust-in-one-repository.md)                                               |
 | ADR-040 | Email providers: Resend, Brevo, SMTP2GO, and Cloudflare         | 2026-12-25 | [0014-email-providers.md](docs/adr/0014-email-providers.md)                                                                                 |
 | ADR-041 | Secret scanning with Betterleaks                                | 2026-12-25 | [0015-secret-scanning.md](docs/adr/0015-secret-scanning.md)                                                                                 |
+| ADR-043 | Lowest total cost, starting at zero                             | 2026-12-25 | [0017-lowest-total-cost.md](docs/adr/0017-lowest-total-cost.md)                                                                             |
+| ADR-044 | React for the web, Rust first for the backend                   | 2026-12-25 | [0018-choose-a-stack.md](docs/adr/0018-choose-a-stack.md)                                                                                   |
 
 ## Principles
 

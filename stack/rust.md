@@ -97,6 +97,15 @@ proved, never for input or I/O.
   deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] }]
   ```
 
+## MCP Servers
+
+Use [rmcp](https://github.com/modelcontextprotocol/rust-sdk), the official SDK, without its default
+features. They bring chrono, which the template's `deny.toml` rejects. For a server over stdio:
+
+```toml
+rmcp = { version = "3.17.0", default-features = false, features = ["server", "macros", "transport-io"] }
+```
+
 ## Security
 
 `unsafe` is forbidden and cargo-deny covers known advisories, but neither sees a missing
@@ -105,6 +114,6 @@ change touches login, permissions, uploads, secrets, payments, or personal data.
 
 ## Hosting
 
-Cloudflare Containers is the default, and the same image runs on your own server. Read
-[Cloudflare Containers](../targets/cloudflare-containers.md) for limits, cost, and when
-Workers fits better.
+Cloudflare Containers is the default and needs a paid plan. The same image runs on your own
+server. Read [Cloudflare Containers](../targets/cloudflare-containers.md) for limits, cost, and
+[how to start for free](../targets/cloudflare-containers.md#start-for-free).

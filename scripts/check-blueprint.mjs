@@ -162,6 +162,10 @@ const requiredFiles = [
   "docs/adr/0014-email-providers.md",
   "stack/email.md",
   "docs/adr/0015-secret-scanning.md",
+  "docs/adr/0017-lowest-total-cost.md",
+  "docs/adr/0018-choose-a-stack.md",
+  "guides/cost.md",
+  "rationale/why-rust-first.md",
   "templates/react-rust.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];

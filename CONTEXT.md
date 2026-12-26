@@ -18,6 +18,10 @@ synchronized.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and ESLint 10 form the baseline toolchain.
 - Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
+- Cost (ADR-043): **lowest total cost, starting at zero** is a required criterion for new
+  recommendations, and never fails an existing project. See `guides/cost.md`.
+- Stack choice (ADR-044): React for the web, Rust first for the backend, and Python when the
+  work depends on its ecosystem. Python is not supported yet. Existing projects keep their stack.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
   reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
   default host. CI compiles and runs the templates (`pnpm test:rust-templates`).
