@@ -46,7 +46,7 @@ Earlier releases have a critical flaw
 - Better Auth provides an official CLI for `init`, `generate`, `migrate`, and `secret`
 - Apply Impact Preflight before any Better Auth CLI command: files created/modified, overwrite risk, structural conflicts, and config compatibility
 - If impact is non-trivial or uncertain, ask the developer before running the CLI
-- As of `2026-03-09`, the official `init` command documents framework support for Next.js only; generic Vite/React projects should follow the installation docs manually and use CLI commands such as `generate`, `migrate`, or `secret` only when applicable
+- As of `2026-12-26`, the official [`init` command](https://better-auth.com/docs/concepts/cli) supports Next.js only; generic Vite/React projects should follow the installation docs manually and use CLI commands such as `generate`, `migrate`, or `secret` only when applicable
 
 ### Rules
 
