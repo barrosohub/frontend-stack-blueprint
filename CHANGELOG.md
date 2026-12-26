@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] — 2026-12-26
+
 Adds a rule for choosing a database, SQLite, and vector search. Configurations for 4.0 to 4.4 stay valid. See [Blueprint 4.4 → 4.5](guides/migration-paths.md#blueprint-44--45).
 
 ### Added

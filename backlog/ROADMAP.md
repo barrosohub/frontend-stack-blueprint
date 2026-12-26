@@ -1,13 +1,18 @@
 ---
 title: "Roadmap"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.4.1 (2026-12-26)
+## Current: v4.5.0 (2026-12-26)
+
+- [x] **Choose a database (`ADR-048`):** [a guide](../stack/databases.md) for SQLite, D1, and Postgres, small graphs in tables, and DuckDB for analysis only, with tested templates for [SQLite](../templates/rust-sqlite.md) and [its jobs](../templates/rust-sqlite-jobs.md)
+- [x] **Vector search (`ADR-049`):** [a guide](../stack/vector-search.md) that starts from the need, and tested templates for [pgvector](../templates/rust-vector-search.md) and [Qdrant](../templates/rust-qdrant.md)
+
+## Previous: v4.4.1 (2026-12-26)
 
 - [x] **Audit:** outdated facts, steps that did not work, and pages that assumed a frontend, corrected in the whole repository
 - [x] **Safer minimum versions:** the checker rejects versions of Vite, Zod, Tauri, and Wrangler with a known security flaw
@@ -112,13 +117,7 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v4.5.0 — Databases and Vector Search
-
-- [x] **Choose a database (`ADR-048`):** [a guide](../stack/databases.md) for SQLite, D1, and Postgres, small graphs in tables, and DuckDB for analysis only, with tested templates for [SQLite](../templates/rust-sqlite.md) and [its jobs](../templates/rust-sqlite-jobs.md)
-- [x] **Vector search (`ADR-049`):** [a guide](../stack/vector-search.md) that starts from the need, and tested templates for [pgvector](../templates/rust-vector-search.md) and [Qdrant](../templates/rust-qdrant.md)
-- [x] **Post-quantum key exchange (`ADR-047`)** in the Rust templates
-
-### After v4.5.0 — Go
+### Next — Go
 
 - [ ] Go as the second language for a backend, after Rust and before Python: first the ADR and the rule for choosing it, then profiles, checker support, a guide, and tested templates
 

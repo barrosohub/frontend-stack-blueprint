@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.4.1` (2026-12-26).
+> Rules for projects that use the Stack Blueprint `4.5.0` (2026-12-26).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -126,7 +126,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 ## Check the project
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project <path>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project <path>
 ```
 
 The checker needs Node.js, but not Rust. Add `--run` to also execute formatting,

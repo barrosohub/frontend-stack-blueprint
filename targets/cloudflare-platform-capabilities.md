@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Platform Capabilities (optional)"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 2
 scope: "optional-capability-gated"
