@@ -172,8 +172,8 @@ rather than executable application boilerplate.
 ## Principles for Evolution
 
 1. **Conservative updates** — Don't chase trends. Wait for stability.
-2. **Semantic versioning** — Breaking changes = MAJOR, new tech = MINOR, fixes = PATCH.
-3. **Evidence-based** — Only add technology with proven production track record.
+2. **Semantic versioning** — [One table](../.github/CONTRIBUTING.md#versions) says the version of each change.
+3. **Evidence-based** — Each addition answers the [same questions](../.github/CONTRIBUTING.md#adding-or-replacing-a-technology).
 4. **Lowest total cost** — Start at zero, and state the cost of each recommendation ([guide](../guides/cost.md)).
 5. **One at a time** — Reach one promotion decision at a time. Overlapping
    candidates may be watched together, but are evaluated in a documented

@@ -18,15 +18,25 @@ labels: ["enhancement"]
 
 ## Problem It Solves
 
-<!-- What gap in the current stack does this address? -->
+<!-- What gap in the current stack does this address? When does a project not need it? -->
 
 ## Why This Solution
 
 <!-- Why this technology over alternatives? -->
 
-## Production Track Record
+## Alternative You Tried
 
-<!-- Links to major projects using it, GitHub stars, downloads on npm or crates.io -->
+<!-- Name one, and what the same test showed for both. Include doing nothing. -->
+
+## Track Record
+
+<!-- First release, last release, maintainers, and who runs it in production. Below 1.0: the
+reason, the exact version, and when to look at it again. Stars and downloads prove little. -->
+
+## License and Security
+
+<!-- License, open advisories, install scripts, and what it adds to the dependency tree. For a crate:
+does `cargo deny check` pass with the policy of the template? Does it remove a security control? -->
 
 ## Ecosystem Compatibility
 
@@ -34,13 +44,17 @@ labels: ["enhancement"]
 
 ## AI-Friendliness
 
-<!-- Is there sufficient LLM training data for quality code generation? -->
+<!-- Did an agent with only the official documentation write code that passes the tests? -->
 
 ## Cost
 
-<!-- See guides/cost.md. The free option, or why there is none; the limit that ends it;
-the next price; what it uses while idle; who operates it; how to leave it; official
-source and date. -->
+<!-- See guides/cost.md. The total of the complete stack, before and after; the free option, or
+why there is none; the limit that ends it; the next price; what it uses while idle; who
+operates it; official source and date. -->
+
+## How to Leave It
+
+<!-- What replaces it, how the data comes out, and what would make us change our mind. -->
 
 ## Trade-offs
 
@@ -55,3 +69,7 @@ Skip what does not apply to a backend, such as accessibility. -->
 ## Proposed Placement
 
 <!-- Where in the stack does this go? Core, optional, or alternative? -->
+
+## Not Verified
+
+<!-- What you did not test, or could not confirm on an official page. -->

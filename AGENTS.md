@@ -45,18 +45,14 @@ Never edit them by hand.
 
 ## Rules for this repository
 
-- Verify a version or deprecation on the official source before you write it, and use
-  explicit dates and versions. `pnpm check` fails when a document disagrees with
-  `stack.yaml`.
-- Never remove a decision silently. Deprecate it with a reason and a migration path.
-  Removing a technology or changing an architecture principle needs an ADR and a MAJOR
-  version.
+**Read [CONTRIBUTING](.github/CONTRIBUTING.md) before you change a file.** Find the
+[level](.github/CONTRIBUTING.md#levels) of your change: it says which evidence, tests, and
+review you need. The page also has [what an agent may not do](.github/CONTRIBUTING.md#agents-and-ai),
+the commit types, and the version of each change.
+
+- `pnpm check` fails when a document disagrees with `stack.yaml`.
 - Record architecture decisions in `docs/adr/`, list them in `DECISIONS.md`, and add
   every user-visible change to `CHANGELOG.md`.
-- Keep the wording of past changelog entries, ADRs, and research.
-- Write every commit and pull request title as a Conventional Commit. A Git hook and CI
-  reject the rest; never skip the hook with `--no-verify`. The types are in
-  [CONTRIBUTING](.github/CONTRIBUTING.md#commit-messages).
 - Use the terms defined in `CONTEXT.md`.
 - When you rename a profile requirement, keep the old ID in `former_ids`.
 - If the context is ambiguous or conflicting, ask before you change a decision.

@@ -202,7 +202,7 @@ This project was formerly `frontend-stack-blueprint`. If you use 3.x, see [how t
 
 Suggestions to add, remove, or upgrade a technology are welcome, with evidence. Start with the [contributing guide](.github/CONTRIBUTING.md). To change this repository, read [`AGENTS.md`](AGENTS.md) and run `pnpm check` before you commit.
 
-Versions follow [Semantic Versioning](https://semver.org): replacing a core technology is a major version, and a new option is a minor one. Every change is in the [changelog](CHANGELOG.md).
+Versions follow [Semantic Versioning](https://semver.org): when a conforming project has to change something, it is a [major version](.github/CONTRIBUTING.md#versions). Every change is in the [changelog](CHANGELOG.md).
 
 ## License
 
