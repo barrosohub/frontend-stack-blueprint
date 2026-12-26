@@ -1,6 +1,6 @@
 ---
 title: "Template: Rust API"
-version: "4.4.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -106,8 +106,11 @@ private = { ignore = true }
 
 [bans]
 multiple-versions = "warn"
-# openidconnect needs two exceptions; see "Login" in the blueprint's stack/rust.md.
-deny = [{ crate = "chrono", use-instead = "jiff" }]
+# For openidconnect, see "Login" in the blueprint's stack/rust.md.
+deny = [
+    { crate = "chrono", use-instead = "jiff" },
+    { crate = "ring", use-instead = "aws-lc-rs", reason = "no post-quantum key exchange" },
+]
 
 [sources]
 unknown-registry = "deny"

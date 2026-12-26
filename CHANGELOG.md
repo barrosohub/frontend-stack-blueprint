@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Post-quantum key exchange:** [Security](stack/security.md#post-quantum-key-exchange) says how to protect traffic that someone records today, on public endpoints and on connections to the database and the login provider. Cloudflare, Neon, and Node.js already offer it, and Cloudflare Tunnel brings it to [your own server](targets/cloudflare-containers.md#start-for-free) for free. The [threat model](templates/threat-model.md) now asks how long each asset must stay secret ([ADR-047](docs/adr/0021-post-quantum-key-exchange.md)).
+
+### Fixed
+
+- **TLS in the Rust templates:** the connection to Postgres did not offer the post-quantum key exchange, because the sqlx feature `tls-rustls` means `ring`. The templates now use `aws-lc-rs`, also in apalis-postgres, and [Login](stack/rust.md#login) shows how to do it in openidconnect. The template's `deny.toml` rejects `ring`, so change the two features before you copy it. CI tests the connection against a server that accepts only the hybrid exchange. SeaORM now has an install command that passes that policy; Loco always brings `ring` and needs an exception.
+
 ## [4.4.0] — 2026-12-25
 
 Adds queues and background jobs, a cost criterion, and a rule for choosing a stack, and makes Oxlint the default linter. Configurations for 4.0 to 4.3 stay valid. See [Blueprint 4.3 → 4.4](guides/migration-paths.md#blueprint-43--44).

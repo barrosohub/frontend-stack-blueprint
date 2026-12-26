@@ -54,6 +54,7 @@ the `rationale/` directory.
 | ADR-044 | React for the web, Rust first for the backend                   | 2026-12-25 | [0018-choose-a-stack.md](docs/adr/0018-choose-a-stack.md)                                                                                   |
 | ADR-045 | Scan agent skills, and Semgrep without CodeQL                   | 2026-12-25 | [0019-scan-agent-skills-and-code.md](docs/adr/0019-scan-agent-skills-and-code.md)                                                           |
 | ADR-046 | Queues and background jobs                                      | 2026-12-25 | [0020-queues-and-background-jobs.md](docs/adr/0020-queues-and-background-jobs.md)                                                           |
+| ADR-047 | Post-quantum key exchange                                       | 2026-12-25 | [0021-post-quantum-key-exchange.md](docs/adr/0021-post-quantum-key-exchange.md)                                                             |
 
 ## Principles
 

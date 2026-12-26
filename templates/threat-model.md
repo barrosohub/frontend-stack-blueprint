@@ -1,6 +1,6 @@
 ---
 title: "Template: Threat Model"
-version: "4.2.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -14,6 +14,10 @@ want. The [security review](../guides/security-review.md) reads it.
 - An agent may write a draft from the code. It marks each guess with `(assumed)`.
 - An owner then corrects `Wanted`, `Not wanted`, and `Validation`, and removes the marks.
   Only the owner knows those answers, and they change the result the most.
+- For each asset, say how long it must stay secret. Someone can record traffic now and open it years
+  later, so a long time needs the
+  [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange) on every connection that
+  carries it.
 - Do not write open defects, secrets, internal hostnames, or customer names in the file.
 - Keep it under 250 lines, and update it in the pull request that changes a surface.
 
@@ -38,8 +42,8 @@ customer sees only their own data. Tests and `scripts/` do not ship.
 
 ## Assets
 
-- A1 Customer records: a leak exposes personal data.
-- A2 Sessions: a stolen session acts as the customer.
+- A1 Customer records: a leak exposes personal data. Secret for: 10 years.
+- A2 Sessions: a stolen session acts as the customer. Secret for: 1 day.
 
 ## Wanted
 

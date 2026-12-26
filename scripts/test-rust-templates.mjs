@@ -2,10 +2,13 @@
 // --run, and starts its image, so a template that does not work fails CI.
 // The jobs page extends the same project, and the MCP server is a second one.
 // Docker and DATABASE_URL are optional on a workstation and required in CI.
-import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
+import { TLSSocket, createSecureContext } from "node:tls";
 import {
   root,
   stack,
@@ -129,7 +132,6 @@ async function testImage() {
 
 function testPostgres() {
   writeFiles("rust-postgres");
-  addCrates("rust-postgres");
   appendFileSync(
     resolve(project, "src/lib.rs"),
     "\npub mod db;\npub mod notes;\n",
@@ -151,6 +153,51 @@ function testJobs() {
   check();
 }
 
+// Starts the worker against a server that accepts only the post-quantum key exchange.
+// Any crate can turn on `ring` in sqlx, and nothing else would show it.
+async function testKeyExchange() {
+  const [key, cert] = ["key.pem", "cert.pem"].map((name) =>
+    resolve(directory, name),
+  );
+  run("openssl", [
+    ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=test"],
+    ...["-keyout", key, "-out", cert],
+  ]);
+  const secureContext = createSecureContext({
+    key: readFileSync(key),
+    cert: readFileSync(cert),
+    minVersion: "TLSv1.3",
+    ecdhCurve: "X25519MLKEM768",
+  });
+  const server = createServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const metadata = JSON.parse(
+    run("cargo", ["metadata", "--format-version=1", "--no-deps"], {
+      capture: true,
+    }),
+  );
+  const worker = spawn(resolve(metadata.target_directory, "debug/worker"), {
+    env: {
+      DATABASE_URL: `postgres://a:b@127.0.0.1:${server.address().port}/c?sslmode=require`,
+    },
+  });
+  try {
+    const signal = AbortSignal.timeout(10_000);
+    const [socket] = await once(server, "connection", { signal });
+    // Postgres answers "S" to the request for TLS, and then the handshake starts.
+    await once(socket, "data", { signal });
+    socket.write("S");
+    const secure = new TLSSocket(socket, { isServer: true, secureContext });
+    await once(secure, "secure", { signal });
+    console.log("The worker offers the post-quantum key exchange.");
+    secure.destroy();
+  } finally {
+    worker.kill("SIGKILL");
+    server.close();
+  }
+}
+
 function testMcpServer() {
   project = resolve(directory, "mcp");
   // The page reuses the policy of the API, without its code and its image.
@@ -167,10 +214,13 @@ try {
   run("cargo", ["test", "--test", "openapi"], { env: { UPDATE_OPENAPI: "1" } });
   check();
   const docker = spawnSync("docker", ["version"]).status === 0;
+  // sqlx brings aws-lc-rs, which is C code, so the image build must be able to compile it.
+  addCrates("rust-postgres");
   if (available("Docker", docker)) await testImage();
   if (available("DATABASE_URL", databaseUrl)) {
     testPostgres();
     testJobs();
+    await testKeyExchange();
   }
   testMcpServer();
   console.log("Rust templates OK.");

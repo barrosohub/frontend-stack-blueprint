@@ -56,3 +56,8 @@ pauses uses the 100 hours in about 17 days. On the free plan, use Cloudflare Que
 [Cloudflare Containers](../targets/cloudflare-containers.md) needs a paid plan. The
 [page about hosting](../targets/cloudflare-containers.md#start-for-free) has the two free ways to
 run a Rust API.
+
+With your own server, publish the API through [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/).
+It is available on every plan, including the free one. The server opens no port to the internet, and the
+traffic to Cloudflare uses the
+[post-quantum key exchange](../stack/security.md#post-quantum-key-exchange) without a change in the API.

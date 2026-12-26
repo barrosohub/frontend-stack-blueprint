@@ -1,6 +1,6 @@
 ---
 title: "Frontend Security & Supply Chain"
-version: "4.2.0"
+version: "4.5.0"
 updated: "2026-12-25"
 tier: 1
 scope: "mandatory"
@@ -132,6 +132,40 @@ Desktop targets add their own process, IPC, navigation, permission, and update r
 - For public forms and auth abuse protection, prefer **Cloudflare Turnstile** with mandatory server-side `siteverify` checks; never trust widget tokens client-side only.
 - Gate private staging and preview environments (such as Worker Previews) with **Cloudflare Access** or equivalent perimeter authentication.
 - Keep authorization on the trusted server; hiding UI is not authorization.
+
+## Post-Quantum Key Exchange
+
+Someone can record encrypted traffic today and open it when quantum computers are able to. The hybrid key
+exchange `X25519MLKEM768` protects against that. It costs nothing, and most platforms already use it.
+
+- Accept TLS 1.3 on every new public endpoint. The hybrid exchange does not exist in TLS 1.2. Cloudflare
+  offers it to visitors [by default](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/).
+- Offer it on outgoing connections too: database, login provider, queue, and storage.
+
+  | Client  | What it needs                                                                |
+  | ------- | ---------------------------------------------------------------------------- |
+  | Rust    | rustls with `aws-lc-rs`, as in the [template](../templates/rust-postgres.md) |
+  | Node.js | OpenSSL 3.5 or later: check with `node -p process.versions.openssl`          |
+
+- Neon [already accepts it](https://neon.com/blog/post-quantum-tls-for-postgres). For your own Postgres, use
+  version 18 or later, with OpenSSL 3.5 or later:
+
+  ```ini
+  ssl_groups = 'X25519MLKEM768:secp384r1:X25519:secp256r1'
+  ssl_min_protocol_version = 'TLSv1.3'
+  ```
+
+- For your own web server, [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) uses it without a
+  change in the server, on every plan.
+- Cloudflare does not say whether Hyperdrive and `connect()` use it towards an external database, so do not
+  promise it for those connections.
+- Keep the classical exchange as a second option. Cloudflare's **Post-quantum hybrid** setting removes it,
+  and then an origin without support answers with
+  [error 525](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/).
+- Never write or combine cryptographic algorithms yourself.
+
+Write "post-quantum key exchange", not "quantum-safe". Certificates and signed tokens are still classical, so
+keep tokens short-lived and choose their key by identifier (`kid`), so that the algorithm can change.
 
 ## Telemetry and Privacy
 

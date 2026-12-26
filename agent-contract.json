@@ -402,6 +402,13 @@
       "verified_by": ["review"]
     },
     {
+      "id": "rust.tls",
+      "stack": "rust",
+      "level": "default",
+      "rule": "TLS: rustls with `aws-lc-rs`, which offers the post-quantum key exchange. `ring` does not. In sqlx, the feature `tls-rustls` means `ring`.",
+      "verified_by": ["review"]
+    },
+    {
       "id": "rust.logs",
       "stack": "rust",
       "level": "default",

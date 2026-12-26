@@ -170,6 +170,7 @@ const requiredFiles = [
   "docs/adr/0018-choose-a-stack.md",
   "docs/adr/0019-scan-agent-skills-and-code.md",
   "docs/adr/0020-queues-and-background-jobs.md",
+  "docs/adr/0021-post-quantum-key-exchange.md",
   "stack/messaging.md",
   "templates/cloudflare-queues.md",
   "templates/postgres-jobs.md",
