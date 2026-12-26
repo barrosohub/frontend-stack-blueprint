@@ -1,13 +1,22 @@
 ---
 title: "Roadmap"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.3.0 (2026-12-25)
+## Current: v4.4.0 (2026-12-25)
+
+- [x] **Queues and background jobs (`ADR-046`):** [a guide](../stack/messaging.md) that starts from the need, and tested templates for Cloudflare Queues and Workflows, [Rust](../templates/rust-jobs.md), and [TypeScript](../templates/postgres-jobs.md)
+- [x] **MCP server in Rust:** a tested [template](../templates/rust-mcp.md)
+- [x] **Cost and stack choice (`ADR-043`, `ADR-044`):** the lowest total cost as a criterion, and Rust first for new backends
+- [x] **Oxlint (`ADR-042`):** the default linter, with ESLint as the alternative
+- [x] **Security of the pipeline (`ADR-041`, `ADR-045`):** Betterleaks, SkillSpector, and Semgrep without CodeQL
+- [x] **Email providers (`ADR-040`):** Resend, Brevo, SMTP2GO, and Cloudflare Email Sending
+
+## Previous: v4.3.0 (2026-12-25)
 
 - [x] **React and Rust in one repository (`ADR-039`):** `apps/web` and `apps/api`, a committed OpenAPI contract, and generated Zod schemas, checked in CI
 - [x] **Conventional Commits:** required by a Git hook and in CI
@@ -96,14 +105,6 @@ and golden agent scenarios while preserving the repository as contextual guidanc
 rather than executable application boilerplate.
 
 ## Planned
-
-### v4.4.0 — Queues and Background Jobs
-
-- [x] [A guide](../stack/messaging.md) that starts from the need, with one default for each (`ADR-046`)
-- [x] Tested templates for Cloudflare Queues and Workflows, [Rust](../templates/rust-jobs.md), and [TypeScript](../templates/postgres-jobs.md)
-- [x] A tested [MCP server in Rust](../templates/rust-mcp.md)
-- [x] Oxlint as the default linter (`ADR-042`)
-- [x] The lowest total cost as a criterion, and Rust first for new backends (`ADR-043`, `ADR-044`)
 
 ### v4.5.0 — Vector Search
 

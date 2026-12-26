@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] — 2026-12-25
+
+Adds queues and background jobs, a cost criterion, and a rule for choosing a stack, and makes Oxlint the default linter. Configurations for 4.0 to 4.3 stay valid. See [Blueprint 4.3 → 4.4](guides/migration-paths.md#blueprint-43--44).
+
 ### Added
 
 - **Email providers:** Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options next to Resend, which stays the recommendation. The new [Email](stack/email.md) page compares them and has the rules for sending ([ADR-040](docs/adr/0014-email-providers.md)).

@@ -1,10 +1,10 @@
-STACK BLUEPRINT v4.3.0 (2026-12-25)
+STACK BLUEPRINT v4.4.0 (2026-12-25)
 Repository: https://github.com/barrosohub/stack-blueprint
 Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.4.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -129,7 +129,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project <path>
+npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <path>
 ```
 
 Add `--run` to also execute the project's typecheck, lint, unit test, and build
@@ -137,7 +137,7 @@ scripts. Without it, the score only shows that files, versions, and scripts exis
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.4.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -255,7 +255,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project <path>
+npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <path>
 ```
 
 The checker needs Node.js, but not Rust. Add `--run` to also execute formatting,

@@ -1,6 +1,6 @@
 ---
 title: "ADR-046: Queues and Background Jobs"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 3
 ---
