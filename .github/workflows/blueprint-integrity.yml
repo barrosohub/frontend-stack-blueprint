@@ -65,6 +65,9 @@ jobs:
       - name: Build and check a project from the templates
         run: pnpm test:templates
 
+      - name: Start a Worker with every documented compatibility date
+        run: pnpm test:compatibility-dates
+
       - name: Run the scripts of the security review template
         run: pnpm test:security-template
 

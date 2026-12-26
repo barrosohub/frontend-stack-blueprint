@@ -357,7 +357,7 @@ cd apps/api && npx wrangler@4.173.1 deploy
 {
   "name": "app",
   "main": "worker/index.ts",
-  "compatibility_date": "2026-12-24",
+  "compatibility_date": "2026-12-06",
   "observability": { "enabled": true },
   "assets": {
     "directory": "../web/dist",
