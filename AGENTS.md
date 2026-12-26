@@ -43,6 +43,9 @@ Never edit them by hand.
 - Record architecture decisions in `docs/adr/`, list them in `DECISIONS.md`, and add
   every user-visible change to `CHANGELOG.md`.
 - Keep the wording of past changelog entries, ADRs, and research.
+- Write every commit and pull request title as a Conventional Commit. A Git hook and CI
+  reject the rest; never skip the hook with `--no-verify`. The types are in
+  [CONTRIBUTING](.github/CONTRIBUTING.md#commit-messages).
 - Use the terms defined in `CONTEXT.md`.
 - When you rename a profile requirement, keep the old ID in `former_ids`.
 - If the context is ambiguous or conflicting, ask before you change a decision.

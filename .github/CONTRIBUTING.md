@@ -35,6 +35,29 @@ For typos, clarity improvements, or broken links — open a PR directly.
 7. **Capability-gated by default** — New dependencies need a concrete product
    capability unless they are essential to every project
 
+## Commit Messages
+
+Every commit and pull request title must follow
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>(<optional scope>): <what changes, in lowercase>
+```
+
+| Type                                                 | Use it for                                   |
+| ---------------------------------------------------- | -------------------------------------------- |
+| `feat`                                               | A new technology, profile, rule, or template |
+| `fix`                                                | A wrong rule, version, link, or script       |
+| `docs`                                               | Text that does not change a rule             |
+| `ci`, `build`, `chore`, `test`, `refactor`, `revert` | Work on the repository itself                |
+
+Add `!` when projects must change something to keep conforming, such as
+`feat!: require Vite`. That is a MAJOR version.
+
+`pnpm install` sets up a Git hook that checks each message. CI checks the commits and the title
+again, because the title becomes the commit when the pull request is squashed. If a message is
+rejected, fix it with `git commit --amend`; do not use `--no-verify`.
+
 ## Versioning Impact
 
 | Change Type                             | Version Bump |

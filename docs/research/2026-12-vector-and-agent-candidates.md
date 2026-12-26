@@ -9,7 +9,7 @@ tier: 3
 
 ## Decision and scope
 
-The blueprint will cover vector search and AI agents, in **TypeScript and Rust first**.
+The blueprint will cover vector search and AI agents, after [queues and messaging](2026-12-messaging-and-queues.md), in **TypeScript and Rust first**.
 Python comes later, because it needs a stack of its own: profiles, checker support,
 a guide, and tested templates, as Rust did.
 
