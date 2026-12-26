@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TypeScript:** new projects install `typescript` 7 directly. Only projects on ESLint still need the [TypeScript 6 aliases](templates/tsconfig.json.md#typescript-6-api).
 - **`agent-contract.json`:** rules that a linter proves now say `linter` instead of `eslint` in `verified_by`.
 
+### Fixed
+
+- **Cloudflare compatibility date:** the [Rust API](templates/rust-api.md) and [React and Rust](templates/react-rust.md) templates used `2026-12-24`, which the runtime of the pinned Wrangler `4.173.1` rejects, so `wrangler dev` did not start. They use `2026-12-06` now, like the other templates, and CI starts a Worker with every documented date. If you copied one of these templates from 4.2.0 or 4.3.0, change the date in your `wrangler.jsonc`.
+
 ## [4.3.0] — 2026-12-25
 
 Adds React and Rust in one repository, with one contract that CI checks on both sides. Configurations for 4.0 to 4.2 stay valid. See [Blueprint 4.2 → 4.3](guides/migration-paths.md#blueprint-42--43).

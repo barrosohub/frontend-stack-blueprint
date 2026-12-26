@@ -37,6 +37,7 @@
     "generate:agents": "node scripts/generate-agent-entrypoints.mjs --write",
     "pnpm:devPreinstall": "git config core.hooksPath .githooks || exit 0",
     "test:commits": "node scripts/test-commit-messages.mjs",
+    "test:compatibility-dates": "node scripts/test-compatibility-dates.mjs",
     "test:conformance": "node scripts/test-conformance.mjs",
     "test:contracts": "node scripts/test-machine-contracts.mjs",
     "test:eslint": "node scripts/test-eslint-preset.mjs",

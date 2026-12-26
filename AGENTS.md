@@ -29,6 +29,8 @@ Never edit them by hand.
   the network, and ports 8080 and 4173 free.
 - `pnpm test:rust-templates` does the same for Rust. It needs Rust, cargo-nextest, and
   cargo-deny, plus Docker and `DATABASE_URL` for the image and the Postgres page.
+- `pnpm test:compatibility-dates` starts a Worker with each compatibility date in the
+  documents. It needs the network.
 - `pnpm test:security-template` runs the scripts of the security review workflow against the
   pinned skill, with a stand-in for the agent. It needs the network.
 - Add a conformance case in `scripts/test-conformance.mjs` for every checker change,
