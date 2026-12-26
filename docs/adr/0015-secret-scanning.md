@@ -26,8 +26,10 @@ it from the code.
 3. **Run the official image, pinned by digest, without network.** Version 2 can send a secret that it
    finds to its provider, to test it. The scan does not need that, and without network it cannot
    happen by mistake.
-4. **Report every confidence level.** In our test, a minimum of `medium` missed three of five fake
-   secrets, including an API key. Known test values go to `.betterleaksignore` instead.
+4. **Report every confidence level**, which is the default. In a test with five fake secrets,
+   Betterleaks found all five, and Gitleaks found four: it missed the password inside a database URL.
+   With a minimum of `medium`, Betterleaks found only two. Known test values go to
+   `.betterleaksignore` instead.
 5. **A secret that was found must be replaced first.** Deleting it from the code is not enough.
 
 ## Alternatives
