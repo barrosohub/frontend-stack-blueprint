@@ -87,9 +87,10 @@ printed commands do not count.
 ## Code Rules
 
 The checker reads manifests and file names, not source code. The
-[ESLint template](../templates/eslint.config.md) covers the rules that a linter can
-prove, through `typescript-eslint` and the `stack-blueprint/eslint` preset. Rules marked
-`review` in `agent-contract.json` still need a reviewer.
+[Oxlint template](../templates/oxlint.config.md) covers the rules that a linter can
+prove, marked `linter` in `agent-contract.json`. [ESLint](../templates/eslint.config.md) runs the
+same rules. Rules marked
+`review` still need a reviewer.
 
 ## Monorepos
 

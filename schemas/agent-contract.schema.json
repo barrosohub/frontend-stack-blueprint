@@ -98,7 +98,7 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "enum": ["checker", "eslint", "review"]
+              "enum": ["checker", "linter", "review"]
             }
           }
         }

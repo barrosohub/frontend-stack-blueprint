@@ -38,7 +38,7 @@ Create `.nvmrc` with a maintained Node.js release satisfying the Vite constraint
 ```bash
 # The Vite template owns React, TypeScript, and Vite. Add only the packages
 # activated by explicit project evidence. Typical core quality packages:
-pnpm add -D vitest@^5.1.2 eslint@^10.17.0 prettier@^3.10.2
+pnpm add -D vitest@^5.1.2 oxlint@^1.99.0 prettier@^3.10.2
 ```
 
 Routing, server/client state, UI primitives, forms, timezone handling,
@@ -48,8 +48,8 @@ validated versions from `stack.yaml`; do not install the whole catalog.
 ## Step 3: Quality Gate
 
 ```bash
-# ESLint + Prettier
-pnpm add -D eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 prettier@^3.10.2
+# Oxlint + Prettier
+pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 prettier@^3.10.2 "stack-blueprint@github:barrosohub/stack-blueprint#v4.3.0"
 
 # Husky + lint-staged
 pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
@@ -62,7 +62,7 @@ Add to `package.json`:
 ```json
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
     "*.{json,md,css}": ["prettier --write"]
   }
 }
@@ -71,11 +71,10 @@ Add to `package.json`:
 ## Step 4: Configure TypeScript
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" @types/node@^26.6.12
+pnpm add -D typescript@^7.0.2 @types/node@^26.6.12
 ```
 
-The aliases keep `tsc` on TypeScript 7 while `typescript-eslint` uses the
-TypeScript 6 API. Type-check with `tsc -b`, never `tsc --noEmit`, because the root
+Type-check with `tsc -b`, never `tsc --noEmit`, because the root
 config only holds project references.
 
 See [templates/tsconfig.json.md](../templates/tsconfig.json.md) — ensure `strict: true` and path aliases.

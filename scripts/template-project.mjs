@@ -13,7 +13,7 @@ export function template(name) {
   return readFileSync(resolve(root, "templates", `${name}.md`), "utf8");
 }
 
-function block(name, startsWith) {
+export function block(name, startsWith) {
   for (const [, code] of template(name).matchAll(/```\w+\n([\s\S]*?)```/g)) {
     if (code.trimStart().startsWith(startsWith)) return code;
   }
@@ -37,7 +37,7 @@ export function writeFile(directory, path, content) {
 }
 
 // The lowest documented version of each package, for reproducible runs.
-function documentedPackages(names) {
+export function documentedPackages(names) {
   const packages = {};
   for (const name of names) {
     for (const [, line] of template(name).matchAll(/^pnpm add (.+)$/gm)) {
@@ -96,7 +96,7 @@ export function writeFrontend(project, manifest = {}) {
         vite: stack.build.vite.current,
         ...documentedPackages([
           "tsconfig.json",
-          "eslint.config",
+          "oxlint.config",
           "vitest.config",
           "tailwind.config",
           "playwright.config",
@@ -118,7 +118,7 @@ export function writeFrontend(project, manifest = {}) {
   ]) {
     write(name, section("tsconfig.json", name));
   }
-  write("eslint.config.js", block("eslint.config", "import js"));
+  write("oxlint.config.ts", block("oxlint.config", "import {"));
   write("vite.config.ts", block("vite.config", "import"));
   write("vitest.config.ts", block("vitest.config", "import react"));
   write("src/test/setup.ts", block("vitest.config", "// src/test/setup.ts"));

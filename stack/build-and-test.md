@@ -31,16 +31,17 @@ the mandatory unit and integration runner on the same Vite pipeline.
 Build and test speed is a product requirement. Prefer GA tooling compiled to
 native code, mostly Rust, on the critical path:
 
-| Stage              | Native-speed default              | Status        |
-| ------------------ | --------------------------------- | ------------- |
-| Bundling           | Rolldown (bundled with Vite 8)    | ✅ GA         |
-| Transform/minify   | Oxc (bundled with Vite 8)         | ✅ GA         |
-| CSS minify         | Lightning CSS                     | ✅ GA         |
-| Tailwind engine    | Tailwind CSS 4 Oxide              | ✅ GA         |
-| Package management | pnpm 12 (Rust CLI)                | ✅ GA         |
-| Lint / format      | Oxlint / Oxfmt (Oxfmt is pre-1.0) | 🔬 Evaluating |
-| Type checking      | tsrs (GA since `2026-12-18`)      | 🔬 Evaluating |
-| Unified toolchain  | Vite+ (`vp`)                      | 🔬 Evaluating |
+| Stage              | Native-speed default           | Status        |
+| ------------------ | ------------------------------ | ------------- |
+| Bundling           | Rolldown (bundled with Vite 8) | ✅ GA         |
+| Transform/minify   | Oxc (bundled with Vite 8)      | ✅ GA         |
+| CSS minify         | Lightning CSS                  | ✅ GA         |
+| Tailwind engine    | Tailwind CSS 4 Oxide           | ✅ GA         |
+| Package management | pnpm 12 (Rust CLI)             | ✅ GA         |
+| Lint               | Oxlint                         | ✅ GA         |
+| Format             | Oxfmt (pre-1.0)                | 🔬 Evaluating |
+| Type checking      | tsrs (GA since `2026-12-18`)   | 🔬 Evaluating |
+| Unified toolchain  | Vite+ (`vp`)                   | 🔬 Evaluating |
 
 Speed never overrides the evidence bar: a native tool replaces an approved tool
 only after it is GA and passes the parity gates in
@@ -222,7 +223,18 @@ Husky is optional local feedback. The protected CI gate is mandatory.
 | Role      | Run linters only on staged files |
 | Install   | `pnpm add -D lint-staged`        |
 
-### ESLint (Flat Config)
+### Oxlint
+
+| Attribute | Value                                                             |
+| --------- | ----------------------------------------------------------------- |
+| Role      | Code linting                                                      |
+| Install   | `pnpm add -D oxlint oxlint-tsgolint`                              |
+| Status    | ✅ Default ([ADR-042](../docs/adr/0016-oxlint-default-linter.md)) |
+
+Start from the [template](../templates/oxlint.config.md). It uses the shared configuration
+`stack-blueprint/oxlint`, which has the type-aware rules and the rules of this blueprint.
+
+### ESLint (Alternative)
 
 | Attribute | Value                                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------------------- |
@@ -231,7 +243,8 @@ Husky is optional local feedback. The protected CI gate is mandatory.
 
 Use flat config format (`eslint.config.js`). No legacy `.eslintrc`.
 `typescript-eslint` needs the TypeScript 6 alias described in
-[templates/tsconfig.json.md](../templates/tsconfig.json.md#install).
+[templates/tsconfig.json.md](../templates/tsconfig.json.md#typescript-6-api). Use it in a project that
+already has it, or that needs a plugin that Oxlint cannot run.
 
 ### Prettier
 
@@ -251,7 +264,7 @@ pnpm exec lint-staged
 // package.json or .lintstagedrc
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
     "*.{json,md,css}": ["prettier --write"],
   },
 }

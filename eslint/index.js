@@ -143,7 +143,7 @@ const rules = {
   ),
 };
 
-const plugin = { meta: { name: "stack-blueprint" }, rules };
+export const plugin = { meta: { name: "stack-blueprint" }, rules };
 
 export default [
   {

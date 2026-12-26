@@ -11,14 +11,14 @@ tier: 2
 
 ## Core
 
-| Package         | Min Version | Current | Install                                                                                      |
-| --------------- | ----------- | ------- | -------------------------------------------------------------------------------------------- |
-| TypeScript      | ≥7.0        | 7.0.2   | `@typescript/native@npm:typescript@^7.0.2` + `typescript@npm:@typescript/typescript6@^6.0.2` |
-| React           | ≥19.2.9     | 19.3.1  | `react react-dom`                                                                            |
-| TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router`                                                                     |
-| React Router    | ≥8.0        | 8.5.4   | `react-router`                                                                               |
-| Vite            | ≥8.0        | 8.4.2   | `vite`                                                                                       |
-| Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                                                                                     |
+| Package         | Min Version | Current | Install                  |
+| --------------- | ----------- | ------- | ------------------------ |
+| TypeScript      | ≥7.0        | 7.0.2   | `typescript`             |
+| React           | ≥19.2.9     | 19.3.1  | `react react-dom`        |
+| TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router` |
+| React Router    | ≥8.0        | 8.5.4   | `react-router`           |
+| Vite            | ≥8.0        | 8.4.2   | `vite`                   |
+| Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                 |
 
 ## Production Reliability
 
@@ -46,16 +46,18 @@ platform, or complex state matrix. See
 
 ## Quality
 
-| Package                       | Min Version | Current | Install                                            |
-| ----------------------------- | ----------- | ------- | -------------------------------------------------- |
-| ESLint                        | ≥10.0       | 10.17.0 | `eslint`                                           |
-| `@eslint/js`                  | ≥10.0       | 10.0.1  | `@eslint/js`                                       |
-| `typescript-eslint`           | ≥8.0        | 8.75.0  | `typescript-eslint` (needs the TypeScript 6 alias) |
-| `eslint-plugin-react-hooks`   | ≥7.0        | 7.1.1   | `eslint-plugin-react-hooks`                        |
-| `eslint-plugin-react-refresh` | ≥0.5        | 0.5.8   | `eslint-plugin-react-refresh`                      |
-| Prettier                      | ≥3.0        | 3.10.2  | `prettier`                                         |
-| Husky                         | ≥9.0        | 9.1.7   | `husky`                                            |
-| lint-staged                   | ≥17.0       | 17.7.0  | `lint-staged`                                      |
+| Package                       | Min Version | Current  | Install                                            |
+| ----------------------------- | ----------- | -------- | -------------------------------------------------- |
+| Oxlint                        | ≥1.99       | 1.99.0   | `oxlint`                                           |
+| `oxlint-tsgolint`             | ≥7.1        | 7.1.2000 | `oxlint-tsgolint`                                  |
+| ESLint (alternative)          | ≥10.0       | 10.17.0  | `eslint`                                           |
+| `@eslint/js`                  | ≥10.0       | 10.0.1   | `@eslint/js`                                       |
+| `typescript-eslint`           | ≥8.0        | 8.75.0   | `typescript-eslint` (needs the TypeScript 6 alias) |
+| `eslint-plugin-react-hooks`   | ≥7.0        | 7.1.1    | `eslint-plugin-react-hooks`                        |
+| `eslint-plugin-react-refresh` | ≥0.5        | 0.5.8    | `eslint-plugin-react-refresh`                      |
+| Prettier                      | ≥3.0        | 3.10.2   | `prettier`                                         |
+| Husky                         | ≥9.0        | 9.1.7    | `husky`                                            |
+| lint-staged                   | ≥17.0       | 17.7.0   | `lint-staged`                                      |
 
 ## UI
 

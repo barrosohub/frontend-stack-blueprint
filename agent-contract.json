@@ -83,7 +83,7 @@
       "stack": "frontend",
       "level": "required",
       "rule": "Write strict TypeScript. Never use `any`; use `unknown` with type guards.",
-      "verified_by": ["eslint"]
+      "verified_by": ["linter"]
     },
     {
       "id": "frontend.feature-modules",
@@ -97,7 +97,7 @@
       "stack": "frontend",
       "level": "required",
       "rule": "Import across folders with the `@/*` alias, never with deep relative paths.",
-      "verified_by": ["eslint"]
+      "verified_by": ["linter"]
     },
     {
       "id": "frontend.logic-in-hooks",
@@ -139,7 +139,7 @@
       "stack": "frontend",
       "level": "required",
       "rule": "Validate external API data and public environment variables at runtime, and never put a secret in client code.",
-      "verified_by": ["eslint", "review"]
+      "verified_by": ["linter", "review"]
     },
     {
       "id": "frontend.async-recovery",
@@ -257,7 +257,7 @@
       "id": "frontend.quality-tools",
       "stack": "frontend",
       "level": "default",
-      "rule": "Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.",
+      "rule": "Quality: Oxlint and Prettier in CI. ESLint with the same rules is approved without an exception. Husky and lint-staged are optional local feedback.",
       "verified_by": ["review"]
     },
     {

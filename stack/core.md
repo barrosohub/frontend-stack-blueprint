@@ -21,8 +21,8 @@ tier: 1
 - `strict: true` in tsconfig — non-negotiable
 - Type-check with `tsc -b`; `tsc --noEmit` checks nothing when the root config only
   holds project references
-- Until `typescript-eslint` supports TypeScript 7, keep `tsc` on 7 and alias
-  `typescript` to `@typescript/typescript6` for linting
+- A tool that still needs the TypeScript 6 API, such as `typescript-eslint`, uses
+  [two aliases](../templates/tsconfig.json.md#typescript-6-api); `tsc` stays on 7
 - `any` is **PROHIBITED** — use `unknown` + type guards
 - Exported/public boundaries and complex functions require explicit types;
   allow clear local inference

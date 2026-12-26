@@ -57,7 +57,8 @@ the same pipeline. This is the Vite-First Build Policy (ADR-002, reinforced by
 | Vitest                   | `5.1.2` (`5.2.0-beta.2`) | ✅ GA; beta tracked only               |
 | `create-vite`            | `9.4.0`                  | ✅ GA                                  |
 | Vite+ (`vite-plus`)      | `1.10.0`                 | 🔬 Under evaluation                    |
-| Oxlint / Oxfmt           | `1.97.0` / `0.82.0`      | 🔬 Under evaluation (Oxfmt pre-1.0)    |
+| Oxlint                   | `1.99.0`                 | ✅ Default linter since `2026-12-25`   |
+| Oxfmt                    | `0.84.0`                 | 🔬 Under evaluation (pre-1.0)          |
 | Bundled dev mode for SSR | Vite 8.4                 | 🧪 Highly experimental; not promoted   |
 
 See the
