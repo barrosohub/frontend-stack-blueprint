@@ -125,23 +125,24 @@ Starting from nothing? Use **React** for the interface and **[Rust first](ration
 | Hosting         | [Cloudflare Workers Static Assets](targets/cloudflare-workers-static-assets.md)             | [Vercel, on request](targets/vercel.md) |
 | Desktop and PWA | Optional: [Electron](targets/electron.md), [Tauri](targets/tauri.md), [PWA](targets/pwa.md) |                                         |
 
-Also covered: [login](stack/auth.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), [email](stack/email.md), [background jobs](stack/messaging.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
+Also covered: [login](stack/auth.md), [databases](stack/databases.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), [email](stack/email.md), [background jobs](stack/messaging.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
 
 ### Backend and tools: Rust
 
 For APIs, command-line tools, MCP servers, and libraries.
 
-| Job          | Default                                                               | Also supported                 |
-| ------------ | --------------------------------------------------------------------- | ------------------------------ |
-| HTTP         | axum with tower-http, on tokio                                        | actix-web, Loco                |
-| Database     | sqlx with Postgres or SQLite                                          | SeaORM                         |
-| API contract | OpenAPI generated with utoipa                                         |                                |
-| Login        | axum-login with tower-sessions                                        |                                |
-| Dates        | jiff                                                                  |                                |
-| Jobs         | [apalis with Postgres, or Cloudflare Queues](stack/messaging.md)      |                                |
-| MCP servers  | [rmcp](templates/rust-mcp.md)                                         |                                |
-| Checks       | rustfmt, clippy, cargo-nextest, cargo-deny                            |                                |
-| Hosting      | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan) | For free: Workers, your server |
+| Job           | Default                                                                    | Also supported                 |
+| ------------- | -------------------------------------------------------------------------- | ------------------------------ |
+| HTTP          | axum with tower-http, on tokio                                             | actix-web, Loco                |
+| Database      | [sqlx with SQLite or Postgres](stack/databases.md)                         | SeaORM                         |
+| API contract  | OpenAPI generated with utoipa                                              |                                |
+| Login         | axum-login with tower-sessions                                             |                                |
+| Dates         | jiff                                                                       |                                |
+| Vector search | [pgvector](stack/vector-search.md)                                         | Vectorize, Qdrant              |
+| Jobs          | [apalis with Postgres or SQLite, or Cloudflare Queues](stack/messaging.md) |                                |
+| MCP servers   | [rmcp](templates/rust-mcp.md)                                              |                                |
+| Checks        | rustfmt, clippy, cargo-nextest, cargo-deny                                 |                                |
+| Hosting       | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan)      | For free: Workers, your server |
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md) or [an MCP server](templates/rust-mcp.md).
 

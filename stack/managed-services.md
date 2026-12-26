@@ -12,6 +12,8 @@ capability and already has the required backend, server-side, or edge
 runtime surface. These services are optional. They work with a Rust API and with
 TypeScript; where the integration differs, the page says so.
 
+To choose between SQLite, D1, and Postgres, read [Choose a Database](databases.md) first.
+
 ## Database (optional): Neon Postgres
 
 | Attribute | Value                       |

@@ -138,9 +138,13 @@ jobs:
   rust-templates:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parts: ["api", "sqlite mcp"]
     services:
       postgres:
-        image: postgres:18
+        image: pgvector/pgvector:0.8.7-pg18
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -150,6 +154,10 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.21.0
+        ports:
+          - 6333:6333
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -175,9 +183,10 @@ jobs:
           tool: cargo-nextest@0.9.154,cargo-deny@0.22.3
 
       - name: Build, check, and start a project from the Rust templates
-        run: pnpm test:rust-templates
+        run: pnpm test:rust-templates ${{ matrix.parts }}
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          QDRANT_URL: http://localhost:6333
 
   secret-scan:
     name: Secret scan

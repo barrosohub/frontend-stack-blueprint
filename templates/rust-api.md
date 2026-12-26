@@ -21,7 +21,8 @@ To use it:
 5. Replace `src/clock.rs` with your first feature.
 
 Need a React app too? Continue with [React and Rust in one repository](react-rust.md).
-Need a database? Add [Rust with Postgres](rust-postgres.md) after this works. For updates of the
+Need a database? [Choose one](../stack/databases.md), and add [Rust with SQLite](rust-sqlite.md) or
+[Rust with Postgres](rust-postgres.md) after this works. For updates of the
 crates, the toolchain, and the image, copy the Rust entries of the
 [Dependabot template](dependabot.yml.md).
 

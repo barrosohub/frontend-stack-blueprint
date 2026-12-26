@@ -32,7 +32,8 @@ Never edit them by hand.
 - `pnpm test:full-stack-template` builds the repository with React and Rust. It needs Rust and
   the network, and ports 8080 and 4173 free.
 - `pnpm test:rust-templates` does the same for Rust. It needs Rust, cargo-nextest, and
-  cargo-deny, plus Docker and `DATABASE_URL` for the image, the Postgres page, and the jobs page.
+  cargo-deny, plus Docker for the image, `DATABASE_URL` for a Postgres with pgvector 0.8.7, and
+  `QDRANT_URL`. Add `api`, `sqlite`, or `mcp` to run only that part.
 - `pnpm test:queue-templates` tests the two TypeScript templates for jobs. It needs the network,
   and `DATABASE_URL` for the Postgres one.
 - `pnpm test:compatibility-dates` starts a Worker with each compatibility date in the

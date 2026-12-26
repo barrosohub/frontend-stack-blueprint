@@ -9,6 +9,14 @@ tier: 2
 
 > How to migrate from common legacy setups to the Stack Blueprint.
 
+## Blueprint 4.4 → 4.5
+
+Configurations for 4.0 to 4.4 stay valid, and the checker asks for nothing new.
+
+1. **Databases and vector search:** optional. Keep the database that you have. If you use pgvector 0.8 with
+   an index and a filter, check that a search returns every result that you ask for:
+   [rule 3](../stack/vector-search.md#rules) explains the problem and the setting that fixes it.
+
 ## Blueprint 4.4.0 → 4.4.1
 
 Configurations for 4.0 to 4.4.0 stay valid. **The checker now fails projects on versions with a known

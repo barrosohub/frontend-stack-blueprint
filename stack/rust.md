@@ -146,7 +146,8 @@ a recorded exception.
 ## Background Jobs
 
 Read [Queues and Background Jobs](messaging.md) first. With Postgres and a server that is always on,
-use apalis and start from the [template](../templates/rust-jobs.md). On Cloudflare, use Queues, with a
+use apalis and start from the [template](../templates/rust-jobs.md). The jobs can live in
+[SQLite](../templates/rust-sqlite-jobs.md) too. On Cloudflare, use Queues, with a
 small Worker that calls the API.
 
 ## MCP Servers

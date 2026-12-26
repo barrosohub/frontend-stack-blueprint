@@ -22,6 +22,10 @@ synchronized.
   recommendations, and never fails an existing project. See `guides/cost.md`.
 - Stack choice (ADR-044): React for the web, Rust first for the backend, and Python when the
   work depends on its ecosystem. Python is not supported yet. Existing projects keep their stack.
+- Databases (ADR-048): SQLite on one server, D1 in a Worker, Postgres for several servers. A small
+  graph lives in tables, and DuckDB is only for analysis. See `stack/databases.md`.
+- Vector search (ADR-049): pgvector by default, Vectorize in Workers, and Qdrant after a measured
+  limit. A project needs a real reason to add it. See `stack/vector-search.md`.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
   reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
   default host. CI compiles and runs the templates (`pnpm test:rust-templates`).

@@ -149,7 +149,9 @@ Each layer has its own document:
 - [Authentication in TypeScript](auth.md) — Better Auth, in a TypeScript server or Worker
 - [Managed Services](managed-services.md) — Neon, Cloudflare D1, Cloudflare R2, Cloudflare KV, and AI Gateway when those capabilities are required
 - [Email](email.md) — Resend, Brevo, SMTP2GO, and Cloudflare Email Sending
-- [Queues and Background Jobs](messaging.md) — Cloudflare Queues, Workflows, and jobs in Postgres
+- [Choose a Database](databases.md) — SQLite, Cloudflare D1, Postgres, small graphs, and DuckDB for analysis
+- [Vector Search](vector-search.md) — pgvector, Cloudflare Vectorize, and Qdrant
+- [Queues and Background Jobs](messaging.md) — Cloudflare Queues, Workflows, and jobs in Postgres or SQLite
 - [Styling](styling.md) — Tailwind, cn(), Motion
 - [DESIGN.md Design Contract](design-system.md) — Optional visual intent and token source
 - [State & Data](state-and-data.md) — Zustand + TanStack Query

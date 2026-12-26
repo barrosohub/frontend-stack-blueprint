@@ -1,6 +1,6 @@
 ---
 title: "Queues and Background Jobs (optional)"
-version: "4.4.1"
+version: "4.5.0"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -22,13 +22,14 @@ runs and what it already has. The decision is [ADR-046](../docs/adr/0020-queues-
 | One short step, in a project on Cloudflare                     | **Cloudflare Queues**                      | Default for this need |
 | Several steps, or a wait for a person or a date, on Cloudflare | **Cloudflare Workflows**                   | Default for this need |
 | Jobs in Rust with Postgres, on a server that is always on      | **apalis**                                 | Default for this need |
+| Jobs in Rust with SQLite, on one server                        | **apalis**                                 | Default for this need |
 | Jobs in a TypeScript server that already uses Postgres         | **pg-boss**                                | Supported option      |
 | Several steps outside Cloudflare                               | No default yet                             | Under evaluation      |
 | Messages between several independent services                  | No default yet: NATS JetStream or RabbitMQ | Only with a real case |
 | Many consumers that read a long history again                  | No default yet: Kafka                      | Only with a real case |
 
 Templates: [Cloudflare Queues and Workflows](../templates/cloudflare-queues.md),
-[jobs in Rust](../templates/rust-jobs.md), and
+[jobs in Rust](../templates/rust-jobs.md), also [with SQLite](../templates/rust-sqlite-jobs.md), and
 [jobs in TypeScript](../templates/postgres-jobs.md).
 
 A project that already runs Redis, RabbitMQ, or another queue keeps it.
@@ -89,7 +90,6 @@ These hold for every choice:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Temporal                | A server to run or a paid service. Look at it when a long process outside Cloudflare proves the need                                                                                                             |
 | DBOS                    | A candidate for several steps in Postgres. Its Rust crate is below 1.0, and Python comes in 4.6                                                                                                                  |
-| apalis with SQLite      | It passed our trial with a killed worker. Its template comes with the database page                                                                                                                              |
 | Graphile Worker, BullMQ | They do the same work as pg-boss. BullMQ also needs Redis                                                                                                                                                        |
 | NATS JetStream          | A good first candidate for a broker. By default it confirms a message before it is safe on disk: [Jepsen lost confirmed messages](https://jepsen.io/analyses/nats-2.12.1). Read its `sync_interval` option first |
 

@@ -1,11 +1,13 @@
 // Builds the Rust project documented in templates/, runs the checker on it with
 // --run, and starts its image, so a template that does not work fails CI.
-// The jobs page extends the same project, and the MCP server is a second one.
-// Docker and DATABASE_URL are optional on a workstation and required in CI.
+// Each part is one project: "api" adds Postgres, jobs, and vector search, "sqlite"
+// adds SQLite and its jobs, and "mcp" is a tool. Name parts to run only those.
+// Docker, DATABASE_URL, and QDRANT_URL are optional on a workstation and required in CI.
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { TLSSocket, createSecureContext } from "node:tls";
@@ -19,11 +21,10 @@ import {
 } from "./template-project.mjs";
 
 const directory = mkdtempSync(resolve(tmpdir(), "blueprint-rust-"));
-let project = resolve(directory, "api");
+let project;
 const { blueprint_version } = stack;
 const image = "blueprint-rust-template";
 const databaseUrl = process.env.DATABASE_URL;
-const documentation = [];
 const API_ONLY = [
   "src/",
   "tests/",
@@ -50,9 +51,24 @@ function run(command, args, options = {}) {
   return result.stdout?.trim();
 }
 
-function writeFiles(name, options) {
-  documentation.push(template(name));
-  writeDocumentedFiles(name, project, options);
+// The API of rust-api.md, which the other pages extend.
+function startApi(name) {
+  project = resolve(directory, name);
+  writeDocumentedFiles("rust-api", project);
+  writeConfig(["rust-api"]);
+}
+
+// Follows a page that adds files, crates, and changes to the project.
+function addPage(name) {
+  writeDocumentedFiles(name, project);
+  addCrates(name);
+  applyDocumentedChanges(name, project);
+}
+
+// In the environment, the variable would also reach the queries inside apalis.
+function moveDatabaseUrl(url) {
+  writeFile(project, ".env", `DATABASE_URL="${url}"\n`);
+  delete process.env.DATABASE_URL;
 }
 
 function writeConfig(profiles) {
@@ -135,26 +151,25 @@ async function testImage() {
     run("docker", ["rm", "--force", id]);
   }
   // Bundles the Worker and validates wrangler.jsonc without an account.
-  const wrangler = documentation[0].match(/wrangler@\d+\.\d+\.\d+/)[0];
+  const wrangler = template("rust-api").match(/wrangler@\d+\.\d+\.\d+/)[0];
   run("npx", ["--yes", wrangler, "deploy", "--dry-run"]);
 }
 
 function testPostgres() {
-  writeFiles("rust-postgres");
-  applyDocumentedChanges("rust-postgres", project);
+  addPage("rust-postgres");
   migrate("migrations/0001_notes.sql");
   updateContract();
   check();
 }
 
-function testJobs() {
-  writeFiles("rust-jobs");
-  addCrates("rust-jobs");
-  applyDocumentedChanges("rust-jobs", project);
+// The jobs, and the two pages about vector search.
+function testJobsAndSearch() {
+  for (const name of ["rust-jobs", "rust-vector-search", "rust-qdrant"]) {
+    addPage(name);
+  }
   migrate("migrations/0002_receipts.sql");
-  // In the environment, the variable would also reach the queries inside apalis.
-  writeFile(project, ".env", `DATABASE_URL="${databaseUrl}"\n`);
-  delete process.env.DATABASE_URL;
+  migrate("migrations/0004_passages.sql");
+  moveDatabaseUrl(databaseUrl);
   check();
 }
 
@@ -203,31 +218,68 @@ async function testKeyExchange() {
   }
 }
 
-function testMcpServer() {
-  project = resolve(directory, "mcp");
-  // The page reuses the policy of the API, without its code and its image.
-  writeFiles("rust-api", { skip: API_ONLY });
-  writeFiles("rust-mcp");
-  writeConfig(["rust"]);
-  run("cargo", ["build"]);
-  check();
-}
-
-try {
-  writeFiles("rust-api");
-  writeConfig(["rust-api"]);
+async function testApi() {
+  startApi("api");
   updateContract();
   check();
   const docker = spawnSync("docker", ["version"]).status === 0;
   // sqlx brings aws-lc-rs, which is C code, so the image build must be able to compile it.
   addCrates("rust-postgres");
   if (available("Docker", docker)) await testImage();
-  if (available("DATABASE_URL", databaseUrl)) {
-    testPostgres();
-    testJobs();
-    await testKeyExchange();
+  if (!available("DATABASE_URL", databaseUrl)) return;
+  testPostgres();
+  if (!available("QDRANT_URL", process.env.QDRANT_URL)) return;
+  testJobsAndSearch();
+  await testKeyExchange();
+}
+
+function testSqlite() {
+  const url = "sqlite://dev.db";
+  const migrateFile = (...names) => {
+    const database = new DatabaseSync(resolve(project, "dev.db"));
+    for (const name of names) {
+      const file = resolve(project, `migrations/${name}.sql`);
+      database.exec(readFileSync(file, "utf8"));
+    }
+    database.close();
+  };
+  startApi("sqlite");
+  addPage("rust-sqlite");
+  migrateFile("0001_notes", "0002_note_links");
+  process.env.DATABASE_URL = url;
+  updateContract();
+  check();
+
+  addPage("rust-sqlite-jobs");
+  migrateFile("0003_receipts");
+  moveDatabaseUrl(url);
+  check();
+}
+
+function testMcpServer() {
+  project = resolve(directory, "mcp");
+  // The page reuses the policy of the API, without its code and its image.
+  writeDocumentedFiles("rust-api", project, { skip: API_ONLY });
+  writeDocumentedFiles("rust-mcp", project);
+  writeConfig(["rust"]);
+  run("cargo", ["build"]);
+  check();
+}
+
+const parts = { api: testApi, sqlite: testSqlite, mcp: testMcpServer };
+const names = process.argv.slice(2);
+const unknown = names.filter((name) => !(name in parts));
+if (unknown.length > 0) {
+  console.error(
+    `Unknown part: ${unknown.join(", ")}. Use ${Object.keys(parts).join(", ")}.`,
+  );
+  process.exit(2);
+}
+
+try {
+  for (const name of names.length > 0 ? names : Object.keys(parts)) {
+    await parts[name]();
   }
-  testMcpServer();
   console.log("Rust templates OK.");
 } finally {
   rmSync(directory, { recursive: true, force: true });

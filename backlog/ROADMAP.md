@@ -112,11 +112,11 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v4.5.0 — Vector Search
+### v4.5.0 — Databases and Vector Search
 
-- [ ] First, a rule for choosing a database: SQLite, D1, and Postgres for the application, and DuckDB for analysis only
-- [ ] In the same rule: a small graph lives in tables of that database, and apalis can keep jobs in SQLite
-- [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
+- [x] **Choose a database (`ADR-048`):** [a guide](../stack/databases.md) for SQLite, D1, and Postgres, small graphs in tables, and DuckDB for analysis only, with tested templates for [SQLite](../templates/rust-sqlite.md) and [its jobs](../templates/rust-sqlite-jobs.md)
+- [x] **Vector search (`ADR-049`):** [a guide](../stack/vector-search.md) that starts from the need, and tested templates for [pgvector](../templates/rust-vector-search.md) and [Qdrant](../templates/rust-qdrant.md)
+- [x] **Post-quantum key exchange (`ADR-047`)** in the Rust templates
 
 ### After v4.5.0 — Go
 
