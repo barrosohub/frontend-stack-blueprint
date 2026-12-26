@@ -27,6 +27,7 @@ page for the layer you are changing.
 - [Data Access (optional)](stack/data-access.md)
 - [Dates & Time](stack/dates.md)
 - [DESIGN.md Design Contract](stack/design-system.md)
+- [Email (optional)](stack/email.md)
 - [Forms & Validation](stack/forms.md)
 - [Internationalization](stack/i18n.md)
 - [Icons](stack/icons.md)

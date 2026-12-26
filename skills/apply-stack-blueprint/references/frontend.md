@@ -47,7 +47,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
 - Dates: date-fns, with `@date-fns/tz` for time zones.
 - Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.
-- Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend.
+- Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend for email. Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options.
 - Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.
 - React Compiler: opt in gradually after compatibility checks.
 

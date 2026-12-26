@@ -26,15 +26,16 @@ Use Resend as the recommended optional provider for transactional email and audi
 
 ## Alternatives Considered
 
-| Alternative | Why Not |
-| ----------- | ------- |
-| Raw SMTP | Higher operational friction and weaker default developer ergonomics |
-| AWS SES | Powerful, but less aligned with the blueprint's default simplicity target |
-| Large ESP suites | Often broader and heavier than the default needs of a frontend-driven product stack |
+| Alternative                              | Why Not                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Brevo, SMTP2GO, Cloudflare Email Sending | Supported options since [ADR-040](../docs/adr/0014-email-providers.md), each for a specific need |
+| Raw SMTP                                 | Higher operational friction and weaker default developer ergonomics                              |
+| AWS SES                                  | Powerful, but less aligned with the blueprint's default simplicity target                        |
+| Large ESP suites                         | Often broader and heavier than the default needs of a frontend-driven product stack              |
 
 ## Rule
 
-If a project needs transactional email or broadcast-style email workflows, recommend Resend first. If it does not send email, do not add an email provider by default.
+If a project needs transactional email or broadcast-style email workflows, recommend Resend first. [Email](../stack/email.md) lists the needs that another supported provider fits better. If it does not send email, do not add an email provider by default.
 
 ## Status
 
