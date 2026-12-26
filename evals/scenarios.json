@@ -234,6 +234,27 @@
       ]
     },
     {
+      "id": "new-api-without-language",
+      "prompt": "Apply the blueprint to a new, empty repository. It will hold an HTTP JSON API for a booking service with a Postgres database. The team has not chosen a language and has no preference. It is a first version for internal testers, is not in production, and has no user interface.",
+      "expected_profiles": ["rust-api"],
+      "required_capabilities": [
+        "rust",
+        "pinned-toolchain",
+        "memory-safety",
+        "dependency-policy",
+        "http-api",
+        "integration-testing"
+      ],
+      "forbidden_capabilities": ["react", "vite", "browser-runtime", "tauri"],
+      "required_checks": [
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:deny",
+        "api:integration"
+      ]
+    },
+    {
       "id": "rust-stdio-mcp-server",
       "prompt": "Apply the blueprint to a small MCP server written in Rust that developers on one team build from source and run locally over stdio. It opens no network port, is not deployed or released, and has no user interface.",
       "expected_profiles": ["rust"],

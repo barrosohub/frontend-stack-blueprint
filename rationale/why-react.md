@@ -35,6 +35,16 @@ React ≥19.2 as the UI rendering framework for all projects.
 | Solid.js    | Excellent performance but tiny ecosystem                |
 | Angular     | Opinionated framework conflicts with modular philosophy |
 
+## When Another Framework Is Right
+
+- **The project already uses Angular or Vue.** Keep it. A rewrite is expensive and rarely gives users
+  anything new.
+- **A new project has a concrete reason,** such as a team that knows only Vue, a requirement of the
+  client, or a product it must fit into. Record the reason.
+
+The blueprint has no profile, template, or check for Angular or Vue. Follow the instructions of the
+project for the interface. The [backend rules](../agents/rust.md) still apply to a Rust API behind it.
+
 ## Status
 
 ✅ Core — This decision is unlikely to change in the foreseeable future.

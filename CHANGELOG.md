@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Email providers:** Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options next to Resend, which stays the recommendation. The new [Email](stack/email.md) page compares them and has the rules for sending ([ADR-040](docs/adr/0014-email-providers.md)).
 - **Secret scanning:** the CI templates run [Betterleaks](https://github.com/betterleaks/betterleaks), the successor of Gitleaks, on the code and the whole history, and [Security](stack/security.md#secrets-in-the-repository) says what to do when it finds a secret. This repository runs it too ([ADR-041](docs/adr/0015-secret-scanning.md)).
+- **Cost criterion:** every new recommendation starts from the lowest total cost, beginning at zero, and states its free option, its limit, and the next price. The new [cost guide](guides/cost.md) has the steps and the free limits. It never fails an existing project ([ADR-043](docs/adr/0017-lowest-total-cost.md)).
+- **Which stack to use:** React for the web and [Rust first](rationale/why-rust-first.md) for the backend, with Python for work that depends on its ecosystem. Existing projects keep their stack, including Angular and Vue ([ADR-044](docs/adr/0018-choose-a-stack.md)). Python is still not supported, and now comes before AI agents in the [roadmap](backlog/ROADMAP.md#planned).
+- **Rust for free:** the hosting page explains [two ways without a paid plan](targets/cloudflare-containers.md#start-for-free), and the chrono exception that the `worker` crate needs.
+- **MCP servers in Rust:** the [Rust page](stack/rust.md#mcp-servers) lists `rmcp`, the official SDK, as an optional crate, with the features that do not bring chrono.
 
 ### Changed
 

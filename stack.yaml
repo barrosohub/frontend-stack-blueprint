@@ -686,6 +686,14 @@ rust:
       evaluated: "2026-12-25"
       install: "loco-rs@1"
       note: "Review every minor, because they have changed the API. It brings chrono as an indirect dependency."
+    rmcp:
+      role: "Official SDK for MCP servers"
+      status: "optional"
+      min: ">=3.17.0 <4.0.0"
+      current: "3.17.0"
+      evaluated: "2026-12-25"
+      install: "rmcp@3 --no-default-features --features server,macros,transport-io"
+      note: "The default features bring chrono, which the template's deny.toml rejects. The features here are for a server over stdio."
     tower-http:
       role: "HTTP middleware for axum: timeouts, body limits, tracing"
       status: "default"

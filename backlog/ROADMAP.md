@@ -100,21 +100,22 @@ rather than executable application boilerplate.
 ### v4.4.0 — Queues and Messaging
 
 - [ ] A guide that starts from the need: no queue, Cloudflare Queues, jobs in Postgres, a broker, or Kafka
-- [ ] One default for each need in TypeScript and Rust, with templates tested against the real service ([candidates](../docs/research/2026-12-messaging-and-queues.md))
+- [ ] One default for each need, Rust first and TypeScript for Workers and existing servers, with templates tested against the real service ([candidates](../docs/research/2026-12-messaging-and-queues.md))
 
 ### v4.5.0 — Vector Search
 
+- [ ] First, a rule for choosing a database: SQLite, D1, and Postgres for the application, and DuckDB for analysis only
 - [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
 
-### v4.6.0 — AI Agents in TypeScript and Rust
-
-- [ ] One default and at most two alternatives for each language, chosen with the [agent framework criteria](../docs/research/2026-12-vector-and-agent-candidates.md#what-an-agent-framework-must-prove)
-- [ ] A rule for when a project needs a framework and when a model SDK is enough
-
-### Later — Python Stack
+### v4.6.0 — Python Stack
 
 - [x] Foundation (`ADR-038`): uv, Ruff, and ty for [tooling](../rationale/why-astral-python-tooling.md); FastAPI, Litestar, and Django Ninja for [APIs](../rationale/why-fastapi.md)
 - [ ] Profiles, checker support, a guide, and tested templates for Python, before any [Python agent framework](../docs/research/2026-12-vector-and-agent-candidates.md#python-for-later)
+
+### v4.7.0 — AI Agents
+
+- [ ] One default and at most two alternatives for Python, and guidance for Rust and TypeScript, chosen with the [agent framework criteria](../docs/research/2026-12-vector-and-agent-candidates.md#what-an-agent-framework-must-prove)
+- [ ] A rule for when a project needs a framework and when a model SDK is enough
 
 ### Later — Extended Targets
 
@@ -153,7 +154,8 @@ rather than executable application boilerplate.
 1. **Conservative updates** — Don't chase trends. Wait for stability.
 2. **Semantic versioning** — Breaking changes = MAJOR, new tech = MINOR, fixes = PATCH.
 3. **Evidence-based** — Only add technology with proven production track record.
-4. **One at a time** — Reach one promotion decision at a time. Overlapping
+4. **Lowest total cost** — Start at zero, and state the cost of each recommendation ([guide](../guides/cost.md)).
+5. **One at a time** — Reach one promotion decision at a time. Overlapping
    candidates may be watched together, but are evaluated in a documented
    sequence (see the
    [tooling and data evaluation protocol](../docs/research/2026-11-tooling-and-data-evaluation.md#sequence-and-dependencies)).

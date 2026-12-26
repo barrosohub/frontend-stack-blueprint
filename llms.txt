@@ -57,6 +57,7 @@ page for the layer you are changing.
 ## Guides
 
 - [Agent-Native Consumption](guides/agent-consumption.md)
+- [Choose by Cost](guides/cost.md)
 - [Migration Paths](guides/migration-paths.md)
 - [New Project Setup](guides/new-project-setup.md)
 - [Package Versions](guides/package-versions.md)
@@ -116,6 +117,7 @@ page for the layer you are changing.
 - [Why React](rationale/why-react.md)
 - [Why Resend](rationale/why-resend.md)
 - [Why React Hook Form + Zod](rationale/why-rhf-zod.md)
+- [Why Rust First for the Backend](rationale/why-rust-first.md)
 - [Why shadcn/ui](rationale/why-shadcn-ui.md)
 - [Why Tailwind CSS](rationale/why-tailwind.md)
 - [Why TanStack Router](rationale/why-tanstack-router.md)

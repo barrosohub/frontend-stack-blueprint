@@ -26,7 +26,26 @@ different crates. Limits and prices on this page were read on 2026-12-25.
 - Use **Containers** for the default stack.
 - Use **Workers** for a small API when every crate compiles to `wasm32-unknown-unknown`.
   axum can route requests there, but the Worker receives them, not a TCP listener.
-- Use **your own server** when you already run one. It needs no waiver or decision.
+- Use **your own server** when you already run one, or to start for free. It needs no waiver or decision.
+
+### Start for free
+
+Containers has no free plan. Two ways cost nothing:
+
+| Way             | Good for                               | What you give up                                                       |
+| --------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| Workers         | A small API, or the start of a project | The default stack: no tokio or sqlx, and 10 ms of CPU for each request |
+| Your own server | The default stack, with the same image | You update it, watch it, and make the backups                          |
+
+A free server can come from [Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm),
+which had 2 Arm cores and 12 GB of memory on 2026-12-25. Plan for two things:
+
+- **It is Arm.** Build the image on the server, or with `--platform linux/arm64`. Our CI tests the
+  `linux/amd64` image only.
+- **Oracle may take back a server that stays idle for 7 days.** Keep the backups somewhere else, and
+  write down how to create the server again.
+
+Move to Containers when the time you spend on the server costs more than the plan.
 
 ## Containers: what to plan for
 
@@ -34,7 +53,7 @@ different crates. Limits and prices on this page were read on 2026-12-25.
   replacement, `durable_object`, is a public beta. The policy of an application cannot be
   changed later, so a new project should not start on the deprecated one. If your project
   cannot depend on a beta, use your own server: the image is the same.
-- **Architecture:** only `linux/amd64` images run. Build with `--platform linux/amd64`, or
+- **Architecture:** only `linux/amd64` images run on Containers. Build with `--platform linux/amd64`, or
   in CI when your computer has an Arm processor.
 - **A Worker comes first.** It receives the request, picks an instance, and starts it.
 - **No autoscaling.** The template sends each request to a random instance of a fixed
@@ -55,6 +74,14 @@ instance that never stops costs about US$2 a month as `lite` (256 MiB) and US$7 
 that sleeps costs nothing, but the next request waits for a cold start.
 
 ## Workers: what to plan for
+
+- The `worker` crate brings chrono, which the template's `deny.toml` rejects. Allow it for that crate
+  only, in a project that runs on Workers:
+
+  ```toml
+  [bans]
+  deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["worker"] }]
+  ```
 
 - Turn off default features that need an operating system, for example
   `axum = { version = "0.8.9", default-features = false }`.
