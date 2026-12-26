@@ -49,7 +49,8 @@ container connected to the same Postgres. CI compiles it in the `linux/amd64` im
 ## Consequences
 
 - `aws-lc-rs` needs a C compiler in the build. The image `rust:1-slim-trixie` of the template has one.
-- A crate that only works with `ring` fails `cargo deny check`. The official Qdrant client `1.21.0` is one.
+- A crate that only works with `ring` fails `cargo deny check`. The official Qdrant client `1.21.0`
+  and Loco `1.4.0` are two.
   A project that needs such a crate removes the ban and writes down which connections lose the protection.
 - Nothing here says that the classical algorithms are broken.
 

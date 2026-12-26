@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **TLS in the Rust templates:** the connection to Postgres did not offer the post-quantum key exchange, because the sqlx feature `tls-rustls` means `ring`. The templates now use `aws-lc-rs`, also in apalis-postgres, and [Login](stack/rust.md#login) shows how to do it in openidconnect. The template's `deny.toml` rejects `ring`, so change the two features before you copy it. CI tests the connection against a server that accepts only the hybrid exchange.
+- **TLS in the Rust templates:** the connection to Postgres did not offer the post-quantum key exchange, because the sqlx feature `tls-rustls` means `ring`. The templates now use `aws-lc-rs`, also in apalis-postgres, and [Login](stack/rust.md#login) shows how to do it in openidconnect. The template's `deny.toml` rejects `ring`, so change the two features before you copy it. CI tests the connection against a server that accepts only the hybrid exchange. SeaORM now has an install command that passes that policy; Loco always brings `ring` and needs an exception.
 
 ## [4.4.0] — 2026-12-25
 

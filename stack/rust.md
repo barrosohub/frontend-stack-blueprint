@@ -136,6 +136,10 @@ Use rustls with `aws-lc-rs`. It offers the
 features that all crates ask for: if one of them turns on `tls-rustls` in sqlx, every connection of the
 project uses `ring`. That is why the template's `deny.toml` rejects it.
 
+SeaORM has no feature for `aws-lc-rs`. Turn off its default features, choose `runtime-tokio`, and take TLS
+from sqlx, as [stack.yaml](../stack.yaml) shows. Loco always brings `ring`, so a project that uses it needs
+a recorded exception.
+
 `aws-lc-rs` compiles C code, so the build needs a C compiler. The image in the template has one.
 
 ## Background Jobs

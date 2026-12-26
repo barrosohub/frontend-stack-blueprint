@@ -696,7 +696,7 @@ rust:
       current: "1.4.0"
       evaluated: "2026-12-25"
       install: "loco-rs@1"
-      note: "Review every minor, because they have changed the API. It brings chrono as an indirect dependency."
+      note: "Review every minor, because they have changed the API. It brings chrono and ring as indirect dependencies, so its database connections have no post-quantum key exchange, and deny.toml needs an exception for each."
     rmcp:
       role: "Official SDK for MCP servers"
       status: "optional"
@@ -805,7 +805,8 @@ rust:
       min: ">=2.0.0 <3.0.0"
       current: "2.0.4"
       evaluated: "2026-12-25"
-      install: "sea-orm@2"
+      install: "sea-orm@2 --no-default-features --features macros,runtime-tokio,sqlx-postgres,with-json,with-uuid"
+      note: "Take TLS from sqlx in the same project, with the feature tls-rustls-aws-lc-rs. The feature runtime-tokio-rustls means ring, and the default features bring chrono. The template's deny.toml rejects both."
     jiff:
       role: "Dates and time zones"
       status: "default"
