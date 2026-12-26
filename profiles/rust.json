@@ -124,5 +124,9 @@
     "rust:doctest",
     "rust:deny"
   ],
-  "references": ["stack/rust.md", "docs/adr/0009-rust-stack.md"]
+  "references": [
+    "stack/rust.md",
+    "docs/adr/0009-rust-stack.md",
+    "templates/rust-mcp.md"
+  ]
 }

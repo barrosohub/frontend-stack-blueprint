@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -18,6 +18,11 @@ Configurations for 4.0 to 4.3 stay valid, and the checker asks for nothing new.
 2. **Cloudflare compatibility date:** if you copied `wrangler.jsonc` from the Rust templates of 4.2 or
    4.3, change `compatibility_date` from `2026-12-24` to `2026-12-06`. The pinned Wrangler cannot start
    with the old one.
+3. **Queues and background jobs:** optional. Keep the queue that you have. The
+   [rules](../stack/messaging.md#rules) are worth a check in any project with background work: a job that
+   can run twice, a limit for retries, and an alert for the jobs that failed.
+4. **Checker command:** the `npx` command in older documents ran the newest code. Name a release in it,
+   as the [guide](agent-consumption.md) shows.
 
 ## Blueprint 4.2 → 4.3
 
@@ -58,7 +63,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project .`.
+   `npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

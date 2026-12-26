@@ -1,13 +1,22 @@
 ---
 title: "Roadmap"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.3.0 (2026-12-25)
+## Current: v4.4.0 (2026-12-25)
+
+- [x] **Queues and background jobs (`ADR-046`):** [a guide](../stack/messaging.md) that starts from the need, and tested templates for Cloudflare Queues and Workflows, [Rust](../templates/rust-jobs.md), and [TypeScript](../templates/postgres-jobs.md)
+- [x] **MCP server in Rust:** a tested [template](../templates/rust-mcp.md)
+- [x] **Cost and stack choice (`ADR-043`, `ADR-044`):** the lowest total cost as a criterion, and Rust first for new backends
+- [x] **Oxlint (`ADR-042`):** the default linter, with ESLint as the alternative
+- [x] **Security of the pipeline (`ADR-041`, `ADR-045`):** Betterleaks, SkillSpector, and Semgrep without CodeQL
+- [x] **Email providers (`ADR-040`):** Resend, Brevo, SMTP2GO, and Cloudflare Email Sending
+
+## Previous: v4.3.0 (2026-12-25)
 
 - [x] **React and Rust in one repository (`ADR-039`):** `apps/web` and `apps/api`, a committed OpenAPI contract, and generated Zod schemas, checked in CI
 - [x] **Conventional Commits:** required by a Git hook and in CI
@@ -97,14 +106,10 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v4.4.0 — Queues and Messaging
-
-- [ ] A guide that starts from the need: no queue, Cloudflare Queues, jobs in Postgres, a broker, or Kafka
-- [ ] One default for each need, Rust first and TypeScript for Workers and existing servers, with templates tested against the real service ([candidates](../docs/research/2026-12-messaging-and-queues.md))
-
 ### v4.5.0 — Vector Search
 
 - [ ] First, a rule for choosing a database: SQLite, D1, and Postgres for the application, and DuckDB for analysis only
+- [ ] In the same rule: a small graph lives in tables of that database, and apalis can keep jobs in SQLite
 - [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
 
 ### v4.6.0 — Python Stack

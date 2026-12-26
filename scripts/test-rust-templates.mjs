@@ -1,7 +1,8 @@
 // Builds the Rust project documented in templates/, runs the checker on it with
 // --run, and starts its image, so a template that does not work fails CI.
+// The jobs page extends the same project, and the MCP server is a second one.
 // Docker and DATABASE_URL are optional on a workstation and required in CI.
-import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -10,12 +11,24 @@ import {
   stack,
   template,
   writeDocumentedFiles,
+  writeFile,
 } from "./template-project.mjs";
 
-const project = mkdtempSync(resolve(tmpdir(), "blueprint-rust-"));
+const directory = mkdtempSync(resolve(tmpdir(), "blueprint-rust-"));
+let project = resolve(directory, "api");
 const { blueprint_version } = stack;
 const image = "blueprint-rust-template";
+const databaseUrl = process.env.DATABASE_URL;
 const documentation = [];
+const API_ONLY = [
+  "src/",
+  "tests/",
+  "worker/",
+  "Cargo.toml",
+  "Dockerfile",
+  ".dockerignore",
+  "wrangler.jsonc",
+];
 
 function run(command, args, options = {}) {
   console.log(`$ ${command} ${args.join(" ")}`);
@@ -33,9 +46,27 @@ function run(command, args, options = {}) {
   return result.stdout?.trim();
 }
 
-function writeFiles(name) {
+function writeFiles(name, options) {
   documentation.push(template(name));
-  writeDocumentedFiles(name, project);
+  writeDocumentedFiles(name, project, options);
+}
+
+function writeConfig(profiles) {
+  writeFile(
+    project,
+    "blueprint.config.json",
+    JSON.stringify({ blueprint_version, profiles }),
+  );
+}
+
+function addCrates(name) {
+  for (const [, args] of template(name).matchAll(/^ *cargo (add .+)$/gm)) {
+    run("cargo", args.split(" "));
+  }
+}
+
+function migrate(file) {
+  run("psql", [databaseUrl, "--set=ON_ERROR_STOP=1", `--file=${file}`]);
 }
 
 function available(name, ready) {
@@ -98,34 +129,51 @@ async function testImage() {
 
 function testPostgres() {
   writeFiles("rust-postgres");
-  for (const [, args] of documentation[1].matchAll(/^ *cargo (add .+)$/gm)) {
-    run("cargo", args.split(" "));
-  }
+  addCrates("rust-postgres");
   appendFileSync(
     resolve(project, "src/lib.rs"),
     "\npub mod db;\npub mod notes;\n",
   );
-  run("psql", [
-    process.env.DATABASE_URL,
-    "--set=ON_ERROR_STOP=1",
-    "--file=migrations/0001_notes.sql",
-  ]);
+  migrate("migrations/0001_notes.sql");
   run("cargo", ["fmt", "--all"]);
+  check();
+}
+
+function testJobs() {
+  writeFiles("rust-jobs");
+  addCrates("rust-jobs");
+  appendFileSync(resolve(project, "src/lib.rs"), "\npub mod receipts;\n");
+  migrate("migrations/0002_receipts.sql");
+  // In the environment, the variable would also reach the queries inside apalis.
+  writeFile(project, ".env", `DATABASE_URL=${databaseUrl}\n`);
+  delete process.env.DATABASE_URL;
+  run("cargo", ["fmt", "--all"]);
+  check();
+}
+
+function testMcpServer() {
+  project = resolve(directory, "mcp");
+  // The page reuses the policy of the API, without its code and its image.
+  writeFiles("rust-api", { skip: API_ONLY });
+  writeFiles("rust-mcp");
+  writeConfig(["rust"]);
+  run("cargo", ["generate-lockfile"]);
   check();
 }
 
 try {
   writeFiles("rust-api");
-  writeFileSync(
-    resolve(project, "blueprint.config.json"),
-    JSON.stringify({ blueprint_version, profiles: ["rust-api"] }),
-  );
+  writeConfig(["rust-api"]);
   run("cargo", ["test", "--test", "openapi"], { env: { UPDATE_OPENAPI: "1" } });
   check();
   const docker = spawnSync("docker", ["version"]).status === 0;
   if (available("Docker", docker)) await testImage();
-  if (available("DATABASE_URL", process.env.DATABASE_URL)) testPostgres();
+  if (available("DATABASE_URL", databaseUrl)) {
+    testPostgres();
+    testJobs();
+  }
+  testMcpServer();
   console.log("Rust templates OK.");
 } finally {
-  rmSync(project, { recursive: true, force: true });
+  rmSync(directory, { recursive: true, force: true });
 }

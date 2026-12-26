@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] — 2026-12-25
+
+Adds queues and background jobs, a cost criterion, and a rule for choosing a stack, and makes Oxlint the default linter. Configurations for 4.0 to 4.3 stay valid. See [Blueprint 4.3 → 4.4](guides/migration-paths.md#blueprint-43--44).
+
 ### Added
 
 - **Email providers:** Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options next to Resend, which stays the recommendation. The new [Email](stack/email.md) page compares them and has the rules for sending ([ADR-040](docs/adr/0014-email-providers.md)).
@@ -14,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cost criterion:** every new recommendation starts from the lowest total cost, beginning at zero, and states its free option, its limit, and the next price. The new [cost guide](guides/cost.md) has the steps and the free limits. It never fails an existing project ([ADR-043](docs/adr/0017-lowest-total-cost.md)).
 - **Which stack to use:** React for the web and [Rust first](rationale/why-rust-first.md) for the backend, with Python for work that depends on its ecosystem. Existing projects keep their stack, including Angular and Vue ([ADR-044](docs/adr/0018-choose-a-stack.md)). Python is still not supported, and now comes before AI agents in the [roadmap](backlog/ROADMAP.md#planned).
 - **Rust for free:** the hosting page explains [two ways without a paid plan](targets/cloudflare-containers.md#start-for-free), and the chrono exception that the `worker` crate needs.
-- **MCP servers in Rust:** the [Rust page](stack/rust.md#mcp-servers) lists `rmcp`, the official SDK, as an optional crate, with the features that do not bring chrono.
+- **Queues and background jobs:** a [guide](stack/messaging.md) that starts from the need, and one default for each: Cloudflare Queues, Cloudflare Workflows, or jobs in Postgres with apalis in Rust and pg-boss in an existing TypeScript server. CI tests the three templates, and for the job libraries it kills a worker in the middle of a job ([ADR-046](docs/adr/0020-queues-and-background-jobs.md)).
+- **MCP servers in Rust:** a [template](templates/rust-mcp.md) with `rmcp`, the official SDK, without the features that bring chrono. Its test talks to the real binary over stdio.
 - **Agent skills:** [Security](stack/security.md#third-party-agent-skills) says how to scan a third-party skill with SkillSpector before you install it, and agents have a rule for it ([ADR-045](docs/adr/0019-scan-agent-skills-and-code.md)).
 - **Semgrep:** the alternative for [code scanning](stack/security.md#code-scanning-without-codeql) on a private repository without CodeQL.
 
@@ -22,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Linter:** Oxlint is the default. The [template](templates/oxlint.config.md) uses a shared configuration, `stack-blueprint/oxlint`, which found the same problems as ESLint in our trial and ran about 7 times faster. ESLint stays approved with the same rules, and no project has to move ([ADR-042](docs/adr/0016-oxlint-default-linter.md)).
 - **TypeScript:** new projects install `typescript` 7 directly. Only projects on ESLint still need the [TypeScript 6 aliases](templates/tsconfig.json.md#typescript-6-api).
+- **Agent evaluations:** two new scenarios expect no profile: an existing Vue application, which must not get a migration to React, and a model training service in Python. No agent has answered them yet.
 - **`agent-contract.json`:** rules that a linter proves now say `linter` instead of `eslint` in `verified_by`.
 
 ### Fixed

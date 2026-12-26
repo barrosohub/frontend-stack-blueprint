@@ -1,6 +1,6 @@
 ---
 title: "ADR-045: Scan Agent Skills, and Semgrep Without CodeQL"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 3
 ---

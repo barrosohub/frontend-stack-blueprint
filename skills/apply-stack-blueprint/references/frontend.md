@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.4.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -105,6 +105,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 - The core profile applies to every consuming project and holds only language-neutral rules.
 - Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
 - When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
+- Add a queue only when the work cannot finish inside the request. On Cloudflare use Queues for one short step and Workflows for several steps or a wait; with Postgres on a server that is always on, use apalis in Rust, or pg-boss in an existing TypeScript server. Do not add a broker without a real case, and keep a queue that the project already has. Write each job so that it can run twice, limit its attempts and its time, send an identifier instead of the data, and alert on jobs that failed for the last time.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
 - Record temporary exceptions as waivers with an owner, reason, and expiry date, and permanent choices as decisions with an owner, reason, and date. Banned packages accept only waivers.
@@ -126,7 +127,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project <path>
+npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <path>
 ```
 
 Add `--run` to also execute the project's typecheck, lint, unit test, and build

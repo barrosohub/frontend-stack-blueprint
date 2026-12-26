@@ -1,6 +1,6 @@
 ---
 title: "Rust"
-version: "4.3.0"
+version: "4.4.0"
 updated: "2026-12-25"
 tier: 1
 ---
@@ -97,10 +97,17 @@ proved, never for input or I/O.
   deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["openidconnect", "oauth2"] }]
   ```
 
+## Background Jobs
+
+Read [Queues and Background Jobs](messaging.md) first. With Postgres and a server that is always on,
+use apalis and start from the [template](../templates/rust-jobs.md). On Cloudflare, use Queues, with a
+small Worker that calls the API.
+
 ## MCP Servers
 
 Use [rmcp](https://github.com/modelcontextprotocol/rust-sdk), the official SDK, without its default
-features. They bring chrono, which the template's `deny.toml` rejects. For a server over stdio:
+features. They bring chrono, which the template's `deny.toml` rejects. For a server over stdio, start from the
+[template](../templates/rust-mcp.md):
 
 ```toml
 rmcp = { version = "3.17.0", default-features = false, features = ["server", "macros", "transport-io"] }

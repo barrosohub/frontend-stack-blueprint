@@ -50,6 +50,9 @@ Choose the simplest storage primitive that matches the consistency model:
 
 ### 2. Queues & Workflows
 
+Choose with [Queues and Background Jobs](../stack/messaging.md), and start from the
+[template](../templates/cloudflare-queues.md).
+
 - **Queues — when to use:** Background jobs, webhook ingestion, R2/Stream event
   subscriptions, and decoupling slow work from user-facing HTTP latency.
 - **Workflows — when to use:** Durable multi-step execution with retries, sleep,

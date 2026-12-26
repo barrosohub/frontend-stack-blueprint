@@ -1,6 +1,6 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.3.0
+> Technology decisions, rules, and checks for coding agents. Version 4.4.0
 > (2026-12-25). It covers frontends in React, and backends and tools in Rust. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
@@ -32,6 +32,7 @@ page for the layer you are changing.
 - [Internationalization](stack/i18n.md)
 - [Icons](stack/icons.md)
 - [Managed Services (optional)](stack/managed-services.md)
+- [Queues and Background Jobs (optional)](stack/messaging.md)
 - [Observability](stack/observability.md)
 - [Production Reliability](stack/reliability.md)
 - [Rust](stack/rust.md)
@@ -68,6 +69,7 @@ page for the layer you are changing.
 
 - [Replace With Product Design System](templates/DESIGN.example.md)
 - [Template: Typed Fetch Boundary](templates/api-client.md)
+- [Template: Cloudflare Queues and Workflows](templates/cloudflare-queues.md)
 - [Template: cn() Utility](templates/cn-utility.md)
 - [Template: Dependabot Configuration](templates/dependabot.yml.md)
 - [Template: Typed Environment Contract](templates/env-contract.md)
@@ -78,9 +80,12 @@ page for the layer you are changing.
 - [Template: Oxlint Configuration](templates/oxlint.config.md)
 - [Template: Performance Budgets](templates/performance-budgets.md)
 - [Template: Playwright Configuration](templates/playwright.config.md)
+- [Template: Background Jobs in TypeScript](templates/postgres-jobs.md)
 - [Template: Project Structure](templates/project-structure.md)
 - [Template: React and Rust in One Repository](templates/react-rust.md)
 - [Template: Rust API](templates/rust-api.md)
+- [Template: Background Jobs in Rust](templates/rust-jobs.md)
+- [Template: MCP Server in Rust](templates/rust-mcp.md)
 - [Template: Rust with Postgres](templates/rust-postgres.md)
 - [Template: Security Review of Pull Requests](templates/security-review-ci.md)
 - [Template: Tailwind CSS v4](templates/tailwind.config.md)

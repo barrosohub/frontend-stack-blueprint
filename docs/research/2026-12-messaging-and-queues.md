@@ -9,26 +9,23 @@ tier: 3
 
 ## Decision and scope
 
-The blueprint will cover queues and messaging in version 4.4, before vector search and agents,
-because both need work that runs outside a request.
+The decision is in [ADR-046](../adr/0020-queues-and-background-jobs.md), and the choices are in
+[Queues and Background Jobs](../../stack/messaging.md). This page keeps the candidates that we looked
+at before the trials.
 
-Only Cloudflare Queues and Workflows are approved today, as
-[optional capabilities](../../targets/cloudflare-platform-capabilities.md#2-queues--workflows). The rest
-of this page is a proposal. We ran no benchmark or trial.
-
-Versions come from npm, PyPI, crates.io, and GitHub on 2026-12-25. Check them again when the work
-starts.
+Versions come from npm, PyPI, crates.io, and GitHub on 2026-12-25. We tried apalis, pg-boss, and
+Cloudflare Queues and Workflows. The others were not tried.
 
 ## Start from the need
 
-| Need                                                 | Proposed choice                                   |
-| ---------------------------------------------------- | ------------------------------------------------- |
-| Slow work that can finish inside the request         | No queue                                          |
-| Background jobs in an app on Cloudflare Workers      | Cloudflare Queues                                 |
-| Background jobs in an app that already has Postgres  | A job library on that Postgres                    |
-| Several steps with waits, retries, or human approval | Cloudflare Workflows; Temporal outside Cloudflare |
-| Messages between several services                    | A broker: NATS JetStream or RabbitMQ              |
-| Many consumers that replay a long history of events  | Kafka                                             |
+| Need                                                 | First proposal                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Slow work that can finish inside the request         | No queue                                                                              |
+| Background jobs in an app on Cloudflare Workers      | Cloudflare Queues                                                                     |
+| Background jobs in an app that already has Postgres  | A job library on that Postgres                                                        |
+| Several steps with waits, retries, or human approval | Cloudflare Workflows; Temporal outside Cloudflare, later replaced by "no default yet" |
+| Messages between several services                    | A broker: NATS JetStream or RabbitMQ                                                  |
+| Many consumers that replay a long history of events  | Kafka                                                                                 |
 
 Postgres comes before a broker for one reason: the job is saved in the same transaction as the data.
 With a separate broker, one can succeed while the other fails, and the project needs an outbox table
