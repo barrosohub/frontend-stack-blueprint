@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Email providers:** Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options next to Resend, which stays the recommendation. The new [Email](stack/email.md) page compares them and has the rules for sending ([ADR-040](docs/adr/0014-email-providers.md)).
 - **Secret scanning:** the CI templates run [Betterleaks](https://github.com/betterleaks/betterleaks), the successor of Gitleaks, on the code and the whole history, and [Security](stack/security.md#secrets-in-the-repository) says what to do when it finds a secret. This repository runs it too ([ADR-041](docs/adr/0015-secret-scanning.md)).
 
+### Changed
+
+- **Linter:** Oxlint is the default. The [template](templates/oxlint.config.md) uses a shared configuration, `stack-blueprint/oxlint`, which found the same problems as ESLint in our trial and ran about 7 times faster. ESLint stays approved with the same rules, and no project has to move ([ADR-042](docs/adr/0016-oxlint-default-linter.md)).
+- **TypeScript:** new projects install `typescript` 7 directly. Only projects on ESLint still need the [TypeScript 6 aliases](templates/tsconfig.json.md#typescript-6-api).
+- **`agent-contract.json`:** rules that a linter proves now say `linter` instead of `eslint` in `verified_by`.
+
 ## [4.3.0] — 2026-12-25
 
 Adds React and Rust in one repository, with one contract that CI checks on both sides. Configurations for 4.0 to 4.2 stay valid. See [Blueprint 4.2 → 4.3](guides/migration-paths.md#blueprint-42--43).

@@ -97,7 +97,7 @@ my-project/
 ├── tsconfig.json
 ├── vite.config.ts
 ├── vitest.config.ts
-├── eslint.config.js
+├── oxlint.config.ts
 ├── .prettierrc
 ├── package.json
 └── README.md

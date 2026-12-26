@@ -1,10 +1,15 @@
 // Builds a throwaway project from the documented templates and runs the
 // documented scripts, so a template that does not work fails CI.
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { availableParallelism, tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { writeFile, writeFrontend } from "./template-project.mjs";
+import {
+  block,
+  documentedPackages,
+  writeFile,
+  writeFrontend,
+} from "./template-project.mjs";
 
 const project = mkdtempSync(resolve(tmpdir(), "blueprint-templates-"));
 const write = (path, content) => writeFile(project, path, content);
@@ -23,7 +28,7 @@ function run(command, args) {
   });
 }
 
-// One check per two cores: tsc, ESLint, Vitest, and Vite are each CPU-bound.
+// One check per two cores: tsc, the linters, Vitest, and Vite are each CPU-bound.
 async function runAll(checks) {
   const results = [];
   const queue = [...checks];
@@ -137,25 +142,46 @@ describe("request", () => {
     "stack-blueprint/no-raw-client-env":
       "export const url: unknown = import.meta.env.VITE_API_BASE_URL;",
   };
-  for (const [index, code] of Object.values(rejected).entries()) {
-    write(`src/rejected/a/b/${index}.ts`, `${code}\n`);
-  }
+  const writeRejected = () => {
+    for (const [index, code] of Object.values(rejected).entries())
+      write(`src/rejected/a/b/${index}.ts`, `${code}\n`);
+  };
+  writeRejected();
+  // Oxlint writes "plugin(rule)", and ESLint writes "plugin/rule". Every rule must
+  // appear, in any order.
+  const everyRule = new RegExp(
+    Object.keys(rejected)
+      .map((name) => `(?=[\\s\\S]*${name.replace("/", "[/(]")})`)
+      .join(""),
+  );
   results.push(
     ...(await runAll([
       ["typecheck rejects", ["typecheck"], false, /TS2322/],
-      [
-        "lint rejects",
-        ["exec", "eslint", "src/rejected"],
-        false,
-        // Every rule must appear, in any order.
-        new RegExp(
-          Object.keys(rejected)
-            .map((name) => `(?=[\\s\\S]*${name})`)
-            .join(""),
-        ),
-      ],
+      ["lint rejects", ["exec", "oxlint", "src/rejected"], false, everyRule],
     ])),
   );
+
+  // The same project on ESLint, the approved alternative.
+  rmSync(resolve(project, "src/rejected"), { recursive: true });
+  rmSync(resolve(project, "src/broken.ts"));
+  write("eslint.config.js", block("eslint.config", "import js"));
+  const manifest = JSON.parse(readFileSync(resolve(project, "package.json")));
+  Object.assign(
+    manifest.devDependencies,
+    documentedPackages(["eslint.config"]),
+    {
+      "stack-blueprint": manifest.devDependencies["stack-blueprint"],
+    },
+  );
+  write("package.json", JSON.stringify(manifest));
+  const eslintInstall = await run("pnpm", ["install", "--no-frozen-lockfile"]);
+  if (eslintInstall.code !== 0) {
+    throw new Error(`ESLint install failed:\n${eslintInstall.output}`);
+  }
+  const eslint = ["exec", "eslint", ".", "--max-warnings=0"];
+  results.push(await expectResult("eslint", eslint, true));
+  writeRejected();
+  results.push(await expectResult("eslint rejects", eslint, false, everyRule));
 
   if (results.includes(false)) process.exitCode = 1;
   else

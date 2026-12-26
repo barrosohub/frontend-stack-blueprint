@@ -227,12 +227,22 @@
     "quality": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["husky", "lint_staged", "eslint", "prettier", "ci"],
+      "required": [
+        "husky",
+        "lint_staged",
+        "oxlint",
+        "eslint",
+        "prettier",
+        "ci"
+      ],
       "properties": {
         "husky": {
           "$ref": "#/$defs/packageSpec"
         },
         "lint_staged": {
+          "$ref": "#/$defs/packageSpec"
+        },
+        "oxlint": {
           "$ref": "#/$defs/packageSpec"
         },
         "eslint": {

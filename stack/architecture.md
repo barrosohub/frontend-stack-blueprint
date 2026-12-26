@@ -212,7 +212,7 @@ pnpm exec lint-staged
 // lint-staged config
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
     "*.{json,md,css}": ["prettier --write"],
   },
 }

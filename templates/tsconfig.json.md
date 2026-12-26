@@ -81,6 +81,7 @@ into application code.
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
+    "oxlint.config.ts",
     "e2e",
   ],
 }
@@ -89,14 +90,8 @@ into application code.
 ## Install
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" @types/node@^26.6.12
+pnpm add -D typescript@^7.0.2 @types/node@^26.6.12
 ```
-
-TypeScript 7 provides `tsc`. The `typescript` name resolves to the official
-TypeScript 6 compatibility package because `typescript-eslint` still needs the
-TypeScript 6 API and fails at startup on TypeScript 7. Remove the aliases and
-install `typescript@^7` directly once `typescript-eslint` lists TypeScript 7 in
-its peer range ([tracking issue](https://github.com/typescript-eslint/typescript-eslint/issues/13457)).
 
 ## Type-check command
 
@@ -116,3 +111,16 @@ Use `tsc -b`. The root `tsconfig.json` only holds project references, so
   included by `DOM`.
 - Keep the browser/runtime matrix authoritative. Change `target` and `lib` only
   when the product's compatibility policy requires it.
+
+## TypeScript 6 API
+
+Some tools still import the TypeScript 6 API and fail on TypeScript 7. The one in this blueprint is
+`typescript-eslint` ([tracking issue](https://github.com/typescript-eslint/typescript-eslint/issues/13457)),
+so a project on [ESLint](eslint.config.md) needs two aliases. `tsc` stays on TypeScript 7, and the
+`typescript` name resolves to the official compatibility package:
+
+```bash
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2"
+```
+
+A project on [Oxlint](oxlint.config.md) does not need them.

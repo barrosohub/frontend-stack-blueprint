@@ -49,6 +49,7 @@ the `rationale/` directory.
 | ADR-039 | React and Rust in one repository                                | 2026-12-25 | [0013-react-and-rust-in-one-repository.md](docs/adr/0013-react-and-rust-in-one-repository.md)                                               |
 | ADR-040 | Email providers: Resend, Brevo, SMTP2GO, and Cloudflare         | 2026-12-25 | [0014-email-providers.md](docs/adr/0014-email-providers.md)                                                                                 |
 | ADR-041 | Secret scanning with Betterleaks                                | 2026-12-25 | [0015-secret-scanning.md](docs/adr/0015-secret-scanning.md)                                                                                 |
+| ADR-042 | Oxlint as the default linter                                    | 2026-12-25 | [0016-oxlint-default-linter.md](docs/adr/0016-oxlint-default-linter.md)                                                                     |
 
 ## Principles
 

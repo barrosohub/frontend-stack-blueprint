@@ -132,17 +132,18 @@ rather than executable application boilerplate.
 
 - [ ] Re-evaluate Zustand against TanStack Store after v1 GA and migration evidence
 - [ ] Make React Compiler default only after compatibility and performance validation
-- [ ] Replace ESLint + Prettier with Biome only after rule-parity validation
+- [ ] Replace Oxlint + Prettier with Biome only after rule-parity validation
 - [ ] Add TanStack Start only for a proven full-stack use case
 - [ ] Replace date-fns with Temporal only after required browser support
-- [ ] Evaluate tsrs, Oxlint + Oxfmt (with Biome), Vite+, fate, and Void in the
+- [ ] Evaluate tsrs, Oxfmt (with Biome), Vite+, fate, and Void in the
       order and with the gates set by the
       [tooling and data evaluation protocol](../docs/research/2026-11-tooling-and-data-evaluation.md)
 
 ### 2027 Horizon
 
 - [ ] Adopt Vite 9 after GA, fixture migration, and plugin support (allow-list `server.fs` default)
-- [ ] Promote Oxfmt/Oxlint or Vite+ only after Oxfmt 1.0 and a recorded parity run
+- [x] Oxlint as the default linter, after a recorded parity run ([ADR-042](../docs/adr/0016-oxlint-default-linter.md))
+- [ ] Promote Oxfmt or Vite+ only after Oxfmt 1.0 and a recorded parity run
 - [ ] Move TypeScript to 7.1 and tsrs to stable when both are GA
 - [ ] Keep Node.js 26 LTS as default until Node.js 27 enters Active LTS (expected October 2027)
 - [ ] Track criteria in [under-evaluation](under-evaluation.md#2027-horizon)

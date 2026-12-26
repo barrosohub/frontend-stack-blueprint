@@ -7,6 +7,9 @@ tier: 2
 
 # eslint.config.js Template
 
+[Oxlint](oxlint.config.md) is the default linter. ESLint stays approved, without an exception, for a
+project that already uses it or needs a plugin that Oxlint cannot run.
+
 ```bash
 pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.3.0"
 ```
@@ -57,7 +60,7 @@ export default defineConfig(
 
 ## Key Points
 
-- Needs the TypeScript 6 API under the `typescript` name; see [the TypeScript template](tsconfig.json.md#install). Without the alias, ESLint fails at startup on TypeScript 7
+- Needs the TypeScript 6 API under the `typescript` name; see [the TypeScript template](tsconfig.json.md#typescript-6-api). Without the alias, ESLint fails at startup on TypeScript 7
 - Uses ESLint 10 flat config (`eslint.config.js`) with `defineConfig` from `"eslint/config"` (replaces deprecated `tseslint.config()`)
 - Enables `typescript-eslint` type-aware `strictTypeChecked` and `stylisticTypeChecked`
 - React Hooks 7.1 and React Refresh 0.5 recommended Vite rules
