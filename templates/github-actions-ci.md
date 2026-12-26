@@ -94,7 +94,26 @@ jobs:
 
       - name: Reject vulnerable dependency changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout with the whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Reject secrets in the code and its history
+        run: >-
+          docker run --rm --network none --volume "$PWD:/repo:ro"
+          ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3
+          git /repo --redact
 ```
+
+When the secret scan finds something, follow [Secrets in the repository](../stack/security.md#secrets-in-the-repository).
 
 Expected `package.json` scripts:
 

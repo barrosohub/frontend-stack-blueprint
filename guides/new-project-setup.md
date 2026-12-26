@@ -231,7 +231,7 @@ malformed-payload scenarios.
 - Start from [templates/github-actions-ci.md](../templates/github-actions-ci.md)
 - Add [templates/dependabot.yml.md](../templates/dependabot.yml.md)
 - Protect the default branch with applicable required checks
-- Enable Dependabot, Dependency Review, CodeQL, and secret scanning where available
+- Keep the Betterleaks job of the template, and enable Dependabot, Dependency Review, CodeQL, and GitHub secret scanning where available
 - Pin Actions to verified full commit SHAs with minimum permissions
 - Complete [templates/performance-budgets.md](../templates/performance-budgets.md)
 - Document browser support using [targets/browser.md](../targets/browser.md)
