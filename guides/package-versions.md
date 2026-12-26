@@ -195,7 +195,7 @@ gates and security/runtime boundaries.
 See [Managed Services](../stack/managed-services.md) and
 [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md):
 
-- **Portable GA:** Neon Postgres, Cloudflare R2, Cloudflare Turnstile, Cloudflare Images & Stream, Cloudflare AI Gateway, Cloudflare Web Analytics, Resend
+- **Portable GA:** Neon Postgres, Cloudflare R2, Cloudflare Turnstile, Cloudflare Images & Stream, Cloudflare AI Gateway, Cloudflare Web Analytics, Resend, Brevo, SMTP2GO
 - **Cloudflare Workers GA:** Cloudflare D1, Cloudflare KV (incl. KV Instant), Cloudflare Hyperdrive (Neon ↔ Workers), Durable Objects (SQLite), Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers & Sandboxes
 
 ## Updating Versions
