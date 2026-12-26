@@ -2,6 +2,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
+import { anchors, links, parse } from "./lib/markdown.mjs";
 import { documentedVersions, versionDrift } from "./lib/version-drift.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -383,8 +384,15 @@ for (const path of [
   }
 }
 
-const linkPattern = /\[[^\]]*\]\(([^)]+)\)/g;
 const checkedExtensions = new Set([".md", ".mdc"]);
+const anchorsOf = new Map();
+
+function hasAnchor(file, anchor) {
+  if (!anchorsOf.has(file)) {
+    anchorsOf.set(file, anchors(parse(readFileSync(file, "utf8"))));
+  }
+  return anchorsOf.get(file).has(anchor);
+}
 
 for (const absolutePath of walk(root)) {
   const metadata = lstatSync(absolutePath);
@@ -409,20 +417,24 @@ for (const absolutePath of walk(root)) {
       `${path}: github:barrosohub/stack-blueprint needs #v${version}`,
     );
   }
-  for (const match of source.matchAll(linkPattern)) {
-    const target = match[1].trim().replace(/^<|>$/g, "");
-    if (/^(?:https?:|mailto:|#)/i.test(target)) continue;
+  for (const target of links(parse(source))) {
+    if (/^(?:https?:|mailto:)/i.test(target)) continue;
 
-    const filePart = decodeURIComponent(
-      target.split("#", 1)[0].split("?", 1)[0],
-    );
-    if (!filePart) continue;
-
-    const resolved = resolve(dirname(absolutePath), filePart);
-    if (!existsSync(resolved)) {
-      failures.push(
-        `${absolutePath.slice(root.length + 1)}: broken link ${target}`,
-      );
+    let address = target;
+    try {
+      address = decodeURIComponent(target);
+    } catch {
+      // A "%" that is not a code: look for the name as it is.
+    }
+    const [filePart, anchor] = address.split("#");
+    const resolved = filePart
+      ? resolve(dirname(absolutePath), filePart.split("?", 1)[0])
+      : absolutePath;
+    if (
+      !existsSync(resolved) ||
+      (anchor && resolved.endsWith(".md") && !hasAnchor(resolved, anchor))
+    ) {
+      failures.push(`${path}: broken link ${target}`);
     }
   }
 }

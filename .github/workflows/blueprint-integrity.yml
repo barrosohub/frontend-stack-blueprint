@@ -2,6 +2,7 @@ name: Blueprint integrity
 
 on:
   pull_request:
+  workflow_call: # weekly.yml
   workflow_dispatch:
 
 concurrency:

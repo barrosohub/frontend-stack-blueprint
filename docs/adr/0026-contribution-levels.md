@@ -55,7 +55,11 @@ The rules did not help, and some of them disagreed:
 
 - A change of level 3 or 4 takes longer, and costs one more session of an agent or the time of a person.
 - The review needs somebody who did not write the change. With one maintainer, that is often an agent.
-- CI does not check the levels yet. That is the next change.
+- CI checks the form of a pull request: the checklist, the review, what was not verified, and the lowest level
+  that the changed files allow. It cannot tell if an answer is true, and it only warns when a person has to
+  judge the level. A pull request can also change the checker, so the approval of the owner stays necessary.
+- The templates are tested every week, and one issue lists what stopped working. GitHub turns the schedule off
+  after 60 days without activity in the repository.
 - The private form works only after the owner turns it on in the settings of the repository.
 - "Production-proven" is now a question, and not a rule: who runs it in production. Some approved crates are
   below 1.0. Pages that name training data as a reason keep it, because they record a past decision.

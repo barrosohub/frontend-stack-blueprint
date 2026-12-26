@@ -47,3 +47,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
+
+      # In this job because the protection of `main` asks for it.
+      - name: Check the text of the pull request
+        run: node scripts/check-pull-request.mjs
