@@ -32,7 +32,8 @@ Every maintained production repository MUST:
 3. Enable the dependency graph, Dependabot alerts and scheduled version updates.
 4. Run Dependency Review on pull requests that change dependencies.
 5. Enable CodeQL or an equivalent code-scanning gate for the repository's threat model.
-6. Enable secret scanning and push protection where the GitHub plan supports them.
+6. Run [Gitleaks](https://github.com/gitleaks/gitleaks) in CI on the code and the whole history, and
+   enable GitHub secret scanning and push protection where the plan supports them.
 7. Pin GitHub Actions to verified full commit SHAs and grant minimum job permissions.
 8. Review install scripts, newly added maintainers, transitive growth, licenses, and
    native binaries for high-impact dependencies.
@@ -43,6 +44,27 @@ Start scheduled updates from
 
 Automated update pull requests MUST pass the same tests as human-authored changes.
 Do not auto-merge major upgrades or security-sensitive runtime packages without review.
+
+### Secrets in the Repository
+
+The [CI template](../templates/github-actions-ci.md) has the Gitleaks job. It runs the official image
+instead of `gitleaks-action`, which has its own license and needs a key in organizations.
+
+To check before a push, run the same image in the project:
+
+```sh
+docker run --rm --network none --volume "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+```
+
+When it finds a secret:
+
+1. **Replace the secret at its provider first.** Anyone with a copy of the repository may have it, and
+   deleting it from the code does not remove it from the history.
+2. Move the new value to the secret store of the host.
+3. Add the fingerprint from the report to `.gitleaksignore`, with a comment that says when the secret
+   was replaced. Do the same for a false positive, and never ignore a whole folder.
+
+Always use `--redact`, so the report does not write the secret to the CI log.
 
 ## Browser Security Baseline
 

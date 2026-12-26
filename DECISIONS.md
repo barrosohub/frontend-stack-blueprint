@@ -47,6 +47,7 @@ the `rationale/` directory.
 | ADR-037 | AGENTS.md as the only root entry point                          | 2026-12-25 | [0011-agents-md-only.md](docs/adr/0011-agents-md-only.md)                                                                                   |
 | ADR-038 | Python stack foundation: Astral tooling and FastAPI             | 2026-12-25 | [0012-python-stack-foundation.md](docs/adr/0012-python-stack-foundation.md)                                                                 |
 | ADR-039 | React and Rust in one repository                                | 2026-12-25 | [0013-react-and-rust-in-one-repository.md](docs/adr/0013-react-and-rust-in-one-repository.md)                                               |
+| ADR-041 | Secret scanning with Gitleaks                                   | 2026-12-25 | [0015-secret-scanning.md](docs/adr/0015-secret-scanning.md)                                                                                 |
 
 ## Principles
 

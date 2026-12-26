@@ -159,6 +159,7 @@ const requiredFiles = [
   "docs/adr/0011-agents-md-only.md",
   "docs/adr/0012-python-stack-foundation.md",
   "docs/adr/0013-react-and-rust-in-one-repository.md",
+  "docs/adr/0015-secret-scanning.md",
   "templates/react-rust.md",
   "docs/research/2026-12-vite-ecosystem-and-2027-horizon.md",
 ];

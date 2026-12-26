@@ -170,7 +170,7 @@ security:
     validation: "Zod in src/config/env.ts"
     note: "All VITE_* values are client-visible and must never contain secrets."
   supply_chain:
-    requirements: "single lockfile, frozen CI install, Dependabot, Dependency Review, CodeQL, secret scanning, minimum permissions, Actions pinned to full commit SHAs"
+    requirements: "single lockfile, frozen CI install, Dependabot, Dependency Review, CodeQL, Gitleaks in CI, GitHub secret scanning where available, minimum permissions, Actions pinned to full commit SHAs"
   review_skill:
     name: "security-audit"
     source: "cloudflare/security-audit-skill"
