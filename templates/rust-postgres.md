@@ -1,6 +1,6 @@
 ---
 title: "Template: Rust with Postgres"
-version: "4.4.1"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -37,6 +37,17 @@ The connection uses `aws-lc-rs` for TLS, which offers the
 [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange). The shorter
 feature, `tls-rustls`, means `ring`, which does not.
 
+## The address of the database
+
+Outside your own computer, the address ends with `?sslmode=verify-full`, and the API does not start without it.
+Without the parameter, sqlx sends the password and the data as plain text to a server that offers no TLS. With
+`require`, it accepts any certificate, so another server can pretend to be the database.
+
+- **Neon** and other services with a public certificate need nothing else.
+- **A server with your own certificate authority:** add `&sslrootcert=/path/to/ca.pem`.
+- **A private network without TLS,** such as the containers of one machine: add the host to `PRIVATE_HOSTS` in
+  `src/db.rs`, and record why. Whoever can read that network can read the data.
+
 In CI, start a Postgres service, set `DATABASE_URL`, run `cargo sqlx migrate run` before
 clippy, and add `cargo sqlx prepare --check` so that a stale `.sqlx` fails.
 
@@ -55,6 +66,7 @@ migration lock does not work through a transaction pooler.
 create table notes (
     id bigint generated always as identity primary key,
     text text not null check (char_length(text) between 1 and 500),
+    idempotency_key text unique,
     created_at timestamptz not null default now()
 );
 ```
@@ -75,15 +87,35 @@ fn main() {
 
 use std::time::Duration;
 
-use anyhow::Context;
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use anyhow::{Context, ensure};
+use sqlx::{
+    PgPool,
+    postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
+};
+
+const LOCAL_HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "::1"];
+/// Hosts of a private network without TLS. Record the reason for each one.
+const PRIVATE_HOSTS: &[&str] = &[];
+
+/// Refuses a connection that somebody on the way could read or answer.
+fn read_options(url: &str) -> anyhow::Result<PgConnectOptions> {
+    let options: PgConnectOptions = url.parse().context("read DATABASE_URL")?;
+    let host = options.get_host();
+    let trusted =
+        host.starts_with('/') || LOCAL_HOSTS.contains(&host) || PRIVATE_HOSTS.contains(&host);
+    ensure!(
+        trusted || matches!(options.get_ssl_mode(), PgSslMode::VerifyFull),
+        "add sslmode=verify-full to DATABASE_URL"
+    );
+    Ok(options)
+}
 
 pub async fn connect(url: &str) -> anyhow::Result<PgPool> {
     let pool = PgPoolOptions::new()
         // Every instance has its own pool; keep the sum below the database limit.
         .max_connections(5)
         .acquire_timeout(Duration::from_secs(3))
-        .connect(url)
+        .connect_with(read_options(url)?)
         .await
         .context("connect to Postgres")?;
     // sqlx takes a lock, so instances that start together do not collide.
@@ -104,7 +136,7 @@ use anyhow::Context;
 use axum::{
     Json,
     extract::{Path, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
 };
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -133,36 +165,81 @@ pub struct Note {
     pub created_at: Timestamp,
 }
 
+// sqlx has no jiff support of its own, so the row uses the jiff-sqlx type.
+struct Row {
+    id: i64,
+    text: String,
+    created_at: jiff_sqlx::Timestamp,
+}
+
+impl From<Row> for Note {
+    fn from(row: Row) -> Self {
+        Self {
+            id: row.id,
+            text: row.text,
+            created_at: row.created_at.to_jiff(),
+        }
+    }
+}
+
+/// The same key in every attempt of one request, so that a repetition saves nothing.
+fn idempotency_key(headers: &HeaderMap) -> Result<Option<&str>, ApiError> {
+    let Some(key) = headers.get("idempotency-key") else {
+        return Ok(None);
+    };
+    match key.to_str() {
+        Ok(key) if (1..=100).contains(&key.len()) => Ok(Some(key)),
+        _ => Err(ApiError::Invalid("Idempotency-Key is not valid")),
+    }
+}
+
 /// Create a note.
 #[utoipa::path(
     post,
     path = "/notes",
+    params(("Idempotency-Key" = Option<String>, Header)),
     request_body = NewNote,
     responses((status = 201, body = Note), (status = 422, body = ErrorBody)),
 )]
 async fn create_note(
     State(pool): State<PgPool>,
+    headers: HeaderMap,
     Json(input): Json<NewNote>,
 ) -> Result<(StatusCode, Json<Note>), ApiError> {
     let text = input.text.trim();
     if text.is_empty() || text.chars().count() > 500 {
         return Err(ApiError::Invalid("text must have 1 to 500 characters"));
     }
-    // sqlx has no jiff support of its own, so the query names the jiff-sqlx type.
-    let row = sqlx::query!(
-        r#"insert into notes (text) values ($1)
+    let key = idempotency_key(&headers)?;
+    // The key and the note are one row, so they are saved together. When two equal requests
+    // arrive at the same time, the second one waits here for the first.
+    let new = sqlx::query_as!(
+        Row,
+        r#"insert into notes (text, idempotency_key) values ($1, $2)
+           on conflict (idempotency_key) do nothing
            returning id, text, created_at as "created_at: jiff_sqlx::Timestamp""#,
         text,
+        key,
     )
-    .fetch_one(&pool)
+    .fetch_optional(&pool)
     .await
     .context("insert note")?;
-    let note = Note {
-        id: row.id,
-        text: row.text,
-        created_at: row.created_at.to_jiff(),
+    let row = match new {
+        Some(row) => row,
+        None => sqlx::query_as!(
+            Row,
+            r#"select id, text, created_at as "created_at: jiff_sqlx::Timestamp"
+               from notes where idempotency_key = $1"#,
+            key,
+        )
+        .fetch_one(&pool)
+        .await
+        .context("select the note of a repeated request")?,
     };
-    Ok((StatusCode::CREATED, Json(note)))
+    if row.text != text {
+        return Err(ApiError::Invalid("Idempotency-Key was used for other data"));
+    }
+    Ok((StatusCode::CREATED, Json(row.into())))
 }
 
 /// Read a note.
@@ -176,7 +253,8 @@ async fn read_note(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<Json<Note>, ApiError> {
-    let row = sqlx::query!(
+    let row = sqlx::query_as!(
+        Row,
         r#"select id, text, created_at as "created_at: jiff_sqlx::Timestamp"
            from notes where id = $1"#,
         id,
@@ -185,13 +263,14 @@ async fn read_note(
     .await
     .context("select note")?
     .ok_or(ApiError::NotFound("note"))?;
-    Ok(Json(Note {
-        id: row.id,
-        text: row.text,
-        created_at: row.created_at.to_jiff(),
-    }))
+    Ok(Json(row.into()))
 }
 ```
+
+A client that gets no answer sends the request again. With the same `Idempotency-Key`, it gets the note that the
+first request saved, and there is no second note. The jobs in
+[Cloudflare Queues](cloudflare-queues.md) send this header. When the API has users, make the key unique for each
+one, `unique (user_id, idempotency_key)`: otherwise a person could read the note of another one with a guessed key.
 
 ## Changes
 
@@ -260,6 +339,24 @@ These tests do not use the database, so their pool never connects.
 
 ## Tests
 
+### `tests/db.rs`
+
+```rust
+#[tokio::test]
+async fn a_remote_database_needs_a_verified_certificate() {
+    for parameters in [
+        "",
+        "?sslmode=prefer",
+        "?sslmode=require",
+        "?sslmode=verify-ca",
+    ] {
+        let url = format!("postgres://user:postgres@db.example.com/app{parameters}");
+        let error = api::db::connect(&url).await.unwrap_err();
+        assert!(error.to_string().contains("sslmode=verify-full"), "{error}");
+    }
+}
+```
+
 ### `tests/notes.rs`
 
 ```rust
@@ -299,6 +396,35 @@ async fn reads_back_a_created_note(pool: PgPool) {
     assert_eq!(send(&app, request).await, (StatusCode::OK, created));
 }
 
+fn create_with_key(text: &str, key: &str) -> Request<Body> {
+    let mut request = create(text);
+    let key = key.parse().unwrap();
+    request.headers_mut().insert("idempotency-key", key);
+    request
+}
+
+#[sqlx::test]
+async fn a_repeated_request_saves_one_note(pool: PgPool) {
+    let app = api::app(pool.clone());
+    let (first, second) = tokio::join!(
+        send(&app, create_with_key("hello", "a")),
+        send(&app, create_with_key("hello", "a")),
+    );
+    assert_eq!(first.0, StatusCode::CREATED);
+    assert_eq!(first, second);
+
+    let (status, _) = send(&app, create_with_key("other", "a")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = send(&app, create_with_key("hello", "")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    let notes: i64 = sqlx::query_scalar("select count(*) from notes")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(notes, 1);
+}
+
 #[sqlx::test]
 async fn rejects_an_empty_note(pool: PgPool) {
     let (status, body) = send(&api::app(pool), create("  ")).await;
@@ -312,5 +438,108 @@ async fn unknown_note_is_not_found(pool: PgPool) {
     let (status, body) = send(&api::app(pool), request).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["code"], "not_found");
+}
+```
+
+## A small graph
+
+Links between rows are two columns in a table, and a recursive query follows them.
+[Choose a Database](../stack/databases.md#graphs) says when this is not enough. Skip this part when the project does not
+need it.
+
+### `migrations/0003_note_links.sql`
+
+```sql
+-- A small graph: each row is a link from one note to another.
+create table note_links (
+    source_id bigint not null references notes (id) on delete cascade,
+    target_id bigint not null references notes (id) on delete cascade,
+    primary key (source_id, target_id)
+);
+
+create index note_links_target on note_links (target_id);
+```
+
+### Change `src/lib.rs`
+
+```diff
+ pub mod error;
++pub mod links;
+```
+
+### `src/links.rs`
+
+```rust
+//! A small graph in the tables of the application: which notes lead to which.
+
+use anyhow::Context;
+use sqlx::PgPool;
+
+/// Links one note to another. Repeating it changes nothing.
+pub async fn link(pool: &PgPool, source_id: i64, target_id: i64) -> anyhow::Result<()> {
+    sqlx::query!(
+        "insert into note_links (source_id, target_id) values ($1, $2) on conflict do nothing",
+        source_id,
+        target_id,
+    )
+    .execute(pool)
+    .await
+    .context("insert link")?;
+    Ok(())
+}
+
+/// The notes that `start` leads to in at most `steps` links, the closest first.
+pub async fn reachable(pool: &PgPool, start: i64, steps: i64) -> anyhow::Result<Vec<i64>> {
+    // `union` drops repeated rows, and the limit of steps ends a cycle.
+    sqlx::query_scalar!(
+        r#"with recursive reached (id, step) as (
+               select $1::bigint, 0::bigint
+               union
+               select note_links.target_id, reached.step + 1
+               from reached
+               join note_links on note_links.source_id = reached.id
+               where reached.step < $2
+           )
+           select id as "id!" from reached
+           where id <> $1
+           group by id
+           order by min(step), id"#,
+        start,
+        steps,
+    )
+    .fetch_all(pool)
+    .await
+    .context("walk links")
+}
+```
+
+### `tests/links.rs`
+
+```rust
+use api::links::{link, reachable};
+use sqlx::PgPool;
+
+#[sqlx::test]
+async fn follows_links_up_to_the_limit(pool: PgPool) {
+    for id in 1..=4_i64 {
+        sqlx::query("insert into notes (id, text) overriding system value values ($1, 'note')")
+            .bind(id)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    // 1 -> 2 -> 3 -> 4, and 3 goes back to 1.
+    for (source, target) in [(1, 2), (2, 3), (3, 4), (3, 1), (3, 1)] {
+        link(&pool, source, target).await.unwrap();
+    }
+    assert_eq!(reachable(&pool, 1, 1).await.unwrap(), [2]);
+    assert_eq!(reachable(&pool, 1, 2).await.unwrap(), [2, 3]);
+    assert_eq!(reachable(&pool, 1, 50).await.unwrap(), [2, 3, 4]);
+    assert_eq!(reachable(&pool, 4, 50).await.unwrap(), Vec::<i64>::new());
+}
+
+#[sqlx::test]
+async fn rejects_a_link_to_a_note_that_does_not_exist(pool: PgPool) {
+    assert!(link(&pool, 1, 2).await.is_err());
 }
 ```

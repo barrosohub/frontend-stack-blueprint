@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img alt="Version 4.5.0" src="https://img.shields.io/badge/version-4.5.0-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="CHANGELOG.md"><img alt="Version 4.5.1" src="https://img.shields.io/badge/version-4.5.1-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="#the-stacks"><img alt="Stacks: React and Rust" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
@@ -78,7 +78,7 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 
 ```json
 {
-  "blueprint_version": "4.5.0",
+  "blueprint_version": "4.5.1",
   "profiles": ["browser-app", "production-service"]
 }
 ```
@@ -90,7 +90,7 @@ For a Rust API, use `"profiles": ["rust-api"]`.
 You need Node.js, but no clone. npm 12 needs `--allow-git=root`, and older versions accept it:
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.1 check --project .
 ```
 
 This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:

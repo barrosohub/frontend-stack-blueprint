@@ -1,7 +1,8 @@
 // Builds the Rust project documented in templates/, runs the checker on it with
 // --run, and starts its image, so a template that does not work fails CI.
 // Each part is one project: "api" adds Postgres, jobs, and vector search, "sqlite"
-// adds SQLite and its jobs, and "mcp" is a tool. Name parts to run only those.
+// adds SQLite and its jobs, "mcp" is a tool, and "optional" compiles the crates that
+// stack/rust.md documents without a template. Name parts to run only those.
 // Docker, DATABASE_URL, and QDRANT_URL are optional on a workstation and required in CI.
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
@@ -158,6 +159,7 @@ async function testImage() {
 function testPostgres() {
   addPage("rust-postgres");
   migrate("migrations/0001_notes.sql");
+  migrate("migrations/0003_note_links.sql");
   updateContract();
   check();
 }
@@ -266,7 +268,73 @@ function testMcpServer() {
   check();
 }
 
-const parts = { api: testApi, sqlite: testSqlite, mcp: testMcpServer };
+// The HTTP client for openidconnect, its exceptions in deny.toml, and SeaORM.
+function testOptionalCrates() {
+  const page = readFileSync(resolve(root, "stack/rust.md"), "utf8");
+  // The page shows this code inside a list, so every line has two more spaces.
+  const documented = (language, start) => {
+    for (const [, code] of page.matchAll(
+      new RegExp(`^  \`\`\`${language}\\n([\\s\\S]*?)^  \`\`\`$`, "gm"),
+    )) {
+      const text = code.replace(/^ {2}/gm, "");
+      if (text.startsWith(start)) return text;
+    }
+    throw new Error(`stack/rust.md: no ${language} block with ${start}`);
+  };
+  project = resolve(directory, "optional");
+  writeDocumentedFiles("rust-api", project);
+
+  // A project with SeaORM needs no exception.
+  addCrates("rust-postgres");
+  const { install } = stack.rust.crates["sea-orm"];
+  run("cargo", ["add", ...install.split(" ")]);
+  run("cargo", ["deny", "check"]);
+
+  for (const line of documented("sh", "cargo add openidconnect")
+    .trim()
+    .split("\n"))
+    run("cargo", line.split(" ").slice(1));
+  const file = resolve(project, "deny.toml");
+  const [, ignore, bans] = documented("toml", "[advisories]").match(
+    /^\[advisories\]\n([\s\S]*?)\n\[bans\]\n([\s\S]*)$/,
+  );
+  const policy = readFileSync(file, "utf8")
+    .replace("[advisories]\n", () => `[advisories]\n${ignore}`)
+    .replace(/^deny = \[\n[\s\S]*?^\]\n/m, () => bans);
+  writeFile(project, "deny.toml", policy);
+  run("cargo", ["deny", "check"]);
+
+  writeFile(
+    project,
+    "src/login_client.rs",
+    `${documented("rust", "use openidconnect")}
+pub async fn discover(
+    client: Client,
+    issuer: openidconnect::IssuerUrl,
+) -> anyhow::Result<openidconnect::core::CoreProviderMetadata> {
+    let http = &move |request| send(client.clone(), request);
+    Ok(openidconnect::core::CoreProviderMetadata::discover_async(issuer, http).await?)
+}
+`,
+  );
+  const library = readFileSync(resolve(project, "src/lib.rs"), "utf8");
+  writeFile(
+    project,
+    "src/lib.rs",
+    library.replace(
+      "pub mod error;\n",
+      "pub mod error;\npub mod login_client;\n",
+    ),
+  );
+  run("cargo", ["clippy", "--all-targets", "--", "--deny", "warnings"]);
+}
+
+const parts = {
+  api: testApi,
+  sqlite: testSqlite,
+  mcp: testMcpServer,
+  optional: testOptionalCrates,
+};
 const names = process.argv.slice(2);
 const unknown = names.filter((name) => !(name in parts));
 if (unknown.length > 0) {

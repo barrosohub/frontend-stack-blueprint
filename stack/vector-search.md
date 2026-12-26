@@ -1,6 +1,6 @@
 ---
 title: "Vector Search (optional)"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -62,10 +62,11 @@ The embedding model has its own price, for every text and every question.
 1. **Filter by customer in the query,** never after it. A test must prove that one customer does not find
    the texts of another.
 2. **Start without a vector index.** The database compares the question with every text of the customer,
-   which is exact. Add an index when your largest customer misses the target time.
-3. **With an index and a filter, ask for a complete answer.** In pgvector 0.8, the index finds the closest
-   rows first and applies the filter later, so 10 results can become 3. The template sets
-   `hnsw.iterative_scan`, and has a test for it. In 1.0 this is the default.
+   which is exact. When a large customer misses the target time, create
+   [an index for that customer only](../templates/rust-vector-search.md#add-an-index-for-a-large-tenant).
+3. **Do not share one index between customers.** It finds the closest rows of everybody first, and applies the filter
+   later. In pgvector 0.8, 10 results can become 3. With `hnsw.iterative_scan`, the default in 1.0, the answer has 10
+   rows again, but many are the wrong ones, above all for small customers.
 4. **Measure recall with your own texts and filters** before and after each change. Compare with the exact
    search.
 5. **One column holds the embeddings of one model.** Another model needs a new column and new embeddings
@@ -98,7 +99,19 @@ One machine with random vectors, on 2026-12-25. It shows the order of size, and 
 | pgvector, no vector index, one customer only |   100% |            0 of 60 |      1.1 ms |
 | Qdrant 1.21                                  |   100% |            0 of 60 |      1.8 ms |
 
-Random vectors are harder to search than real texts, so expect other numbers.
+**One index for all customers, or one for the large customer.** 100,000 vectors of 64 numbers, 10 results, 30 searches,
+on 2026-12-26. Every answer had 10 rows:
+
+| Search in pgvector 0.8.7                              | Large customer, 50,000 texts | Small customer, 2,000 texts |
+| ----------------------------------------------------- | ---------------------------: | --------------------------: |
+| No vector index                                       |                100%, 18.9 ms |                100%, 1.6 ms |
+| One index for all                                     |                  37%, 1.6 ms |                49%, 20.5 ms |
+| One index for all, `hnsw.ef_search` 200               |                  79%, 5.4 ms |                64%, 20.4 ms |
+| An index for the large customer                       |                  52%, 1.3 ms |                100%, 1.6 ms |
+| An index for the large customer, `hnsw.ef_search` 200 |                  93%, 4.3 ms |                100%, 1.6 ms |
+
+pgvector 1.0.0 had almost the same recall. Random vectors are harder to search than real texts, so expect other numbers.
+The [script](../docs/research/scripts/vector-index-by-customer.sql) creates the data and the table.
 
 ## Not chosen
 

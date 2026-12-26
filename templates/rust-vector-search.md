@@ -1,6 +1,6 @@
 ---
 title: "Template: Vector Search in Rust with Postgres"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -26,25 +26,30 @@ this page against pgvector 0.8.7, the version that Neon offers.
 The template has no vector index on purpose. It compares the question with every passage of one tenant,
 which is exact, and fast while a tenant has few thousand passages.
 
-## Add an index later
+## Add an index for a large tenant
 
-Do this when the search of your largest tenant misses its target time. First run it by hand in production,
-so that writes continue while the index is built:
+Do this when the search of one tenant misses its target time. Give that tenant an index of its own. Run it by hand
+in production, so that writes continue while Postgres builds it:
 
 ```sql
-create index concurrently passages_embedding on passages
-using hnsw (embedding halfvec_cosine_ops);
+create index concurrently passages_embedding_42 on passages
+using hnsw (embedding halfvec_cosine_ops) where tenant_id = 42;
 ```
 
-Then add a migration with the same statement, but with `create index if not exists` in place of
-`create index concurrently`. It creates the index in the other databases.
+The code does not change, and the other tenants keep their exact answers. Write down which tenants have an index,
+because no migration creates it. When the command fails, drop the invalid index that stays behind.
 
-Do not put `concurrently` in a migration. When two instances start together, one waits for the lock of the
-migrations, the index waits for that one, and Postgres stops the index with "deadlock detected". An invalid
-index stays behind.
+**Do not create one index for all tenants.** Postgres also uses it for the small ones, and their answers become
+wrong and slower. Nothing shows it, because an answer still has all its rows.
+[What we measured](../stack/vector-search.md#what-we-measured) has the numbers, and
+[pgvector](https://github.com/pgvector/pgvector#multitenancy) says the same.
 
-The query does not change. An index gives approximate answers, so compare them with the exact ones on your
-own data: run the same query after `set local enable_indexscan = off`.
+The answers of the large tenant are now approximate. Compare them with the exact ones, for real questions: run the
+same query with `order by (embedding <=> $2) + 0`, which cannot use the index. When too many are missing, search
+more of the index: add `set local hnsw.ef_search = 200` to `nearest`. The default is 40, and a higher number is
+slower.
+
+For many large tenants, pgvector recommends a table with one partition for each. We did not test that.
 
 ## Code
 
@@ -111,12 +116,16 @@ pub async fn nearest(
 ) -> anyhow::Result<Vec<Match>> {
     let question = to_half(question)?;
     let mut transaction = pool.begin().await?;
-    // Only matters after you add an HNSW index: without it, pgvector 0.8 applies the filter
-    // after the search and returns fewer rows than the limit.
-    sqlx::query("set local hnsw.iterative_scan = strict_order")
-        .execute(&mut *transaction)
-        .await
-        .context("set iterative scan")?;
+    // Both only matter for a tenant with an index of its own. Without the first one, the index
+    // finds at most 40 rows. Without the second one, Postgres may reuse a plan that fits every
+    // tenant, and that plan cannot use the index.
+    sqlx::raw_sql(
+        "set local hnsw.iterative_scan = strict_order;
+         set local plan_cache_mode = force_custom_plan",
+    )
+    .execute(&mut *transaction)
+    .await
+    .context("prepare the search")?;
     let matches = sqlx::query_as!(
         Match,
         r#"select id, content, embedding <=> $2 as "distance!"
@@ -161,13 +170,14 @@ Add the line with `+`. CI applies this block too.
 ### `tests/passages.rs`
 
 ```rust
+use std::time::Duration;
+
 use api::passages::{DIMENSIONS, nearest, save};
+use pgvector::HalfVector;
 use sqlx::{
     PgPool,
     postgres::{PgConnectOptions, PgPoolOptions},
 };
-
-const TENANTS: i64 = 40;
 
 /// A vector that points mostly to one axis, so the distances are known.
 fn embedding(axis: usize, noise: f32) -> Vec<f32> {
@@ -177,19 +187,30 @@ fn embedding(axis: usize, noise: f32) -> Vec<f32> {
     vector
 }
 
-/// 40 tenants with 50 random passages each, so a filter keeps 2.5% of the rows.
+/// Tenant 1 has 1,500 random passages, and 100 small tenants have 10 each.
 async fn seed(pool: &PgPool) {
     sqlx::query(
         "insert into passages (tenant_id, content, embedding)
-         select n % $1, 'passage ' || n,
-                (select array_agg(random() - 0.5) from generate_series(1, $2) where n > 0)::halfvec
-         from generate_series(1, $1 * 50) n",
+         select case when n <= 1500 then 1 else 2 + n % 100 end, 'passage ' || n,
+                (select array_agg(random() - 0.5) from generate_series(1, $1) where n > 0)::halfvec
+         from generate_series(1, 2500) n",
     )
-    .bind(TENANTS)
     .bind(DIMENSIONS as i64)
     .execute(pool)
     .await
     .unwrap();
+}
+
+/// The right answer: an index cannot sort by a sum.
+async fn exact(pool: &PgPool, tenant: i64, question: &[f32]) -> Vec<i64> {
+    sqlx::query_scalar(
+        "select id from passages where tenant_id = $1 order by (embedding <=> $2) + 0 limit 5",
+    )
+    .bind(tenant)
+    .bind(HalfVector::from_f32_slice(question))
+    .fetch_all(pool)
+    .await
+    .unwrap()
 }
 
 #[sqlx::test]
@@ -219,26 +240,63 @@ async fn rejects_vectors_that_cannot_be_compared(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_vector_index_still_fills_the_answer(options: PgPoolOptions, connect: PgConnectOptions) {
-    // Without these two plans, Postgres has to use the vector index.
-    let connect = connect.options([("enable_seqscan", "off"), ("enable_bitmapscan", "off")]);
-    let pool = options.connect_with(connect).await.unwrap();
+async fn an_index_for_a_large_tenant_leaves_the_others_exact(
+    options: PgPoolOptions,
+    connect: PgConnectOptions,
+) {
+    // Without a sort, Postgres uses the vector index for every tenant that it can.
+    let vector_index = connect.clone().options([("enable_sort", "off")]);
+    let pool = options
+        .clone()
+        // Postgres reuses a plan only after five searches in one connection.
+        .max_connections(1)
+        .connect_with(vector_index)
+        .await
+        .unwrap();
     seed(&pool).await;
     sqlx::raw_sql(
-        "drop index passages_tenant;
-         create index passages_embedding on passages using hnsw (embedding halfvec_cosine_ops)",
+        "create index passages_embedding_1 on passages
+         using hnsw (embedding halfvec_cosine_ops) where tenant_id = 1;
+         analyze passages",
     )
     .execute(&pool)
     .await
     .unwrap();
+    let question = embedding(0, 0.3);
 
-    for tenant in 0..TENANTS {
-        let found = nearest(&pool, tenant, &embedding(0, 0.3), 10)
-            .await
-            .unwrap();
-        assert_eq!(found.len(), 10, "tenant {tenant}");
+    // More rows than one step of the index finds, and more searches than Postgres plans one by one.
+    for _ in 0..10 {
+        let found = nearest(&pool, 1, &question, 60).await.unwrap();
+        assert_eq!(found.len(), 60);
         // The index rounds the vectors once more, so two close neighbours may change places.
         assert!(found.is_sorted_by(|a, b| a.distance <= b.distance + 1e-4));
     }
+    for tenant in 2..102 {
+        let found = nearest(&pool, tenant, &question, 5).await.unwrap();
+        let ids: Vec<i64> = found.iter().map(|found| found.id).collect();
+        assert_eq!(
+            ids,
+            exact(&pool, tenant, &question).await,
+            "tenant {tenant}"
+        );
+    }
+
+    // Postgres counts the searches of a connection after it closes.
+    pool.close().await;
+    let pool = options.connect_with(connect).await.unwrap();
+    let mut searches = 0;
+    for _ in 0..50 {
+        searches = sqlx::query_scalar(
+            "select idx_scan from pg_stat_user_indexes where indexrelname = 'passages_embedding_1'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        if searches >= 10 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(searches, 10_i64);
 }
 ```

@@ -1,6 +1,6 @@
 ---
 title: "Template: Background Jobs in Rust"
-version: "4.4.1"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -74,6 +74,7 @@ is already compiled. The image build needs no database, as before.
 | The work takes longer than 30 seconds  | The attempt fails                                                    |
 | The worker receives `SIGTERM`          | It finishes the jobs that it started, and takes no other             |
 | The worker dies in the middle of a job | Another worker runs the job after about 15 seconds without heartbeat |
+| The worker dies five times with it     | It stays as `Killed`: the job itself may be what kills the worker    |
 
 The defaults of apalis wait 5 minutes for a dead worker. Keep the job timeout, and do not block
 the runtime inside a job: a worker that cannot send its heartbeat looks dead, and its job runs
@@ -90,6 +91,17 @@ where status = 'Killed' or (status = 'Failed' and attempts >= max_attempts);
 select now() - min(run_at) from apalis.jobs
 where status = 'Pending' and run_at <= now();
 ```
+
+Finished jobs stay in the table until you delete them. Run this once a day:
+
+```sql
+delete from apalis.jobs where status = 'Done' and done_at < now() - interval '7 days';
+```
+
+## Give the worker time to stop
+
+A job may take 30 seconds, but `docker stop` kills the container after 10. Give it more time, or each deploy
+interrupts jobs: `docker run --stop-timeout 40`, or `stop_grace_period: 40s` in Docker Compose.
 
 ## Code
 
@@ -186,6 +198,10 @@ where
 
 // Reads the job here: when apalis cannot decode one, it stops the whole worker.
 async fn handle(job: Value, attempt: Attempt, pool: Data<PgPool>) -> Result<(), BoxDynError> {
+    // apalis counts the attempts of a worker that died, but does not stop at the limit.
+    if attempt.current() > MAX_ATTEMPTS {
+        return Err(AbortError::new("too many attempts").into());
+    }
     // A job with another format can never succeed, so do not retry it.
     let job: ReceiptJob = serde_json::from_value(job).map_err(AbortError::new)?;
     if job.version != VERSION {
@@ -435,6 +451,24 @@ async fn waits_before_it_tries_again_and_then_gives_up(pool: PgPool) {
         where status = 'Failed' and attempts = max_attempts";
     wait_for(&pool, abandoned, 1).await;
     worker.stop().await;
+}
+
+#[sqlx::test]
+async fn gives_up_on_a_job_that_kills_its_worker(pool: PgPool) {
+    receipts::setup(&pool).await.unwrap();
+    let order_id = new_order(&pool).await;
+    enqueue(&pool, order_id).await;
+    // What apalis leaves in the table when the fifth worker dies with this job.
+    sqlx::query("update apalis.jobs set attempts = max_attempts")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let worker = Worker::start(&pool);
+    let killed = "select count(*) from apalis.jobs where status = 'Killed'";
+    wait_for(&pool, killed, 1).await;
+    worker.stop().await;
+    assert_eq!(count(&pool, RECEIPTS).await, 0);
 }
 
 #[sqlx::test]

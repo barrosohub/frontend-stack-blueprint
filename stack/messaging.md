@@ -1,6 +1,6 @@
 ---
 title: "Queues and Background Jobs (optional)"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -72,7 +72,7 @@ These hold for every choice:
 1. **Write each job so that it can run twice.** Every option here can deliver a job again. Protect the
    effect with a primary key, or send a key that the other service remembers.
 2. **Limit the attempts, and wait longer between them.** Do not retry what can never succeed, such as an
-   unknown format.
+   unknown format. A job that kills its worker counts too: apalis does not stop it, so the templates do.
 3. **Watch the jobs that failed for the last time.** Without a dead-letter queue, Cloudflare Queues
    [deletes them](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/).
 4. **Send an identifier, not the data.** The worker reads the current data. Never put a secret or
@@ -82,7 +82,9 @@ These hold for every choice:
    worker in the middle of a job. The defaults are long: 5 minutes in apalis, and 15 in pg-boss.
 7. **Do not depend on the order** of the messages.
 8. **Alert on the age of the oldest job,** not only on how many wait.
-9. **Finish the current jobs on `SIGTERM`,** and take no other.
+9. **Finish the current jobs on `SIGTERM`,** and take no other. Give the container more time to stop than a job may
+   take: `docker stop` waits only 10 seconds.
+10. **Do not follow redirects when a job calls an API.** A login page answers 200, and the job looks done.
 
 ## Not chosen
 

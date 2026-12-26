@@ -1,7 +1,7 @@
 ---
 title: "Template: Background Jobs in TypeScript"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.5.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -35,9 +35,19 @@ pg-boss creates its tables in the `pgboss` schema when it starts.
 | The work takes longer than 60 seconds  | The attempt fails                                          |
 | The worker receives `SIGTERM`          | It finishes the jobs that it started, and takes no other   |
 | The worker dies in the middle of a job | Another worker runs the job in less than a minute          |
+| The worker dies in the last attempt    | It moves to `receipts-failed`                              |
 
 The defaults of pg-boss wait 15 minutes for a dead worker, and check only once a minute. The time
 to recover is the heartbeat limit plus the interval between checks, so set both.
+
+By default, pg-boss runs one job a second for each worker, because it takes one job in each check. The template takes
+as many jobs as the pool has connections, and checks again at once while more jobs wait: more than 300 a second on our
+computer, with a job that only writes one row. When you raise `max` in `src/worker.ts`, raise `CONCURRENCY` too.
+
+A job may take 60 seconds, but `docker stop` kills the container after 10. Give it more time, or each deploy
+interrupts jobs: `docker run --stop-timeout 70`, or `stop_grace_period: 70s` in Docker Compose.
+
+pg-boss deletes a finished job after seven days.
 
 Someone must watch `receipts-failed`. Alert when it is not empty, and when the oldest job in
 `receipts` waits too long.
@@ -71,6 +81,10 @@ export const FAILED_RECEIPTS = "receipts-failed";
 const HEARTBEAT_SECONDS = 15;
 const CHECK_SECONDS = 10;
 
+const JOB_TIMEOUT_SECONDS = 60;
+/** Jobs that one worker runs at the same time, and the connections that they need. */
+export const CONCURRENCY = 4;
+
 // Only an identifier: the worker reads the current data from the database.
 const receiptJob = z.object({ version: z.literal(1), orderId: z.uuid() });
 type ReceiptJob = z.infer<typeof receiptJob>;
@@ -93,7 +107,7 @@ export async function startJobs(connectionString: string): Promise<PgBoss> {
     retryDelay: 1,
     retryBackoff: true,
     retryDelayMax: 300,
-    expireInSeconds: 60,
+    expireInSeconds: JOB_TIMEOUT_SECONDS,
     heartbeatSeconds: HEARTBEAT_SECONDS,
     deadLetter: FAILED_RECEIPTS,
   });
@@ -115,7 +129,12 @@ export async function enqueueReceipt(
 export async function workOnReceipts(boss: PgBoss, pool: Pool): Promise<void> {
   await boss.work(
     RECEIPTS,
-    { perJobResults: true, pollingIntervalSeconds: 1 },
+    {
+      perJobResults: true,
+      pollingIntervalSeconds: 1,
+      batchSize: CONCURRENCY,
+      burstWhenBatchFull: true,
+    },
     async (jobs): Promise<JobResult[]> =>
       Promise.all(
         jobs.map(async ({ id, data }): Promise<JobResult> => {
@@ -135,6 +154,11 @@ export async function workOnReceipts(boss: PgBoss, pool: Pool): Promise<void> {
   );
 }
 
+/** Waits for the jobs that already started, for as long as a job may take. */
+export async function stopJobs(boss: PgBoss): Promise<void> {
+  await boss.stop({ timeout: (JOB_TIMEOUT_SECONDS + 5) * 1000 });
+}
+
 /** Safe to repeat: the primary key keeps one receipt for each order. */
 async function sendReceipt(pool: Pool, orderId: string): Promise<void> {
   await pool.query(
@@ -147,22 +171,48 @@ async function sendReceipt(pool: Pool, orderId: string): Promise<void> {
 An external effect, such as an email, has no primary key. Send a key that the provider
 remembers, such as `receipt-${orderId}`, and record the result after it.
 
+### `src/database.ts`
+
+Outside your own computer, the address ends with `?sslmode=verify-full`. Without the parameter, `pg` sends the password
+and the data as plain text, even to a server that offers TLS. With your own certificate authority, add
+`&sslrootcert=/path/to/ca.pem`.
+
+```ts
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+/** Hosts of a private network without TLS. Record the reason for each one. */
+const PRIVATE_HOSTS: string[] = [];
+
+/** Refuses a connection that somebody on the way could read or answer. */
+export function checkDatabaseUrl(value: string | undefined): string {
+  if (!value) throw new Error("DATABASE_URL is missing");
+  const { hostname, searchParams } = new URL(value);
+  const trusted = [...LOCAL_HOSTS, ...PRIVATE_HOSTS].includes(hostname);
+  if (!trusted && searchParams.get("sslmode") !== "verify-full") {
+    throw new Error("Add sslmode=verify-full to DATABASE_URL");
+  }
+  return value;
+}
+```
+
 ### `src/worker.ts`
 
 ```ts
 import { Pool } from "pg";
-import { startJobs, workOnReceipts } from "./receipts.ts";
+import { checkDatabaseUrl } from "./database.ts";
+import {
+  CONCURRENCY,
+  startJobs,
+  stopJobs,
+  workOnReceipts,
+} from "./receipts.ts";
 
-const connectionString = process.env["DATABASE_URL"];
-if (!connectionString) throw new Error("DATABASE_URL is missing");
-
-const pool = new Pool({ connectionString, max: 4 });
+const connectionString = checkDatabaseUrl(process.env["DATABASE_URL"]);
+const pool = new Pool({ connectionString, max: CONCURRENCY });
 const boss = await startJobs(connectionString);
 await workOnReceipts(boss, pool);
 
 async function stop(): Promise<void> {
-  // Waits for the jobs that already started.
-  await boss.stop();
+  await stopJobs(boss);
   await pool.end();
 }
 
@@ -193,6 +243,32 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
 ```
 
 ## Tests
+
+### `test/database.test.ts`
+
+```ts
+import { expect, test } from "vitest";
+import { checkDatabaseUrl } from "../src/database.ts";
+
+const remote = "postgres://user:postgres@db.example.com/app";
+
+test.each(["", "?sslmode=prefer", "?sslmode=require", "?sslmode=verify-ca"])(
+  "refuses a remote database with '%s'",
+  (parameters) => {
+    expect(() => checkDatabaseUrl(remote + parameters)).toThrow("verify-full");
+  },
+);
+
+test("accepts a verified certificate, and your own computer", () => {
+  for (const url of [
+    `${remote}?sslmode=verify-full`,
+    "postgres://postgres:postgres@localhost:5432/app",
+    "postgres://postgres:postgres@[::1]:5432/app",
+  ]) {
+    expect(checkDatabaseUrl(url)).toBe(url);
+  }
+});
+```
 
 ### `test/receipts.test.ts`
 
@@ -309,6 +385,18 @@ test("a job that keeps failing moves to the failed queue", async () => {
   expect(
     await count("pgboss.job where name = 'receipts' and retry_count = 1"),
   ).toBe(1);
+});
+
+test("does not wait between jobs while more of them wait", async () => {
+  await boss.insert(
+    jobs.RECEIPTS,
+    Array.from({ length: 100 }, () => ({ data: { version: 99 } })),
+  );
+  await jobs.workOnReceipts(boss, pool);
+  // One job a second would take 100 seconds.
+  await vi.waitFor(async () => {
+    expect(await count("pgboss.job where name = 'receipts-failed'")).toBe(100);
+  }, waiting);
 });
 
 test("an invalid job does not stop the others", async () => {

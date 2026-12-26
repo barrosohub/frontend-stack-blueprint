@@ -1,13 +1,17 @@
 ---
 title: "Roadmap"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.5.0 (2026-12-26)
+## Current: v4.5.1 (2026-12-26)
+
+- [x] **Review of the templates for jobs, databases, and vector search:** lost messages, attempts without a limit, connections that nobody checked, and wrong answers for small customers, corrected with a test for each one
+
+## Previous: v4.5.0 (2026-12-26)
 
 - [x] **Choose a database (`ADR-048`):** [a guide](../stack/databases.md) for SQLite, D1, and Postgres, small graphs in tables, and DuckDB for analysis only, with tested templates for [SQLite](../templates/rust-sqlite.md) and [its jobs](../templates/rust-sqlite-jobs.md)
 - [x] **Vector search (`ADR-049`):** [a guide](../stack/vector-search.md) that starts from the need, and tested templates for [pgvector](../templates/rust-vector-search.md) and [Qdrant](../templates/rust-qdrant.md)

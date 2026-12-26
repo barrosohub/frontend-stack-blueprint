@@ -1,6 +1,6 @@
 ---
 title: "Choose a Database (optional)"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 1
 ---
@@ -57,7 +57,7 @@ See [Choose by Cost](../guides/cost.md) for the steps and a free server.
 
 1. **Start with one database.** A second one needs a measured reason, because no transaction covers both.
 2. **Make a backup, keep it on another machine, and restore it from time to time.** A backup that nobody
-   restored is only a hope.
+   restored is only a hope. For SQLite, the template has [the commands](../templates/rust-sqlite.md#make-a-backup).
 3. **Change the schema only with migrations** in the repository.
 4. **Let the database protect the data:** foreign keys, `not null`, `check`, and unique keys.
 5. **Move from SQLite to Postgres when one of the [reasons above](#when-sqlite-is-the-wrong-place) applies,**
@@ -66,8 +66,9 @@ See [Choose by Cost](../guides/cost.md) for the steps and a free server.
 ## Graphs
 
 A small graph is two columns: where a link starts, and where it ends. A recursive query follows the links.
-The [SQLite template](../templates/rust-sqlite.md#a-small-graph) has a tested example that also stops on a
-cycle, and the same SQL works in Postgres.
+The templates for [SQLite](../templates/rust-sqlite.md#a-small-graph) and
+[Postgres](../templates/rust-postgres.md#a-small-graph) have a tested example that also stops on a cycle. The SQL is
+almost the same: Postgres needs the type of the parameters.
 
 Look at a graph database only when a measured query misses its target after you add the indexes, or when
 the project needs graph algorithms. The candidates have

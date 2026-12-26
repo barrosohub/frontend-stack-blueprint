@@ -1,6 +1,6 @@
 ---
 title: "Template: Rust with SQLite"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -46,15 +46,58 @@ Keep the file in a volume. Without one, the data disappears with the container:
 docker run --publish 127.0.0.1:8080:8080 --volume api-data:/data --env DATABASE_URL=sqlite:///data/app.db api
 ```
 
+## Make a backup
+
+The image has the command. It writes a complete copy while the API runs, with the date in the name:
+
+```sh
+docker run --rm --volume api-data:/data --env DATABASE_URL=sqlite:///data/app.db api backup /data/backups
+```
+
+A copy on the same disk does not survive the loss of the disk, so move it to another place. R2 has
+[10 GB free](https://developers.cloudflare.com/r2/pricing/#free-tier). Create a bucket and a token for it, and write a
+file `r2.env` that only you can read:
+
+```sh
+RCLONE_CONFIG_R2_TYPE=s3
+RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+RCLONE_CONFIG_R2_ENDPOINT=https://<account>.r2.cloudflarestorage.com
+RCLONE_CONFIG_R2_ACCESS_KEY_ID=<key>
+RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=<secret>
+RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
+```
+
+[rclone](https://rclone.org/s3/#cloudflare-r2) sends the copies, and then deletes them from the volume:
+
+```sh
+docker run --rm --user 65532:65532 --volume api-data:/data --env-file r2.env rclone/rclone:1.76.1 \
+  move /data/backups r2:my-backups/api --include '*.db'
+```
+
+Run both commands every day, for example with cron, and get an alert when one fails. In R2, add a
+[lifecycle rule](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) that deletes old copies. We tested
+these commands with a local S3 server, and not with R2.
+
+**To restore,** bring a copy back to the volume, change `DATABASE_URL` to its name, and start the API again:
+
+```sh
+docker run --rm --user 65532:65532 --volume api-data:/data --env-file r2.env rclone/rclone:1.76.1 \
+  copy r2:my-backups/api/20261226T101112Z.db /data
+```
+
+Do not write over the old file: SQLite keeps changes in files next to it, and they do not fit the copy. Restore a
+copy from time to time, to know that it works.
+
 ## Rules for SQLite
 
 - **Keep the file on a local disk.** The locks of SQLite are not safe on a network file system.
 - **Run one server.** Several processes can share the file, but only on the same machine.
 - **Start a transaction that writes with `begin immediate`.** Only one connection writes at a time. With a
   normal `begin`, a transaction that reads and then writes can fail at once with "database is locked".
-- **Make a backup, and copy it to another machine.** Do not copy the file while the API runs: the last
-  changes are in a second file. `db::backup` writes a complete copy. Restore it from time to time, to
-  know that it works.
+- **Do not copy the file while the API runs.** The last changes are in a second file. Use the
+  [backup command](#make-a-backup).
+- **Expect a busy file under load.** A write waits up to 5 seconds for the others. Then the API answers 503 with the
+  code `busy`. That transaction saved nothing, so the client can send the request again.
 - **Keep text as text.** SQLite has no date type. `strict` tables reject a value of the wrong type.
 
 ## Code
@@ -83,11 +126,17 @@ fn main() {
 ```rust
 //! The SQLite file, opened once at startup.
 
-use std::{path::Path, str::FromStr};
+use std::{
+    fs::{self, File},
+    io,
+    path::{Path, PathBuf},
+    str::FromStr,
+};
 
 use anyhow::Context;
+use jiff::Timestamp;
 use sqlx::{
-    SqlitePool,
+    Connection, SqliteConnection, SqlitePool,
     sqlite::{SqliteConnectOptions, SqliteJournalMode},
 };
 
@@ -99,6 +148,7 @@ pub async fn connect(url: &str) -> anyhow::Result<SqlitePool> {
         .create_if_missing(true)
         // Reads continue while something writes.
         .journal_mode(SqliteJournalMode::Wal);
+    let _lock = lock(options.get_filename()).await?;
     let pool = SqlitePool::connect_with(options)
         .await
         .context("open SQLite")?;
@@ -109,15 +159,52 @@ pub async fn connect(url: &str) -> anyhow::Result<SqlitePool> {
     Ok(pool)
 }
 
-/// Writes a complete copy to a new file, while the application keeps running.
-pub async fn backup(pool: &SqlitePool, file: &Path) -> anyhow::Result<()> {
-    let file = file.to_str().context("backup path is not UTF-8")?;
+/// Waits until no other process changes the tables, and holds the others until you drop the file.
+/// sqlx does this in Postgres, but not in SQLite: two processes that start together would collide.
+pub async fn lock(database: &Path) -> anyhow::Result<Option<File>> {
+    // A database in memory has no file, and belongs to one process.
+    if database.to_string_lossy().starts_with("file:") {
+        return Ok(None);
+    }
+    let path = database.with_added_extension("lock");
+    let wait = move || {
+        let file = File::create(path)?;
+        file.lock()?;
+        Ok::<_, io::Error>(Some(file))
+    };
+    tokio::task::spawn_blocking(wait)
+        .await?
+        .context("lock the database for the migrations")
+}
+
+/// Writes a complete copy to `directory`, while the application keeps running.
+pub async fn backup(url: &str, directory: &Path) -> anyhow::Result<PathBuf> {
+    let options = SqliteConnectOptions::from_str(url).context("read DATABASE_URL")?;
+    let mut connection = SqliteConnection::connect_with(&options)
+        .await
+        .context("open SQLite")?;
+    fs::create_dir_all(directory).context("create the backup directory")?;
+    let name = Timestamp::now().strftime("%Y%m%dT%H%M%SZ.db").to_string();
+    let file = directory.join(name);
+    // The name ends in `.db` only when the copy is complete.
+    let part = file.with_extension("part");
     sqlx::query("vacuum into ?")
-        .bind(file)
-        .execute(pool)
+        .bind(part.to_str().context("backup path is not UTF-8")?)
+        .execute(&mut connection)
         .await
         .context("write backup")?;
-    Ok(())
+    fs::rename(&part, &file).context("finish backup")?;
+    Ok(file)
+}
+
+/// Another writer kept the file for longer than the 5 seconds.
+pub fn is_busy(error: &anyhow::Error) -> bool {
+    const SQLITE_BUSY: i32 = 5;
+    let code = error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(|error| error.as_database_error()?.code()?.parse::<i32>().ok());
+    // The first 8 bits are the kind of error, and the others give details.
+    code.is_some_and(|code| code & 0xff == SQLITE_BUSY)
 }
 ```
 
@@ -260,18 +347,49 @@ Remove the lines with `-`, and add the lines with `+`. CI applies these blocks t
 ### Change `src/main.rs`
 
 ```diff
+-use std::net::Ipv4Addr;
++use std::{env, net::Ipv4Addr, path::Path};
+
+-use anyhow::Context;
 -use api::config::Config;
++use anyhow::{Context, ensure};
 +use api::{config::Config, db};
+@@
+     let config = Config::from_env()?;
++    let mut arguments = env::args().skip(1);
++    if let Some(command) = arguments.next() {
++        ensure!(command == "backup", "unknown command: {command}");
++        let directory = arguments.next().context("usage: api backup <directory>")?;
++        let file = db::backup(&config.database_url, Path::new(&directory)).await?;
++        tracing::info!(file = %file.display(), "backup written");
++        return Ok(());
++    }
 @@
 -    let router = api::app();
 +    let pool = db::connect(&config.database_url).await?;
 +    let router = api::app(pool);
 ```
 
+### Change `src/error.rs`
+
+```diff
+ use utoipa::ToSchema;
+
++use crate::db;
++
+@@
+             Self::Invalid(_) => (StatusCode::UNPROCESSABLE_ENTITY, "invalid"),
++            Self::Internal(error) if db::is_busy(error) => {
++                tracing::warn!("another writer kept the database busy");
++                (StatusCode::SERVICE_UNAVAILABLE, "busy")
++            }
+```
+
 ### Change `.gitignore`
 
 ```diff
  .env
++r2.env
 +*.db*
 ```
 
@@ -279,6 +397,7 @@ Remove the lines with `-`, and add the lines with `+`. CI applies these blocks t
 
 ```diff
  .env
++r2.env
 +*.db*
 ```
 
@@ -315,32 +434,56 @@ These tests do not use the database, so their pool never opens a file.
 ### `tests/db.rs`
 
 ```rust
+use std::{fs, path::Path, process::Command};
+
 use api::db;
 use sqlx::SqlitePool;
 use tempfile::tempdir;
 
 const COUNT: &str = "select count(*) from notes";
 
-async fn open(file: &std::path::Path) -> SqlitePool {
-    db::connect(&format!("sqlite://{}", file.display()))
-        .await
-        .unwrap()
+fn url(file: &Path) -> String {
+    format!("sqlite://{}", file.display())
+}
+
+async fn open(file: &Path) -> SqlitePool {
+    db::connect(&url(file)).await.unwrap()
+}
+
+#[tokio::test]
+async fn two_processes_can_start_together() {
+    // They collide in most of the rounds without the lock.
+    for _ in 0..20 {
+        let directory = tempdir().unwrap();
+        let url = url(&directory.path().join("app.db"));
+        let (first, second) = tokio::join!(db::connect(&url), db::connect(&url));
+        first.unwrap();
+        second.unwrap();
+    }
 }
 
 #[tokio::test]
 async fn restores_a_backup_made_while_the_application_writes() {
     let directory = tempdir().unwrap();
-    let pool = open(&directory.path().join("app.db")).await;
+    let file = directory.path().join("app.db");
+    let pool = open(&file).await;
     let insert = "insert into notes (text) values ('before')";
     sqlx::query(insert).execute(&pool).await.unwrap();
 
     let mut writing = pool.begin().await.unwrap();
     sqlx::query(insert).execute(&mut *writing).await.unwrap();
-    let copy = directory.path().join("backup.db");
-    db::backup(&pool, &copy).await.unwrap();
+    let backups = directory.path().join("backups");
+    let status = Command::new(env!("CARGO_BIN_EXE_api"))
+        .arg("backup")
+        .arg(&backups)
+        .env("DATABASE_URL", url(&file))
+        .status()
+        .unwrap();
+    assert!(status.success());
     writing.commit().await.unwrap();
 
-    let restored = open(&copy).await;
+    let copy = fs::read_dir(backups).unwrap().next().unwrap().unwrap();
+    let restored = open(&copy.path()).await;
     let check: String = sqlx::query_scalar("pragma integrity_check")
         .fetch_one(&restored)
         .await
@@ -381,6 +524,8 @@ async fn writers_wait_for_each_other() {
 ### `tests/notes.rs`
 
 ```rust
+use std::time::Duration;
+
 use axum::{
     Router,
     body::Body,
@@ -388,7 +533,10 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use sqlx::SqlitePool;
+use sqlx::{
+    SqlitePool,
+    sqlite::{SqliteConnectOptions, SqlitePoolOptions},
+};
 use tower::ServiceExt;
 
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
@@ -425,6 +573,19 @@ async fn rejects_an_empty_note(pool: SqlitePool) {
 }
 
 #[sqlx::test]
+async fn a_busy_database_asks_the_client_to_try_again(
+    options: SqlitePoolOptions,
+    connect: SqliteConnectOptions,
+) {
+    let connect = connect.busy_timeout(Duration::from_millis(10));
+    let pool = options.connect_with(connect).await.unwrap();
+    let _writing = pool.begin_with("begin immediate").await.unwrap();
+    let (status, body) = send(&api::app(pool.clone()), create("hello")).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["code"], "busy");
+}
+
+#[sqlx::test]
 async fn unknown_note_is_not_found(pool: SqlitePool) {
     let request = Request::get("/api/notes/1").body(Body::empty()).unwrap();
     let (status, body) = send(&api::app(pool), request).await;
@@ -435,8 +596,9 @@ async fn unknown_note_is_not_found(pool: SqlitePool) {
 
 ## A small graph
 
-Links between rows are two columns in a table, and a recursive query follows them. The same SQL works in
-Postgres. [Choose a Database](../stack/databases.md#graphs) says when this is not enough.
+Links between rows are two columns in a table, and a recursive query follows them. Postgres needs
+[small changes](rust-postgres.md#a-small-graph). [Choose a Database](../stack/databases.md#graphs) says when this is not
+enough.
 
 ### `migrations/0002_note_links.sql`
 

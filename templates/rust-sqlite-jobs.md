@@ -1,6 +1,6 @@
 ---
 title: "Template: Background Jobs in Rust with SQLite"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -56,6 +56,17 @@ select unixepoch() - min(run_at) from Jobs
 where status = 'Pending' and run_at <= unixepoch();
 ```
 
+Finished jobs stay in the table until you delete them. Run this once a day:
+
+```sql
+delete from Jobs where status = 'Done' and done_at < unixepoch() - 7 * 86400;
+```
+
+## Give the worker time to stop
+
+A job may take 30 seconds, but `docker stop` kills the container after 10. Give it more time, or each deploy
+interrupts jobs: `docker run --stop-timeout 40`, or `stop_grace_period: 40s` in Docker Compose.
+
 ## Code
 
 ### `migrations/0003_receipts.sql`
@@ -87,6 +98,8 @@ use serde_json::Value;
 use sqlx::{SqliteConnection, SqlitePool};
 use tokio::time::timeout;
 
+use crate::db;
+
 const QUEUE: &str = "receipts";
 const VERSION: u8 = 1;
 const MAX_ATTEMPTS: usize = 5;
@@ -106,6 +119,7 @@ struct ReceiptJob {
 
 /// Creates the tables of apalis. Call it at startup, after the migrations of the project.
 pub async fn setup(pool: &SqlitePool) -> anyhow::Result<()> {
+    let _lock = db::lock(pool.connect_options().get_filename()).await?;
     let mut migrations = SqliteStorage::<()>::migrations();
     // The project records its own migrations in the same table.
     migrations.set_ignore_missing(true);
@@ -157,6 +171,10 @@ async fn handle(
     attempt: Attempt,
     pool: Data<SqlitePool>,
 ) -> Result<(), BoxDynError> {
+    // apalis counts the attempts of a worker that died, but does not stop at the limit.
+    if attempt.current() > MAX_ATTEMPTS {
+        return Err(AbortError::new("too many attempts").into());
+    }
     // A job with another format can never succeed, so do not retry it.
     let job: ReceiptJob = serde_json::from_value(job).map_err(AbortError::new)?;
     if job.version != VERSION {
@@ -419,6 +437,20 @@ impl Drop for Process {
 }
 
 #[tokio::test]
+async fn two_workers_can_start_together() {
+    async fn start(url: &str) -> anyhow::Result<()> {
+        receipts::setup(&db::connect(url).await?).await
+    }
+    for _ in 0..10 {
+        let directory = tempdir().unwrap();
+        let url = format!("sqlite://{}", directory.path().join("app.db").display());
+        let (first, second) = tokio::join!(start(&url), start(&url));
+        first.unwrap();
+        second.unwrap();
+    }
+}
+
+#[tokio::test]
 async fn starts_again_with_both_lists_of_migrations() {
     let database = Database::open().await;
     let pool = db::connect(&database.url).await.unwrap();
@@ -481,6 +513,23 @@ async fn waits_before_it_tries_again_and_then_gives_up() {
         where status = 'Failed' and attempts = max_attempts";
     wait_for(&pool, abandoned, 1).await;
     worker.stop().await;
+}
+
+#[tokio::test]
+async fn gives_up_on_a_job_that_kills_its_worker() {
+    let Database {
+        pool, _directory, ..
+    } = Database::open().await;
+    let order_id = new_order(&pool).await;
+    enqueue(&pool, order_id).await;
+    // What apalis leaves in the table when the fifth worker dies with this job.
+    execute(&pool, "update Jobs set attempts = max_attempts").await;
+
+    let worker = Worker::start(&pool);
+    let killed = "select count(*) from Jobs where status = 'Killed'";
+    wait_for(&pool, killed, 1).await;
+    worker.stop().await;
+    assert_eq!(count(&pool, RECEIPTS).await, 0);
 }
 
 #[tokio::test]
