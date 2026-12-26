@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Email providers:** Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options next to Resend, which stays the recommendation. The new [Email](stack/email.md) page compares them and has the rules for sending ([ADR-040](docs/adr/0014-email-providers.md)).
 - **Secret scanning:** the CI templates run [Betterleaks](https://github.com/betterleaks/betterleaks), the successor of Gitleaks, on the code and the whole history, and [Security](stack/security.md#secrets-in-the-repository) says what to do when it finds a secret. This repository runs it too ([ADR-041](docs/adr/0015-secret-scanning.md)).
 
+### Fixed
+
+- **Cloudflare compatibility date:** the [Rust API](templates/rust-api.md) and [React and Rust](templates/react-rust.md) templates used `2026-12-24`, which the runtime of the pinned Wrangler `4.173.1` rejects, so `wrangler dev` did not start. They use `2026-12-06` now, like the other templates, and CI starts a Worker with every documented date. If you copied one of these templates from 4.2.0 or 4.3.0, change the date in your `wrangler.jsonc`.
+
 ## [4.3.0] — 2026-12-25
 
 Adds React and Rust in one repository, with one contract that CI checks on both sides. Configurations for 4.0 to 4.2 stay valid. See [Blueprint 4.2 → 4.3](guides/migration-paths.md#blueprint-42--43).

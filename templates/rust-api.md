@@ -546,7 +546,7 @@ Deploy with `npx wrangler@4.173.1 deploy`. It needs Docker and the Workers Paid 
 {
   "name": "api",
   "main": "worker/index.ts",
-  "compatibility_date": "2026-12-24",
+  "compatibility_date": "2026-12-06",
   "observability": { "enabled": true },
   "containers": [
     {
