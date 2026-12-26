@@ -1,7 +1,7 @@
 ---
 title: "Template: Cloudflare Queues and Workflows"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -42,6 +42,19 @@ after its last retry.
 
 The free plan keeps a message for 24 hours, and allows 10,000 operations a day. One message uses
 about three: write, read, and delete.
+
+## Send from an API outside Workers
+
+A Rust API on Containers or on your own server has no `env.RECEIPTS`. It has two ways to send:
+
+- **Call this Worker**, with the same token that protects the API. The Worker validates the message and puts it
+  in the queue. Prefer this one: the format of the message stays in one place.
+- **Call the [HTTP API of Queues](https://developers.cloudflare.com/queues/examples/publish-to-a-queue-via-http/)**
+  with a Cloudflare API token that has only the `Queues Edit` permission. The API does not know your message
+  format, so test it on both sides.
+
+The example uses a UUID as the order number. The [Rust templates](rust-jobs.md) use a `bigint`: change the
+schema to `z.int().positive()` when your API does the same.
 
 ## Which one to use
 

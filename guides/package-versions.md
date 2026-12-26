@@ -1,13 +1,14 @@
 ---
 title: "Package Versions"
-version: "3.4.0"
-updated: "2026-12-24"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
 # Package Versions
 
-> Canonical version reference. For machine-readable format, see `stack.yaml`.
+> Versions of the npm packages for the web interface and for TypeScript servers. The crates and Rust tools
+> are in the [Rust guide](../agents/rust.md). `stack.yaml` is the source of truth for both.
 
 ## Core
 
@@ -16,8 +17,8 @@ tier: 2
 | TypeScript      | ≥7.0        | 7.0.2   | `typescript`             |
 | React           | ≥19.2.9     | 19.3.1  | `react react-dom`        |
 | TanStack Router | ≥1.x        | 1.171.0 | `@tanstack/react-router` |
-| React Router    | ≥8.0        | 8.5.4   | `react-router`           |
-| Vite            | ≥8.0        | 8.4.2   | `vite`                   |
+| React Router    | ≥8.5.1      | 8.5.4   | `react-router`           |
+| Vite            | ≥8.3.7      | 8.4.2   | `vite`                   |
 | Vitest          | ≥5.0.5      | 5.1.2   | `vitest`                 |
 
 ## Production Reliability
@@ -36,13 +37,19 @@ Storybook is activated only for a shared design system, reusable component
 platform, or complex state matrix. See
 [Production Reliability](../stack/reliability.md).
 
+## Contract with a Rust API
+
+| Package | Min Version | Current | Install                                                   |
+| ------- | ----------- | ------- | --------------------------------------------------------- |
+| Orval   | ≥8.55       | 8.55.0  | `orval`; see [React and Rust](../templates/react-rust.md) |
+
 ## Tooling
 
-| Tool    | Policy              | Notes                                             |
-| ------- | ------------------- | ------------------------------------------------- |
-| pnpm    | Priority            | ≥12 (`12.29.0`); provision explicitly when needed |
-| Node.js | Default runtime     | 26 LTS; minimum `>=22.22`                         |
-| Bun     | Alternative runtime | ≥1.0; approved runtime alternative only           |
+| Tool    | Policy              | Notes                                                |
+| ------- | ------------------- | ---------------------------------------------------- |
+| pnpm    | Priority            | ≥12.10 (`12.29.0`); provision explicitly when needed |
+| Node.js | Default runtime     | 26 LTS; minimum `>=22.22`                            |
+| Bun     | Alternative runtime | ≥1.0; approved runtime alternative only              |
 
 ## Quality
 
@@ -106,7 +113,7 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 | Package     | Min Version | Current | Install                              |
 | ----------- | ----------- | ------- | ------------------------------------ |
-| Better Auth | ≥1.0        | 1.7.30  | `better-auth` (CLI: `auth` `1.7.30`) |
+| Better Auth | ≥1.7.16     | 1.7.30  | `better-auth` (CLI: `auth` `1.7.30`) |
 
 ## Data & State
 
@@ -115,7 +122,7 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 | Zustand         | ≥5.0        | 5.1.0   | `zustand`                                              |
 | TanStack Query  | ≥5.60       | 5.108.7 | `@tanstack/react-query @tanstack/react-query-devtools` |
 | React Hook Form | ≥7.55       | 7.93.0  | `react-hook-form`                                      |
-| Zod             | ≥4.0        | 4.6.7   | `zod @hookform/resolvers` (`7.0.13`)                   |
+| Zod             | ≥4.6.6      | 4.6.7   | `zod @hookform/resolvers` (`7.0.13`)                   |
 | date-fns        | ≥4.1        | 4.4.0   | `date-fns`                                             |
 | @date-fns/tz    | ≥1.5        | 1.5.0   | `@date-fns/tz`                                         |
 
@@ -132,9 +139,9 @@ a root `DESIGN.md`. See [DESIGN.md Design Contract](../stack/design-system.md).
 
 ## i18n
 
-| Package                | Min Version | Current | Install      |
-| ---------------------- | ----------- | ------- | ------------ |
-| Format.js + react-intl | ≥12.0       | 12.2.3  | `react-intl` |
+| Package                | Min Version | Current | Install              |
+| ---------------------- | ----------- | ------- | -------------------- |
+| Format.js + react-intl | ≥12.0       | 12.2.3  | `react-intl@^12.2.3` |
 
 ## Observability
 
@@ -153,20 +160,21 @@ privacy, retention, and cost policy.
 
 Install only the row required by an explicit product capability.
 
-| Capability    | Package                 | Min | Current (2026-12-11)      |
-| ------------- | ----------------------- | --- | ------------------------- |
-| Markdown      | `react-markdown`        | ≥10 | 10.1.0                    |
-| GFM           | `remark-gfm`            | ≥4  | 4.0.1                     |
-| Sanitization  | `rehype-sanitize`       | ≥6  | 6.0.0                     |
-| Data tables   | `@tanstack/react-table` | ≥9  | 9.3.1                     |
-| Charts        | `recharts`              | ≥3  | 3.11.3                    |
-| Diagrams      | `mermaid`               | ≥12 | 12.4.1                    |
-| Code editor   | `@codemirror/*`         | ≥6  | `@codemirror/view` 6.44.3 |
-| Terminal UI   | `@xterm/xterm`          | ≥6  | 6.0.0                     |
-| PTY host      | `node-pty`              | ≥1  | 1.1.0                     |
-| Collaboration | `yjs`                   | ≥13 | 13.6.33                   |
-| PDF viewing   | `pdfjs-dist`            | ≥6  | 6.5.438                   |
+| Capability    | Package                 | Min      | Current (2026-12-11)      |
+| ------------- | ----------------------- | -------- | ------------------------- |
+| Markdown      | `react-markdown`        | ≥10      | 10.1.0                    |
+| GFM           | `remark-gfm`            | ≥4       | 4.0.1                     |
+| Sanitization  | `rehype-sanitize`       | ≥6       | 6.0.0                     |
+| Data tables   | `@tanstack/react-table` | ≥9       | 9.3.1                     |
+| Charts        | `recharts`              | ≥3       | 3.11.3                    |
+| Diagrams      | `mermaid@^12.4.1`       | ≥12      | 12.4.1                    |
+| Code editor   | `@codemirror/*`         | ≥6       | `@codemirror/view` 6.44.3 |
+| Terminal UI   | `@xterm/xterm`          | ≥6       | 6.0.0                     |
+| PTY host      | `node-pty`              | ≥1       | 1.1.0                     |
+| Collaboration | `yjs`                   | ≥13      | 13.6.33                   |
+| PDF viewing   | `pdfjs-dist`            | ≥6.2.108 | 6.5.438                   |
 
+Install Mermaid as `mermaid@^12.4.1`: npm `latest` is 13, which removed the sandbox for untrusted diagrams.
 See [Advanced Capabilities](../stack/advanced-capabilities.md) for activation
 gates and security/runtime boundaries.
 
@@ -181,16 +189,16 @@ gates and security/runtime boundaries.
 
 ## Deployment Targets (Cloudflare-First: Workers Static Assets is the mandatory #1 default)
 
-| Target / Package                   | Min Version | Current | Install                   |
-| ---------------------------------- | ----------- | ------- | ------------------------- |
-| Cloudflare Workers / Wrangler      | ≥4.0        | 4.173.1 | `wrangler`                |
-| Cloudflare Vite plugin             | ≥1.0        | 1.72.2  | `@cloudflare/vite-plugin` |
-| Vercel CLI (explicit request only) | ≥68.0       | 68.6.0  | `vercel`                  |
-| Electron (desktop)                 | ≥45.0       | 45.7.0  | `electron`                |
-| Electron Forge                     | ≥8.0        | 8.0.1   | `@electron-forge/cli`     |
-| Electron auto-update               | ≥6.0        | 6.8.11  | `electron-updater`        |
-| Tauri CLI (desktop)                | ≥2.0        | 2.13.0  | `@tauri-apps/cli`         |
-| PWA (`vite-plugin-pwa`)            | ≥2.0        | 2.0.0   | `vite-plugin-pwa`         |
+| Target / Package                                   | Min Version | Current | Install                           |
+| -------------------------------------------------- | ----------- | ------- | --------------------------------- |
+| Cloudflare Workers / Wrangler                      | ≥4.0        | 4.173.1 | `wrangler`                        |
+| Cloudflare Vite plugin                             | ≥1.0        | 1.72.2  | `@cloudflare/vite-plugin@^1.72.0` |
+| Vercel CLI (explicit request only)                 | ≥68.0       | 68.6.0  | `vercel`                          |
+| Electron (desktop)                                 | ≥45.0       | 45.7.0  | `electron`                        |
+| Electron Forge                                     | ≥8.0        | 8.0.1   | `@electron-forge/cli`             |
+| Electron auto-update, only with `electron-builder` | ≥6.0        | 6.8.11  | `electron-updater`                |
+| Tauri CLI (desktop)                                | ≥2.11.1     | 2.13.0  | `@tauri-apps/cli`                 |
+| PWA (`vite-plugin-pwa`)                            | ≥2.0        | 2.0.0   | `vite-plugin-pwa`                 |
 
 ## Managed Services (optional, capability-gated)
 
@@ -198,7 +206,7 @@ See [Managed Services](../stack/managed-services.md) and
 [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md):
 
 - **Portable GA:** Neon Postgres, Cloudflare R2, Cloudflare Turnstile, Cloudflare Images & Stream, Cloudflare AI Gateway, Cloudflare Web Analytics, Resend, Brevo, SMTP2GO
-- **Cloudflare Workers GA:** Cloudflare D1, Cloudflare KV (incl. KV Instant), Cloudflare Hyperdrive (Neon ↔ Workers), Durable Objects (SQLite), Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers & Sandboxes
+- **Cloudflare Workers GA:** Cloudflare D1, Cloudflare KV, Cloudflare Hyperdrive (Neon ↔ Workers), Durable Objects (SQLite), Queues, Workflows, Workers AI, Vectorize, AI Search, Realtime, Browser Run, Containers & Sandboxes
 
 ## Updating Versions
 

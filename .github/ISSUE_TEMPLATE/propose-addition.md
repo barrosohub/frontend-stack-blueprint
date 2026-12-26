@@ -1,16 +1,20 @@
 ---
 name: "Propose Addition"
 about: "Suggest a new technology for the stack"
-labels: ["proposal", "addition"]
+labels: ["enhancement"]
 ---
 
 ## Technology Name
 
 <!-- Name and version of the technology -->
 
+## Stack
+
+<!-- Frontend (React and TypeScript), backend and tools (Rust), both, or a new one -->
+
 ## Category
 
-<!-- e.g., UI, State, Build, Styling, Testing, Content, etc. -->
+<!-- e.g., UI, State, Build, Testing, HTTP, Database, Jobs, Hosting, Security -->
 
 ## Problem It Solves
 
@@ -22,7 +26,7 @@ labels: ["proposal", "addition"]
 
 ## Production Track Record
 
-<!-- Links to major projects using it, GitHub stars, npm downloads -->
+<!-- Links to major projects using it, GitHub stars, downloads on npm or crates.io -->
 
 ## Ecosystem Compatibility
 
@@ -40,12 +44,13 @@ source and date. -->
 
 ## Trade-offs
 
-<!-- What are the downsides? Bundle size? Learning curve? -->
+<!-- What are the downsides? Bundle or binary size? Memory? Learning curve? -->
 
 ## Production Reliability Impact
 
 <!-- Which profile activates it? Cover CI/testing, accessibility, performance,
-security/privacy, browser/runtime compatibility, observability, and rollback. -->
+security/privacy, compatibility with the browser or the server, observability, and rollback.
+Skip what does not apply to a backend, such as accessibility. -->
 
 ## Proposed Placement
 

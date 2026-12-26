@@ -1,7 +1,7 @@
 ---
 title: "Template: Husky + lint-staged Setup"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -10,10 +10,15 @@ tier: 2
 ## Install
 
 ```bash
-pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
+pnpm add -D husky@^9.1.7 lint-staged@^17.7.0 prettier@^3.10.2
 ```
 
+The hook also needs Oxlint: see [its template](oxlint.config.md).
+
 ## Initialize Husky
+
+Husky needs a Git repository, so run `git init` first in a new project. In a monorepo, install Husky in the
+root, next to `.git`.
 
 ```bash
 pnpm exec husky init
@@ -35,11 +40,17 @@ Add to `package.json`:
 ```json
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
+    "*.{ts,tsx}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "prettier --write"
+    ],
     "*.{json,md,css}": ["prettier --write"]
   }
 }
 ```
+
+Without `--no-error-on-unmatched-pattern`, Oxlint fails when every staged file is in its ignore list, such as
+generated code.
 
 ## Prettier Config
 

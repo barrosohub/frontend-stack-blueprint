@@ -106,7 +106,7 @@ the product identity. Otherwise prefer restrained state transitions.
 ## Components
 
 Document visual behavior for the product's most important primitives and their
-states. Radix UI and shadcn/ui remain responsible for accessible structure and
+states. Base UI and shadcn/ui remain responsible for accessible structure and
 interaction behavior.
 
 ## Do's and Don'ts

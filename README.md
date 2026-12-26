@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img alt="Version 4.4.0" src="https://img.shields.io/badge/version-4.4.0-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="CHANGELOG.md"><img alt="Version 4.4.1" src="https://img.shields.io/badge/version-4.4.1-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="#the-stacks"><img alt="Stacks: React and Rust" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
@@ -78,17 +78,19 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 
 ```json
 {
-  "blueprint_version": "4.4.0",
+  "blueprint_version": "4.4.1",
   "profiles": ["browser-app", "production-service"]
 }
 ```
 
+For a Rust API, use `"profiles": ["rust-api"]`.
+
 ### 3. Check the project
 
-You need Node.js, but no clone:
+You need Node.js, but no clone. npm 12 needs `--allow-git=root`, and older versions accept it:
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project .
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project .
 ```
 
 This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:
@@ -113,7 +115,7 @@ Starting from nothing? Use **React** for the interface and **[Rust first](ration
 | Job             | Default                                                                                     | Also supported                          |
 | --------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Language and UI | [TypeScript ≥7, React ≥19.2.9](stack/core.md)                                               |                                         |
-| Build and tests | [Vite ≥8, Vitest ≥5, Playwright ≥1.61](stack/build-and-test.md)                             |                                         |
+| Build and tests | [Vite ≥8.3.7, Vitest ≥5, Playwright ≥1.61](stack/build-and-test.md)                         |                                         |
 | Packages        | [pnpm ≥12 on Node 26 LTS](stack/tooling.md)                                                 | Bun runtime                             |
 | Routing         | [TanStack Router ≥1](stack/core.md)                                                         | React Router ≥8                         |
 | Components      | [shadcn/ui on Base UI](stack/ui.md)                                                         | Radix, React Aria                       |
@@ -129,17 +131,17 @@ Also covered: [login](stack/auth.md), [database access](stack/data-access.md), [
 
 For APIs, command-line tools, MCP servers, and libraries.
 
-| Job          | Default                                                          | Also supported       |
-| ------------ | ---------------------------------------------------------------- | -------------------- |
-| HTTP         | axum with tower-http, on tokio                                   | actix-web, Loco      |
-| Database     | sqlx with Postgres or SQLite                                     | SeaORM               |
-| API contract | OpenAPI generated with utoipa                                    |                      |
-| Login        | axum-login with tower-sessions                                   |                      |
-| Dates        | jiff                                                             |                      |
-| Jobs         | [apalis with Postgres, or Cloudflare Queues](stack/messaging.md) |                      |
-| MCP servers  | [rmcp](templates/rust-mcp.md)                                    |                      |
-| Checks       | rustfmt, clippy, cargo-nextest, cargo-deny                       |                      |
-| Hosting      | [Cloudflare Containers](targets/cloudflare-containers.md)        | Workers, your server |
+| Job          | Default                                                               | Also supported                 |
+| ------------ | --------------------------------------------------------------------- | ------------------------------ |
+| HTTP         | axum with tower-http, on tokio                                        | actix-web, Loco                |
+| Database     | sqlx with Postgres or SQLite                                          | SeaORM                         |
+| API contract | OpenAPI generated with utoipa                                         |                                |
+| Login        | axum-login with tower-sessions                                        |                                |
+| Dates        | jiff                                                                  |                                |
+| Jobs         | [apalis with Postgres, or Cloudflare Queues](stack/messaging.md)      |                                |
+| MCP servers  | [rmcp](templates/rust-mcp.md)                                         |                                |
+| Checks       | rustfmt, clippy, cargo-nextest, cargo-deny                            |                                |
+| Hosting      | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan) | For free: Workers, your server |
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md) or [an MCP server](templates/rust-mcp.md).
 
@@ -167,8 +169,8 @@ A profile is a set of requirements for one kind of project. `core` always applie
 | Your project                              | Profile                     |
 | ----------------------------------------- | --------------------------- |
 | Runs in the browser                       | `browser-app`               |
-| Calls an API                              | `networked-app`             |
-| Runs on Cloudflare Workers                | `cloudflare-worker-app`     |
+| Is a React app that calls an API          | `networked-app`             |
+| Is a React app on Cloudflare Workers      | `cloudflare-worker-app`     |
 | Works offline or can be installed         | `pwa`                       |
 | Is a desktop app                          | `electron-app`, `tauri-app` |
 | Is a component library                    | `component-platform`        |
@@ -176,22 +178,22 @@ A profile is a set of requirements for one kind of project. `core` always applie
 | Is a Rust API                             | `rust-api`                  |
 | Is a Rust tool, MCP server, or library    | `rust`                      |
 | Is another kind of React and Vite project | `frontend`                  |
-| Has real users                            | `production-service`        |
+| Has real users, in any stack              | `production-service`        |
 
 If a requirement does not fit, record a decision (permanent) or a waiver (with an expiry date). See [how to use both](guides/agent-consumption.md#decisions).
 
 ## Documentation
 
-| I want to                           | Read                                                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Start a project                     | [New project setup](guides/new-project-setup.md)                                               |
-| Copy a configuration that works     | [Templates](templates/)                                                                        |
-| Know why something was chosen       | [Decisions](DECISIONS.md) and [rationale](rationale/)                                          |
-| Use the checker in CI or a monorepo | [Agent-native consumption](guides/agent-consumption.md)                                        |
-| Review a change for security        | [Security review](guides/security-review.md)                                                   |
-| Upgrade from an older version       | [Migration paths](guides/migration-paths.md)                                                   |
-| Load everything into a model        | [`llms.txt`](llms.txt) (index) or [`llms-full.txt`](llms-full.txt) (both guides)               |
-| See what comes next                 | [Roadmap](backlog/ROADMAP.md) and [technologies under evaluation](backlog/under-evaluation.md) |
+| I want to                           | Read                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Start a project                     | [React app](guides/new-project-setup.md), [Rust API](templates/rust-api.md), or [both](templates/react-rust.md) |
+| Copy a configuration that works     | [Templates](templates/)                                                                                         |
+| Know why something was chosen       | [Decisions](DECISIONS.md) and [rationale](rationale/)                                                           |
+| Use the checker in CI or a monorepo | [Agent-native consumption](guides/agent-consumption.md)                                                         |
+| Review a change for security        | [Security review](guides/security-review.md)                                                                    |
+| Upgrade from an older version       | [Migration paths](guides/migration-paths.md)                                                                    |
+| Load everything into a model        | [`llms.txt`](llms.txt) (index) or [`llms-full.txt`](llms-full.txt) (both guides)                                |
+| See what comes next                 | [Roadmap](backlog/ROADMAP.md) and [technologies under evaluation](backlog/under-evaluation.md)                  |
 
 This project was formerly `frontend-stack-blueprint`. If you use 3.x, see [how to upgrade to 4.0](guides/migration-paths.md#blueprint-34--40).
 

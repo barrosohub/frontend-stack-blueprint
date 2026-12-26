@@ -1,7 +1,7 @@
 ---
 title: "Content & Editing"
-version: "1.6.0"
-updated: "2026-07-13"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -36,14 +36,14 @@ tier: 1
 
 | Attribute | Value                                                           |
 | --------- | --------------------------------------------------------------- |
+| Version   | `prosemirror-view` ≥1.42.3, which fixes a security flaw         |
 | Role      | Rich text editing (advanced)                                    |
 | Status    | ⚠️ Secondary                                                    |
 | Install   | `pnpm add prosemirror-state prosemirror-view prosemirror-model` |
 
 ### When to Use (instead of Lexical)
 
-- Complex collaborative editing requirements (OT/CRDT)
-- Google Docs-like editing experience needed
+- Collaborative editing that Lexical with [Yjs](https://lexical.dev/docs/collaboration/react) cannot cover
 - Existing ProseMirror-based ecosystem integration (Tiptap)
 - Highly custom document schemas
 

@@ -1,15 +1,18 @@
 ---
-title: "Data Access (optional)"
-version: "3.1.0"
-updated: "2026-12-24"
+title: "Data Access in TypeScript (optional)"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Data Access (optional)
+# Data Access in TypeScript (optional)
 
-This layer applies only when the project has backend, server-side, or
-edge runtime and needs ORM-backed relational data access. It is not part
-of the mandatory frontend stack.
+This layer applies only when the project has a TypeScript server or Worker
+and needs ORM-backed relational data access. It is not part of the mandatory
+frontend stack.
+
+> A new backend starts in Rust ([ADR-044](../docs/adr/0018-choose-a-stack.md)), with
+> [sqlx](../templates/rust-postgres.md) instead of Prisma.
 
 ## Prisma ORM ≥7
 
@@ -66,6 +69,6 @@ of the mandatory frontend stack.
 
 ### References
 
-- Prisma docs: [Why Prisma ORM](https://www.prisma.io/docs/orm/overview/introduction/why-prisma)
+- Prisma docs: [Prisma ORM 7](https://www.prisma.io/docs/orm/v7)
 - Prisma docs: [Cloudflare D1 guide](https://www.prisma.io/docs/guides/cloudflare-d1)
 - Drizzle docs: [Overview](https://orm.drizzle.team/docs/overview)

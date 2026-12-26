@@ -32,13 +32,14 @@ This skill works on its own, without a clone of the blueprint:
    every UI profile already includes `frontend`, and `rust-api` includes `rust`; list a
    stack profile only when no such profile applies. Activate an optional profile only when product requirements or
    repository evidence support it. Ask first when an ambiguous profile would change
-   the architecture or the installed capabilities.
+   the architecture or the installed capabilities. A TypeScript Worker with no page uses `frontend`, with a
+   recorded decision for each React and Vite requirement.
 4. Write the selection to `blueprint.config.json`, in the format below. If creating the
    file is not authorized yet, work on a copy of the project or ask.
 5. Run the checker before any other change:
 
    ```sh
-   npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <target> --format json
+   npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project <target> --format json
    ```
 
    Exit code `0` means the project conforms, `1` that it does not, and `2` that the

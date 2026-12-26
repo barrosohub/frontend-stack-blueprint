@@ -1,14 +1,16 @@
 ---
-title: "Tooling"
-version: "3.4.0"
-updated: "2026-12-11"
+title: "JavaScript and TypeScript Tooling"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Tooling
+# JavaScript and TypeScript Tooling
 
-This layer defines the default package manager and runtime posture for
-the blueprint. It keeps the stack `pnpm`-first while preserving runtime
+> For Cargo, `rust-toolchain.toml`, and the Rust checks, see [Rust](rust.md).
+
+This layer defines the default package manager and runtime for JavaScript and
+TypeScript. It keeps the stack `pnpm`-first while preserving runtime
 optionality.
 
 ## Package Manager: pnpm ≥12
@@ -16,7 +18,7 @@ optionality.
 | Attribute   | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Role        | Priority Node.js package manager                                |
-| Min Version | ≥12.0 (`12.29.0`)                                               |
+| Min Version | ≥12.10 (`12.29.0`)                                              |
 | Status      | ⭐ Default                                                      |
 | Provision   | `pnpm/action-setup` in CI; Corepack only when bundled with Node |
 | Add         | `pnpm add <package>`                                            |
@@ -30,7 +32,8 @@ optionality.
 - `npm` remains compatible, but it is not the primary instruction set
 - If official docs show `npx <pkg>@<validated-major> ...`, translate that to `pnpm dlx <pkg>@<validated-major> ...`
 - If the package is already installed locally, use `pnpm exec <bin>` instead of `pnpm dlx`
-- Pin `packageManager` to `pnpm@12.29.0` and require pnpm ≥12.0
+- Pin `packageManager` to `pnpm@12.29.0` and require pnpm ≥12.10, which fixes a critical flaw
+  ([GHSA-jg5c-8mvg-5wph](https://github.com/pnpm/pnpm/security/advisories/GHSA-jg5c-8mvg-5wph))
 - Corepack is no longer bundled with Node.js 25+. If it is absent, install pnpm
   through the official standalone installer or `npm install --global pnpm@12.29.0`
 - In GitHub Actions, use `pnpm/action-setup` before `actions/setup-node`
@@ -55,7 +58,7 @@ critical path. pnpm 12 (Rust CLI, pnpm 11 lockfile compatible) and Vite 8
 ### Rules
 
 - Node.js 26 LTS (Active LTS since 2026-10-28) is the default for new projects
-- Node.js 22.22 is the compatibility floor shared by Vite 8 and React Router 8
+- Node.js 22.22 is the compatibility floor, set by React Router 8
 - Node.js 20 is end-of-life and MUST NOT be selected for new projects
 - Maintained Node.js 22 LTS, 24 LTS, and 26 LTS lines MAY be used when the deployment target supports them
 - Default scripts, CI assumptions, and baseline compatibility should target Node.js first

@@ -1,6 +1,6 @@
 ---
 title: "Why TanStack Router"
-updated: "2026-02-28"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -22,7 +22,7 @@ alternative for Node.js ≥22.22 and React ≥19.2.7.
 ## When React Router 8 Instead
 
 - Team already experienced with React Router
-- Project requires SSR via Remix / React Router framework mode
+- Project requires SSR, through React Router framework mode
 - Migration from React Router 6 (minimal changes)
 
 ## Agent Behavior

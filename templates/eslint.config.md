@@ -1,7 +1,7 @@
 ---
 title: "Template: ESLint Flat Config"
-version: "4.4.0"
-updated: "2026-12-24"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -11,7 +11,7 @@ tier: 2
 project that already uses it or needs a plugin that Oxlint cannot run.
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.0"
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.1"
 ```
 
 ```javascript

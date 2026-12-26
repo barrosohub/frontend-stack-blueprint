@@ -1,13 +1,19 @@
 ---
 title: "Roadmap"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.4.0 (2026-12-25)
+## Current: v4.4.1 (2026-12-26)
+
+- [x] **Audit:** outdated facts, steps that did not work, and pages that assumed a frontend, corrected in the whole repository
+- [x] **Safer minimum versions:** the checker rejects versions of Vite, Zod, Tauri, and Wrangler with a known security flaw
+- [x] **Post-quantum key exchange (`ADR-047`):** in the Rust templates and the [security page](../stack/security.md#post-quantum-key-exchange)
+
+## Previous: v4.4.0 (2026-12-25)
 
 - [x] **Queues and background jobs (`ADR-046`):** [a guide](../stack/messaging.md) that starts from the need, and tested templates for Cloudflare Queues and Workflows, [Rust](../templates/rust-jobs.md), and [TypeScript](../templates/postgres-jobs.md)
 - [x] **MCP server in Rust:** a tested [template](../templates/rust-mcp.md)
@@ -112,6 +118,10 @@ rather than executable application boilerplate.
 - [ ] In the same rule: a small graph lives in tables of that database, and apalis can keep jobs in SQLite
 - [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
 
+### After v4.5.0 — Go
+
+- [ ] Go as the second language for a backend, after Rust and before Python: first the ADR and the rule for choosing it, then profiles, checker support, a guide, and tested templates
+
 ### v4.6.0 — Python Stack
 
 - [x] Foundation (`ADR-038`): uv, Ruff, and ty for [tooling](../rationale/why-astral-python-tooling.md); FastAPI, Litestar, and Django Ninja for [APIs](../rationale/why-fastapi.md)
@@ -140,7 +150,7 @@ rather than executable application boilerplate.
 - [ ] Make React Compiler default only after compatibility and performance validation
 - [ ] Replace Oxlint + Prettier with Biome only after rule-parity validation
 - [ ] Add TanStack Start only for a proven full-stack use case
-- [ ] Replace date-fns with Temporal only after required browser support
+- [ ] Replace date-fns with Temporal only when it is Baseline Widely Available
 - [ ] Evaluate tsrs, Oxfmt (with Biome), Vite+, fate, and Void in the
       order and with the gates set by the
       [tooling and data evaluation protocol](../docs/research/2026-11-tooling-and-data-evaluation.md)
@@ -150,7 +160,7 @@ rather than executable application boilerplate.
 - [ ] Adopt Vite 9 after GA, fixture migration, and plugin support (allow-list `server.fs` default)
 - [x] Oxlint as the default linter, after a recorded parity run ([ADR-042](../docs/adr/0016-oxlint-default-linter.md))
 - [ ] Promote Oxfmt or Vite+ only after Oxfmt 1.0 and a recorded parity run
-- [ ] Move TypeScript to 7.1 and tsrs to stable when both are GA
+- [ ] Move TypeScript to 7.1, already GA, after the templates pass with it; then compare tsrs
 - [ ] Keep Node.js 26 LTS as default until Node.js 27 enters Active LTS (expected October 2027)
 - [ ] Track criteria in [under-evaluation](under-evaluation.md#2027-horizon)
 

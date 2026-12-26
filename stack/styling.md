@@ -1,7 +1,7 @@
 ---
 title: "Styling & Animation"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -34,9 +34,11 @@ tier: 1
 | **clsx**           | Conditional class concatenation          | `pnpm add clsx`           |
 | **tailwind-merge** | Smart Tailwind class conflict resolution | `pnpm add tailwind-merge` |
 
-### cn() Helper — Required in Every Project
+### cn() Helper — Required with Tailwind
 
-Every project MUST have `src/shared/utils/cn.ts`:
+Every project that uses Tailwind MUST have `src/shared/utils/cn.ts`. With shadcn/ui, it is one line,
+`export { cn } from "cn"`, because the components already use
+[that package](../templates/cn-utility.md#with-shadcnui). Without shadcn/ui, install the two packages above:
 
 ```typescript
 import { clsx, type ClassValue } from "clsx";
@@ -68,8 +70,7 @@ export function cn(...inputs: ClassValue[]): string {
 <div className={"rounded-lg " + (isActive ? "bg-blue-50" : "")} />
 ```
 
-This is the shadcn/ui ecosystem standard pattern. Agents MUST use `cn()`
-whenever combining Tailwind classes conditionally.
+Agents MUST use `cn()` whenever combining Tailwind classes conditionally.
 
 ---
 

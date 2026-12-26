@@ -24,11 +24,11 @@
         "description": "A CI workflow gates pull requests.",
         "any_of": [".github/workflows/ci.yml", ".github/workflows/ci.yaml"],
         "severity": "error",
-        "scope": "workspace"
+        "scope": "repository"
       },
       {
         "id": "production.performance-budget",
-        "description": "Performance budgets are versioned.",
+        "description": "Performance budgets are versioned: page budgets for a web interface, latency and memory for a service.",
         "any_of": [
           "performance-budgets.json",
           "lighthouserc.json",
@@ -52,14 +52,14 @@
         "description": "Release identity, preview smoke, and rollout ownership are documented.",
         "any_of": ["docs/release-runbook.md", "RELEASE.md"],
         "severity": "error",
-        "scope": "workspace"
+        "scope": "repository"
       },
       {
         "id": "production.rollback-runbook",
         "description": "A tested rollback path and owner are documented.",
         "any_of": ["docs/rollback-runbook.md", "ROLLBACK.md"],
         "severity": "error",
-        "scope": "workspace"
+        "scope": "repository"
       },
       {
         "id": "production.threat-model",
@@ -72,14 +72,14 @@
         ],
         "content_any_of": ["## Principals"],
         "severity": "warning",
-        "scope": "workspace"
+        "scope": "repository"
       },
       {
         "id": "production.observability",
         "description": "Operational signals and release correlation are documented.",
         "any_of": ["docs/observability.md", "OBSERVABILITY.md"],
         "severity": "warning",
-        "scope": "workspace"
+        "scope": "repository"
       }
     ]
   },

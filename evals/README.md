@@ -8,6 +8,9 @@ the right verification gates.
 
 The minimum score is 90. Each score comes from one answer per scenario.
 
+Three scenarios have no answer from an agent yet: `new-api-without-language`, `existing-vue-app`, and
+`model-training-service`.
+
 ### Rust and Tauri, 2026-12-25
 
 Three scenarios, with the skill at commit `ddb0c4b`, in agents that could not see this

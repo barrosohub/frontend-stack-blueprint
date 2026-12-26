@@ -2,7 +2,7 @@
 // --run, and starts its image, so a template that does not work fails CI.
 // The jobs page extends the same project, and the MCP server is a second one.
 // Docker and DATABASE_URL are optional on a workstation and required in CI.
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { TLSSocket, createSecureContext } from "node:tls";
 import {
+  applyDocumentedChanges,
   root,
   stack,
   template,
@@ -66,6 +67,14 @@ function addCrates(name) {
   for (const [, args] of template(name).matchAll(/^ *cargo (add .+)$/gm)) {
     run("cargo", args.split(" "));
   }
+}
+
+// The command that `just openapi` runs, which must also work without a lockfile.
+function updateContract() {
+  const command = template("rust-api").match(
+    /^openapi:\n +UPDATE_OPENAPI=1 cargo (.+)$/m,
+  )[1];
+  run("cargo", command.split(" "), { env: { UPDATE_OPENAPI: "1" } });
 }
 
 function migrate(file) {
@@ -132,24 +141,20 @@ async function testImage() {
 
 function testPostgres() {
   writeFiles("rust-postgres");
-  appendFileSync(
-    resolve(project, "src/lib.rs"),
-    "\npub mod db;\npub mod notes;\n",
-  );
+  applyDocumentedChanges("rust-postgres", project);
   migrate("migrations/0001_notes.sql");
-  run("cargo", ["fmt", "--all"]);
+  updateContract();
   check();
 }
 
 function testJobs() {
   writeFiles("rust-jobs");
   addCrates("rust-jobs");
-  appendFileSync(resolve(project, "src/lib.rs"), "\npub mod receipts;\n");
+  applyDocumentedChanges("rust-jobs", project);
   migrate("migrations/0002_receipts.sql");
   // In the environment, the variable would also reach the queries inside apalis.
-  writeFile(project, ".env", `DATABASE_URL=${databaseUrl}\n`);
+  writeFile(project, ".env", `DATABASE_URL="${databaseUrl}"\n`);
   delete process.env.DATABASE_URL;
-  run("cargo", ["fmt", "--all"]);
   check();
 }
 
@@ -204,14 +209,14 @@ function testMcpServer() {
   writeFiles("rust-api", { skip: API_ONLY });
   writeFiles("rust-mcp");
   writeConfig(["rust"]);
-  run("cargo", ["generate-lockfile"]);
+  run("cargo", ["build"]);
   check();
 }
 
 try {
   writeFiles("rust-api");
   writeConfig(["rust-api"]);
-  run("cargo", ["test", "--test", "openapi"], { env: { UPDATE_OPENAPI: "1" } });
+  updateContract();
   check();
   const docker = spawnSync("docker", ["version"]).status === 0;
   // sqlx brings aws-lc-rs, which is C code, so the image build must be able to compile it.

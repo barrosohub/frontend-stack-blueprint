@@ -1,7 +1,7 @@
 ---
 title: "UI Components"
-version: "4.2.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -77,9 +77,9 @@ and integrates cleanly with shadcn/ui and Base UI or Radix UI overlays.
 | Current   | CLI `4.24.1`                                                    |
 | Init      | `pnpm dlx shadcn@4.24.1 init --base base`                       |
 
-**Important:** shadcn/ui is NOT an npm dependency — it's a collection of
-copy-paste components that combine the selected primitive base + Tailwind CSS. Components
-live in YOUR codebase, giving you full ownership and customization.
+**Important:** the components are copied into YOUR codebase, so you own and change them. They combine
+the selected primitive base with Tailwind CSS. The CLI also installs two npm packages that they need: `cn`, which
+merges classes, and `shadcn`, which has the base styles. Keep both.
 
 **When to use:** 80%+ of projects will benefit from shadcn/ui as the
 starting point for UI. It provides pre-styled, accessible components

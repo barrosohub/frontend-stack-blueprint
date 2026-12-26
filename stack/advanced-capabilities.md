@@ -1,7 +1,7 @@
 ---
 title: "Advanced Capabilities (optional)"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 scope: "optional-capability-gated"
 ---
@@ -91,7 +91,7 @@ Rules:
 
 ## Mermaid Diagrams
 
-Use Mermaid (≥12.0, current `12.4.1`) when a diagram is naturally represented
+Use Mermaid 12 (`mermaid@^12.4.1`, because `latest` is already 13) when a diagram is naturally represented
 as text and benefits from being version-controlled. Mermaid 12 defaults to ES2024
 (Safari 17.4+) and enables the ELK layout engine and `redux-color` / `neo` theme
 by default; existing v11 projects may configure `{ layout: "dagre", theme: "default", look: "classic" }`
@@ -100,7 +100,8 @@ to preserve legacy visuals.
 Rules:
 
 - Use `securityLevel: "strict"` for trusted application content.
-- Use `securityLevel: "sandbox"` for untrusted or externally supplied diagrams.
+- Use `securityLevel: "sandbox"` for untrusted or externally supplied diagrams. Mermaid 13 removed this mode, which
+  is one reason to stay on 12.
 - Disable interactive links and callbacks for untrusted diagrams.
 - Render asynchronously and isolate parse failures from the rest of the page.
 - Provide the source or a textual alternative for accessibility.
@@ -194,7 +195,7 @@ serializable projections to React components instead.
 ## Official References
 
 - [react-markdown security guidance](https://github.com/remarkjs/react-markdown#security)
-- [TanStack Table introduction](https://tanstack.com/table/latest/docs/introduction)
+- [TanStack Table overview](https://tanstack.com/table/latest/docs/overview)
 - [Recharts documentation](https://recharts.github.io/)
 - [Mermaid security configuration](https://mermaid.js.org/config/usage.html)
 - [CodeMirror documentation](https://codemirror.net/docs/)

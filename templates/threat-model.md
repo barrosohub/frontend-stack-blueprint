@@ -1,7 +1,7 @@
 ---
 title: "Template: Threat Model"
-version: "4.5.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -63,23 +63,23 @@ customer sees only their own data. Tests and `scripts/` do not ship.
 
 ### S1 Records API
 
-- paths: `src/records/**`
+- paths: `src/records.rs`
 - reached by: P1, P2
 - input: path identifiers and JSON bodies
 - invariants:
-  - I1 Every query filters by the customer in the session. Enforced: `src/records/store.ts` `forCustomer`.
+  - I1 Every query filters by the customer in the session. Enforced: `src/records.rs` `for_customer`.
 - sinks: SQL queries
 
 ### S2 Login
 
-- paths: `src/auth/**`
+- paths: `src/auth.rs`
 - reached by: P1
 - input: credentials, cookies, and redirect addresses
 - invariants:
-  - I2 The session identifier changes at login. Enforced: `src/auth/session.ts` `signIn`.
+  - I2 The session identifier changes at login. Enforced: `src/auth.rs` `sign_in`.
 - sinks: session store, redirects
 
 ## Global invariants
 
-- G1 No secret reaches the browser or the logs. Enforced: `src/config/env.ts` `publicEnv`.
+- G1 No secret reaches the browser or the logs. Enforced: `src/config.rs` `Config`.
 ```

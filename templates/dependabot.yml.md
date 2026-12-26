@@ -1,11 +1,14 @@
 ---
 title: "Template: Dependabot Configuration"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
 # Dependabot Template
+
+Keep only the entries that the repository has: `npm` for a `package.json`, `cargo` and `rust-toolchain` for a
+Rust project, and `docker` for a `Dockerfile`. `github-actions` applies to every project.
 
 ```yaml
 # .github/dependabot.yml
@@ -36,7 +39,38 @@ updates:
       time: "09:30"
       timezone: Etc/UTC
     open-pull-requests-limit: 5
+
+  # The entries below are for a Rust project. In a repository with both, use /apps/api.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    groups:
+      crates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:30"
+      timezone: Etc/UTC
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "11:00"
+      timezone: Etc/UTC
 ```
+
+For a crate below 1.0, a new minor may break the API, so read its changelog before you merge.
 
 Dependabot pull requests pass the full Production Reliability gate. Review major
 upgrades and security-sensitive runtime packages manually. Keep GitHub Actions

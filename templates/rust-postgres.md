@@ -1,7 +1,7 @@
 ---
 title: "Template: Rust with Postgres"
-version: "4.5.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -17,19 +17,21 @@ this page against a real Postgres.
    cargo add jiff-sqlx@1.0.0 --features postgres
    ```
 
-2. Create the files below, and add `pub mod db;` and `pub mod notes;` to `src/lib.rs`.
-3. Give the pool to the router: change `app()` to `app(pool: PgPool)`, and merge
-   `notes::router().with_state(pool)` next to `clock::router()`. The existing tests
-   become `#[sqlx::test]` functions that receive the pool.
-4. Read `DATABASE_URL` in `Config::from_env`, and call `db::connect` in `main` before the
-   server listens.
-5. Install the command-line tool with `cargo install --locked sqlx-cli@0.9.1`. Run
-   `cargo sqlx migrate run` and then `cargo sqlx prepare`, and commit the `.sqlx`
-   directory.
+2. Create the files below, and make the [changes](#changes) to the files of the API.
+3. Install the command-line tool. These features need no OpenSSL on your computer:
+
+   ```bash
+   cargo install --locked sqlx-cli@0.9.1 --no-default-features --features postgres,rustls,sqlx-toml
+   ```
+
+4. Set `DATABASE_URL` in the environment. Run `cargo sqlx migrate run` and then
+   `cargo sqlx prepare`, and commit the `.sqlx` directory.
+5. Run `just openapi`, because the API has two new routes.
 
 sqlx checks every `query!` against a real schema at compile time. It reads the schema from
 `DATABASE_URL`, or from `.sqlx` when there is no database, as in the image build. Run
-`cargo sqlx prepare` again after you change a query or a migration.
+`cargo sqlx prepare` again after you change a query or a migration. This also applies to
+`just openapi`, and to `pnpm contract` when the repository has a React app.
 
 The connection uses `aws-lc-rs` for TLS, which offers the
 [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange). The shorter
@@ -38,7 +40,8 @@ feature, `tls-rustls`, means `ring`, which does not.
 In CI, start a Postgres service, set `DATABASE_URL`, run `cargo sqlx migrate run` before
 clippy, and add `cargo sqlx prepare --check` so that a stale `.sqlx` fails.
 
-On Cloudflare Containers, store the URL with `npx wrangler@4.173.1 secret put DATABASE_URL`,
+On Cloudflare Containers, store the URL with `npx wrangler@4.173.1 secret put DATABASE_URL`
+(Node.js 22.19 or later),
 pass it in the `env` of `container.start()`, and set `enableInternet` to `true`.
 
 With Neon, use the direct connection string. The process keeps its own pool, and the
@@ -54,6 +57,15 @@ create table notes (
     text text not null check (char_length(text) between 1 and 500),
     created_at timestamptz not null default now()
 );
+```
+
+### `build.rs`
+
+```rust
+// `sqlx::migrate!` embeds the migrations, so a new one must start a new build.
+fn main() {
+    println!("cargo:rerun-if-changed=migrations");
+}
 ```
 
 ### `src/db.rs`
@@ -181,6 +193,71 @@ async fn read_note(
 }
 ```
 
+## Changes
+
+Remove the lines with `-`, and add the lines with `+`. CI applies these blocks too.
+
+### Change `src/lib.rs`
+
+```diff
+ pub mod config;
++pub mod db;
+ pub mod error;
++pub mod notes;
+@@
+ use axum::{Router, http::StatusCode, routing::get};
++use sqlx::PgPool;
+@@
+-fn routes() -> OpenApiRouter {
+-    OpenApiRouter::with_openapi(Document::openapi()).nest("/api", clock::router())
++fn routes() -> OpenApiRouter<PgPool> {
++    let api = notes::router().merge(clock::router().with_state(()));
++    OpenApiRouter::with_openapi(Document::openapi()).nest("/api", api)
+ }
+@@
+-pub fn app() -> Router {
+-    let (router, _) = routes().split_for_parts();
++pub fn app(pool: PgPool) -> Router {
++    let (router, _) = routes().with_state(pool).split_for_parts();
+```
+
+### Change `src/config.rs`
+
+```diff
+     pub port: u16,
++    pub database_url: String,
+@@
+             port: port.parse().context("PORT must be a port number")?,
++            database_url: env::var("DATABASE_URL").context("DATABASE_URL is missing")?,
+```
+
+### Change `src/main.rs`
+
+```diff
+-use api::config::Config;
++use api::{config::Config, db};
+@@
+-    let router = api::app();
++    let pool = db::connect(&config.database_url).await?;
++    let router = api::app(pool);
+```
+
+### Change `tests/http.rs`
+
+These tests do not use the database, so their pool never connects.
+
+```diff
+ use serde_json::Value;
++use sqlx::postgres::PgPoolOptions;
+ use tower::ServiceExt;
+@@
+-    let response = api::app().oneshot(request).await.unwrap();
++    let pool = PgPoolOptions::new()
++        .connect_lazy("postgres://localhost")
++        .unwrap();
++    let response = api::app(pool).oneshot(request).await.unwrap();
+```
+
 ## Tests
 
 ### `tests/notes.rs`
@@ -196,10 +273,6 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 
-fn app(pool: PgPool) -> Router {
-    api::notes::router().with_state(pool).split_for_parts().0
-}
-
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status();
@@ -208,7 +281,7 @@ async fn send(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
 }
 
 fn create(text: &str) -> Request<Body> {
-    Request::post("/notes")
+    Request::post("/api/notes")
         .header(CONTENT_TYPE, "application/json")
         .body(Body::from(json!({ "text": text }).to_string()))
         .unwrap()
@@ -217,26 +290,26 @@ fn create(text: &str) -> Request<Body> {
 // Each test gets its own database with the migrations applied.
 #[sqlx::test]
 async fn reads_back_a_created_note(pool: PgPool) {
-    let app = app(pool);
+    let app = api::app(pool);
     let (status, created) = send(&app, create("hello")).await;
     assert_eq!(status, StatusCode::CREATED);
 
-    let path = format!("/notes/{}", created["id"]);
+    let path = format!("/api/notes/{}", created["id"]);
     let request = Request::get(path).body(Body::empty()).unwrap();
     assert_eq!(send(&app, request).await, (StatusCode::OK, created));
 }
 
 #[sqlx::test]
 async fn rejects_an_empty_note(pool: PgPool) {
-    let (status, body) = send(&app(pool), create("  ")).await;
+    let (status, body) = send(&api::app(pool), create("  ")).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body["code"], "invalid");
 }
 
 #[sqlx::test]
 async fn unknown_note_is_not_found(pool: PgPool) {
-    let request = Request::get("/notes/1").body(Body::empty()).unwrap();
-    let (status, body) = send(&app(pool), request).await;
+    let request = Request::get("/api/notes/1").body(Body::empty()).unwrap();
+    let (status, body) = send(&api::app(pool), request).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["code"], "not_found");
 }

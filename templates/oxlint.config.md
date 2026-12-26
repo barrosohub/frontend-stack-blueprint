@@ -1,14 +1,14 @@
 ---
 title: "Template: Oxlint Configuration"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
 # oxlint.config.ts Template
 
 ```bash
-pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.0"
+pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.1"
 ```
 
 ```typescript
@@ -74,7 +74,7 @@ fails in your project, use [ESLint](eslint.config.md), which runs the same rules
 
 1. Install the packages above, and add `oxlint.config.ts`.
 2. Change the `lint` script to `oxlint --deny-warnings`, and `eslint --fix` in lint-staged to
-   `oxlint --fix`.
+   `oxlint --fix --no-error-on-unmatched-pattern`.
 3. Replace `eslint-disable` comments with `oxlint-disable` as you change those files. Oxlint
    accepts both.
 4. If the project has ESLint plugins of its own, list them in `jsPlugins`, or stay on ESLint.

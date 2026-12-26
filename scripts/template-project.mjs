@@ -72,6 +72,37 @@ export function writeDocumentedFiles(name, directory, { skip = [] } = {}) {
   if (count === 0) throw new Error(`templates/${name}.md: no files`);
 }
 
+// For a template that changes files of another one. Every "### Change `path`" heading
+// is followed by a diff block, whose parts are separated by "@@" lines.
+export function applyDocumentedChanges(name, directory) {
+  const changes = template(name)
+    .split(/^### Change `/m)
+    .slice(1);
+  if (changes.length === 0) throw new Error(`templates/${name}.md: no changes`);
+  for (const change of changes) {
+    const path = change.slice(0, change.indexOf("`"));
+    const diff = change.match(/^```diff\n([\s\S]*?)^```$/m)?.[1];
+    if (!diff) throw new Error(`templates/${name}.md: no diff for ${path}`);
+    let content = readFileSync(resolve(directory, path), "utf8");
+    for (const part of diff.split(/^@@\n/m)) {
+      const lines = part.trimEnd().split("\n");
+      const side = (sign) =>
+        lines
+          .filter((line) => line === "" || line[0] === " " || line[0] === sign)
+          .map((line) => `${line.slice(1)}\n`)
+          .join("");
+      const before = side("-");
+      if (content.split(before).length !== 2) {
+        throw new Error(
+          `templates/${name}.md: ${path} must contain this once:\n${before}`,
+        );
+      }
+      content = content.replace(before, () => side("+"));
+    }
+    writeFile(directory, path, content);
+  }
+}
+
 // The frontend templates, with a small page that uses them. `manifest` replaces
 // fields of package.json.
 export function writeFrontend(project, manifest = {}) {

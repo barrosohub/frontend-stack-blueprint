@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.4.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.4.1` (2026-12-26).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -22,7 +22,7 @@
 - Forbid `unsafe` in the `[lints]` table of every crate. A crate that cannot avoid it needs a recorded exception.
 - Make CI run `cargo fmt --check`, clippy with `-D warnings`, cargo-nextest, the documentation tests, and cargo-deny.
 - Test each feature through its public interface. For an API, send requests to the router and check the status and the body.
-- Organize code in modules by feature. Keep one crate until a second binary or shared code needs a workspace, and keep `main.rs` to startup and shutdown.
+- Organize code in modules by feature. Put a second program in `src/bin`, keep one crate until a second crate needs a workspace, and keep `main.rs` to startup and shutdown.
 - Return errors instead of panicking: no `unwrap`, `expect`, or `panic!` in code that handles a request. Use `thiserror` for errors that callers match on and `anyhow` for context.
 - Answer with a stable error code and a safe message. Log the cause, and never send it to the client.
 - Read configuration once at startup and stop when it is invalid. Deserialize input into types, validate it, and never build SQL by joining strings.
@@ -49,7 +49,7 @@ works and suggest recording it as a decision, instead of migrating without being
 ## Never
 
 - Do not install the full catalog by default.
-- Do not place secrets in client-visible environment variables or generated reports.
+- Do not place secrets in the repository, a container image, a log, a generated report, or an environment variable that the client can read.
 - Do not install a third-party agent skill before you scan it and read its instructions and scripts; `stack/security.md` has the command. Install a fixed commit or tag.
 - Do not infer optional profiles from preference alone.
 - Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
@@ -60,39 +60,39 @@ works and suggest recording it as a decision, instead of migrating without being
 Install a row only when the project needs it. "Tested" is the version the blueprint
 was verified with, not necessarily the newest one.
 
-| Technology                | Range              | Tested  | When                                                     | Install                                                                                                |
-| ------------------------- | ------------------ | ------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Rust                      | `>=1.94.0 <2.0.0`  | 1.101.0 | Always                                                   |                                                                                                        |
-| axum                      | `>=0.8.0 <0.9.0`   | 0.8.9   | HTTP framework                                           | `axum@0.8`                                                                                             |
-| actix-web                 | `>=4.18.2 <5.0.0`  | 4.25.0  | HTTP framework (alternative)                             | `actix-web@4`                                                                                          |
-| loco-rs                   | `>=1.4.0 <2.0.0`   | 1.4.0   | Full-stack framework on axum (optional)                  | `loco-rs@1`                                                                                            |
-| rmcp                      | `>=3.17.0 <4.0.0`  | 3.17.0  | Official SDK for MCP servers (optional)                  | `rmcp@3 --no-default-features --features server,macros,transport-io`                                   |
-| schemars                  | `>=1.0.0 <2.0.0`   | 1.2.3   | JSON Schema of the arguments of an MCP tool (optional)   | `schemars@1`                                                                                           |
-| apalis                    | `>=1.5.0 <2.0.0`   | 1.5.0   | Background jobs (optional)                               | `apalis@1 --no-default-features`                                                                       |
-| apalis-postgres           | `>=1.3.0 <2.0.0`   | 1.3.0   | Keeps the jobs of apalis in Postgres (optional)          | `apalis-postgres@1 --no-default-features --features migrate,tokio`                                     |
-| tower-http                | `>=0.7.0 <0.8.0`   | 0.7.1   | HTTP middleware for axum: timeouts, body limits, tracing | `tower-http@0.7`                                                                                       |
-| tokio                     | `>=1.54.1 <2.0.0`  | 1.55.0  | Async runtime                                            | `tokio@1`                                                                                              |
-| serde                     | `>=1.0.0 <2.0.0`   | 1.0.230 | Serialization                                            | `serde@1 --features derive`                                                                            |
-| serde_json                | `>=1.0.157 <2.0.0` | 1.0.157 | JSON                                                     | `serde_json@1`                                                                                         |
-| thiserror                 | `>=2.0.0 <3.0.0`   | 2.0.24  | Error types in libraries and domain code                 | `thiserror@2`                                                                                          |
-| anyhow                    | `>=1.0.103 <2.0.0` | 1.0.105 | Error context in binaries                                | `anyhow@1`                                                                                             |
-| tracing                   | `>=0.1.40 <0.2.0`  | 0.1.45  | Structured logs and spans                                | `tracing@0.1`                                                                                          |
-| tracing-subscriber        | `>=0.3.20 <0.4.0`  | 0.3.24  | Log output and filters                                   | `tracing-subscriber@0.3 --features env-filter,json`                                                    |
-| sqlx                      | `>=0.9.0 <0.10.0`  | 0.9.1   | SQL with compile-time checks, for Postgres or SQLite     | `sqlx@0.9 --no-default-features --features macros,migrate,postgres,runtime-tokio,tls-rustls-aws-lc-rs` |
-| sea-orm                   | `>=2.0.0 <3.0.0`   | 2.0.4   | ORM (alternative)                                        | `sea-orm@2 --no-default-features --features macros,runtime-tokio,sqlx-postgres,with-json,with-uuid`    |
-| jiff                      | `>=1.0.0 <2.0.0`   | 1.1.1   | Dates and time zones                                     | `jiff@1`                                                                                               |
-| jiff-sqlx                 | `>=1.0.0 <2.0.0`   | 1.0.0   | jiff types in sqlx queries                               | `jiff-sqlx@1`                                                                                          |
-| utoipa                    | `>=6.0.0 <7.0.0`   | 6.0.0   | OpenAPI generated from the code                          | `utoipa@6`                                                                                             |
-| utoipa-axum               | `>=0.3.0 <0.4.0`   | 0.3.0   | utoipa routes for axum                                   | `utoipa-axum@0.3`                                                                                      |
-| axum-login                | `>=0.19.0 <0.20.0` | 0.19.0  | Login and authorization on sessions                      | `axum-login@0.19`                                                                                      |
-| tower-sessions            | `>=0.15.0 <0.16.0` | 0.15.0  | Cookie sessions                                          | `tower-sessions@0.15`                                                                                  |
-| tower-sessions-sqlx-store | `>=0.16.0 <0.17.0` | 0.16.0  | Sessions stored through sqlx                             | `tower-sessions-sqlx-store@0.16`                                                                       |
-| openidconnect             | `>=4.0.0 <5.0.0`   | 4.1.0   | Login with an external provider                          | `openidconnect@4 --no-default-features`                                                                |
-| tower                     | `>=0.5.0 <0.6.0`   | 0.5.3   | Calls the axum router from tests                         | `tower@0.5 --dev --features util`                                                                      |
-| http-body-util            | `>=0.1.0 <0.2.0`   | 0.1.5   | Reads response bodies in tests                           | `http-body-util@0.1 --dev`                                                                             |
-| cargo-nextest             | `>=0.9.0 <0.10.0`  | 0.9.154 | Test runner; doctests still need cargo test --doc        | `cargo-nextest@0.9 --locked`                                                                           |
-| cargo-deny                | `>=0.22.0 <0.23.0` | 0.22.3  | Advisories, licenses, banned crates, and sources         | `cargo-deny@0.22 --locked`                                                                             |
-| sqlx-cli                  | `>=0.9.0 <0.10.0`  | 0.9.1   | Migrations, and query data for builds without a database | `sqlx-cli@0.9 --locked`                                                                                |
+| Technology                | Range               | Tested  | When                                                     | Install                                                                                                |
+| ------------------------- | ------------------- | ------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Rust                      | `>=1.94.0 <2.0.0`   | 1.101.0 | Always                                                   |                                                                                                        |
+| axum                      | `>=0.8.0 <0.9.0`    | 0.8.9   | HTTP framework                                           | `axum@0.8`                                                                                             |
+| actix-web                 | `>=4.18.2 <5.0.0`   | 4.25.0  | HTTP framework (alternative)                             | `actix-web@4`                                                                                          |
+| loco-rs                   | `>=1.4.0 <2.0.0`    | 1.4.0   | Full-stack framework on axum (optional)                  | `loco-rs@1`                                                                                            |
+| rmcp                      | `>=3.17.0 <4.0.0`   | 3.17.0  | Official SDK for MCP servers (optional)                  | `rmcp@3 --no-default-features --features server,macros,transport-io`                                   |
+| schemars                  | `>=1.0.0 <2.0.0`    | 1.2.3   | JSON Schema of the arguments of an MCP tool (optional)   | `schemars@1`                                                                                           |
+| apalis                    | `>=1.5.0 <2.0.0`    | 1.5.0   | Background jobs (optional)                               | `apalis@1 --no-default-features`                                                                       |
+| apalis-postgres           | `>=1.3.0 <2.0.0`    | 1.3.0   | Keeps the jobs of apalis in Postgres (optional)          | `apalis-postgres@1 --no-default-features --features migrate,tokio`                                     |
+| tower-http                | `>=0.7.0 <0.8.0`    | 0.7.1   | HTTP middleware for axum: timeouts, body limits, tracing | `tower-http@0.7 --features limit,timeout,trace`                                                        |
+| tokio                     | `>=1.54.1 <2.0.0`   | 1.55.0  | Async runtime                                            | `tokio@1 --features macros,net,rt-multi-thread,signal`                                                 |
+| serde                     | `>=1.0.0 <2.0.0`    | 1.0.230 | Serialization                                            | `serde@1 --features derive`                                                                            |
+| serde_json                | `>=1.0.157 <2.0.0`  | 1.0.157 | JSON                                                     | `serde_json@1`                                                                                         |
+| thiserror                 | `>=2.0.0 <3.0.0`    | 2.0.24  | Error types in libraries and domain code                 | `thiserror@2`                                                                                          |
+| anyhow                    | `>=1.0.103 <2.0.0`  | 1.0.105 | Error context in binaries                                | `anyhow@1`                                                                                             |
+| tracing                   | `>=0.1.40 <0.2.0`   | 0.1.45  | Structured logs and spans                                | `tracing@0.1`                                                                                          |
+| tracing-subscriber        | `>=0.3.20 <0.4.0`   | 0.3.24  | Log output and filters                                   | `tracing-subscriber@0.3 --features env-filter,json`                                                    |
+| sqlx                      | `>=0.9.0 <0.10.0`   | 0.9.1   | SQL with compile-time checks, for Postgres or SQLite     | `sqlx@0.9 --no-default-features --features macros,migrate,postgres,runtime-tokio,tls-rustls-aws-lc-rs` |
+| sea-orm                   | `>=2.0.0 <3.0.0`    | 2.0.4   | ORM (alternative)                                        | `sea-orm@2 --no-default-features --features macros,runtime-tokio,sqlx-postgres,with-json,with-uuid`    |
+| jiff                      | `>=1.0.0 <2.0.0`    | 1.1.1   | Dates and time zones                                     | `jiff@1`                                                                                               |
+| jiff-sqlx                 | `>=1.0.0 <2.0.0`    | 1.0.0   | jiff types in sqlx queries                               | `jiff-sqlx@1 --features postgres`                                                                      |
+| utoipa                    | `>=6.0.0 <7.0.0`    | 6.0.0   | OpenAPI generated from the code                          | `utoipa@6`                                                                                             |
+| utoipa-axum               | `>=0.3.0 <0.4.0`    | 0.3.0   | utoipa routes for axum                                   | `utoipa-axum@0.3`                                                                                      |
+| axum-login                | `>=0.19.0 <0.20.0`  | 0.19.0  | Login and authorization on sessions                      | `axum-login@0.19`                                                                                      |
+| tower-sessions            | `>=0.15.0 <0.16.0`  | 0.15.0  | Cookie sessions                                          | `tower-sessions@0.15`                                                                                  |
+| tower-sessions-sqlx-store | `>=0.16.0 <0.17.0`  | 0.16.0  | Sessions stored through sqlx                             | `tower-sessions-sqlx-store@0.16 --features postgres`                                                   |
+| openidconnect             | `>=4.0.0 <5.0.0`    | 4.1.0   | Login with an external provider                          | `openidconnect@4 --no-default-features`                                                                |
+| tower                     | `>=0.5.0 <0.6.0`    | 0.5.3   | Calls the axum router from tests                         | `tower@0.5 --dev --features util`                                                                      |
+| http-body-util            | `>=0.1.0 <0.2.0`    | 0.1.5   | Reads response bodies in tests                           | `http-body-util@0.1 --dev`                                                                             |
+| cargo-nextest             | `>=0.9.150 <0.10.0` | 0.9.154 | Test runner; doctests still need cargo test --doc        | `cargo-nextest@0.9 --locked`                                                                           |
+| cargo-deny                | `>=0.22.0 <0.23.0`  | 0.22.3  | Advisories, licenses, banned crates, and sources         | `cargo-deny@0.22 --locked`                                                                             |
+| sqlx-cli                  | `>=0.9.0 <0.10.0`   | 0.9.1   | Migrations, and query data for builds without a database | `sqlx-cli@0.9 --locked`                                                                                |
 
 Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 "alternative" or "optional" replace a default; do not add them next to it.
@@ -104,8 +104,8 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 ## Profiles
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
-- Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
-- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
+- Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies. If a project uses neither stack, select no profile and follow its own instructions.
+- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
 - Add a queue only when the work cannot finish inside the request. On Cloudflare use Queues for one short step and Workflows for several steps or a wait; with Postgres on a server that is always on, use apalis in Rust, or pg-boss in an existing TypeScript server. Do not add a broker without a real case, and keep a queue that the project already has. Write each job so that it can run twice, limit its attempts and its time, send an identifier instead of the data, and alert on jobs that failed for the last time.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
@@ -121,7 +121,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <path>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project <path>
 ```
 
 The checker needs Node.js, but not Rust. Add `--run` to also execute formatting,

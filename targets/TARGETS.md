@@ -1,7 +1,7 @@
 ---
 title: "Deployment Targets — Overview"
-version: "4.2.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -9,24 +9,34 @@ tier: 2
 
 ## Concept
 
-The stack (defined in `stack/`) is the **core**. It works standalone for
-any browser project. When the project requires a specific runtime,
-hosting, or packaging, attach a **deployment target**.
+The stack (defined in `stack/`) says how to write the code. A **deployment
+target** says where it runs. A web interface runs in the browser unless the
+project says otherwise. A backend or a tool uses the
+[table for Rust projects](#backend-and-tools-where-it-runs).
 
 ## Agent Instructions
 
 ```
-1. ALWAYS start with the stack core
+1. ALWAYS start with the stack of the project: frontend, Rust, or both
 2. ONLY consult targets/ if the project requires it
-3. Project doesn't specify where it runs → use the Browser target and document support policy
+3. Web interface doesn't specify where it runs → use the Browser target and document support policy
 4. Every target inherits the applicable Production Reliability profile
 5. Web frontend needs hosting → use Cloudflare Workers Static Assets (Cloudflare-First Deployment Policy, mandatory #1 default)
 6. Existing Pages project MAY stay on Pages; do not force a migration without a runtime benefit, and never choose Pages for a new project
 7. Vercel, Netlify, or any other host ONLY on explicit developer request or a recorded constraint that rules Cloudflare out
 8. Project asks for desktop/mobile/PWA → consult relevant target
-9. Rust API needs hosting → use Cloudflare Containers; Workers for a small API whose crates compile to WebAssembly; the project's own server needs no exception
+9. Backend or tool → use the table "Backend and Tools: Where It Runs"; the project's own server needs no exception
 10. Ambiguous context → ASK the developer. NEVER guess.
 ```
+
+## Backend and Tools: Where It Runs
+
+| What you build                        | Where it runs                                                                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rust API, or MCP server over HTTP     | [Cloudflare Containers](cloudflare-containers.md) (paid plan). For free: your own server, or Workers when every crate compiles to WebAssembly |
+| Worker that reads Cloudflare Queues   | Cloudflare Workers, with no page: see the [template](../templates/cloudflare-queues.md)                                                       |
+| Process that takes jobs from Postgres | A server that is always on. A container that sleeps runs no jobs                                                                              |
+| Command-line tool, or MCP over stdio  | The computer of the person who uses it. There is no host: publish a binary                                                                    |
 
 ## Available Targets
 
@@ -38,8 +48,8 @@ hosting, or packaging, attach a **deployment target**.
 | **Cloudflare Containers**            | A Rust API (default host)                                      | + Dockerfile, Worker in front, Wrangler                                  |
 | **Cloudflare Pages**                 | Existing Pages projects only                                   | + Pages hosting, Wrangler CLI                                            |
 | **Vercel**                           | Explicit request or recorded Cloudflare non-fit only           | + Vercel platform, optional Vercel CLI                                   |
-| **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥45, Forge 8, electron-updater                                |
-| **Tauri**                            | Desktop lightweight, minimal bundle, Rust                      | + Tauri ≥2.10, Rust, Tauri plugins                                       |
+| **Electron**                         | Desktop, JS-only team, max compat                              | + Electron ≥45, Forge 8                                                  |
+| **Tauri**                            | Desktop lightweight, minimal bundle, Rust                      | + Tauri ≥2.11.1, Rust, Tauri plugins                                     |
 | **PWA**                              | Web with offline capability                                    | + vite-plugin-pwa ≥2.0                                                   |
 
 ## Quick Comparison: Cloudflare Workers vs Pages vs Vercel

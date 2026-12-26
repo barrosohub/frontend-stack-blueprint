@@ -1,7 +1,7 @@
 ---
 title: "DESIGN.md Design Contract"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -61,7 +61,7 @@ choosing a new visual direction.
 - Start from [the blueprint template](../templates/DESIGN.example.md), but
   never ship the template unchanged.
 - Use the canonical section order: Overview, Colors, Typography, Layout,
-  Elevation & Depth, Shapes, Motion (optional), Components, Do's and Don'ts. `@google/design.md` `0.5.0` warns when Motion follows Do's and Don'ts.
+  Elevation & Depth, Shapes, Motion (optional), Voice & Content Strategy (optional), Components, Do's and Don'ts. `@google/design.md` `0.5.0` warns when Motion follows Do's and Don'ts.
 - Preserve unknown sections and extension tokens. The alpha specification is
   intentionally extensible.
 - Use concrete visual references and product-specific rationale instead of

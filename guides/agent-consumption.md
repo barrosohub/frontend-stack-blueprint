@@ -1,7 +1,7 @@
 ---
 title: "Agent-Native Consumption"
-version: "4.1.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -27,22 +27,28 @@ into a project generator.
 
 ## Apply to a Repository
 
-Copy and customize the example configuration:
+Create `blueprint.config.json` in the root of the project. For a React app:
 
-```sh
-cp <blueprint>/blueprint.config.example.json <project>/blueprint.config.json
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/schemas/consumer-config.schema.json",
+  "blueprint_version": "4.4.1",
+  "profiles": ["browser-app"]
+}
 ```
+
+For a Rust API, use `"profiles": ["rust-api"]`, and for a Rust tool or library, `"profiles": ["rust"]`.
 
 Select only profiles supported by product requirements or repository evidence
 (`core` is inherited automatically, and every UI profile inherits the `frontend`
-stack profile, and `rust-api` inherits `rust`; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
+stack profile, and `rust-api` inherits `rust`; `networked-app` and `cloudflare-worker-app` are for React apps only; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <project>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project <project>
 ```
 
-No clone is needed. Pin a release tag or a commit in CI, for example
+npm 12 blocks packages from Git unless you allow them; older versions accept the same option. No clone is needed. Pin a release tag or a commit in CI, for example
 `github:barrosohub/stack-blueprint#<tag>`, so a blueprint update cannot change your
 result without a review.
 
@@ -81,7 +87,8 @@ Rust installed unless you add `--run`. It checks every member of a Cargo workspa
 takes each version from the lockfile.
 
 Cargo has no `scripts` field, so a check counts as evidence when a CI workflow, a
-`justfile`, a `Makefile`, `mise.toml`, or a script in `scripts/` runs it. Commented or
+`justfile`, a `Makefile`, `mise.toml`, or a script in `scripts/` runs it. The `ci` command of
+`production-service` may be a recipe or a task too. Commented or
 printed commands do not count.
 
 ## Code Rules
@@ -97,7 +104,8 @@ same rules. Rules marked
 Point `--project` at the package, such as `apps/web`. The lockfile, CI workflow, and
 runbooks may live in the workspace root, which is the nearest parent directory with a
 `pnpm-workspace.yaml` or a `workspaces` field in `package.json`. For a crate, it is also
-the nearest parent `Cargo.toml` with a `[workspace]` table.
+the nearest parent `Cargo.toml` with a `[workspace]` table. CI workflows and runbooks also count in the
+root of the Git repository, because GitHub runs only the workflows there.
 
 With React and Rust in one repository, each app has its own `blueprint.config.json` and is checked on
 its own: `apps/web` with the frontend profiles, `apps/api` with `rust-api`. The
@@ -142,11 +150,12 @@ npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint
 ```
 
 It includes a copy of the guide and needs no clone. Otherwise give the agent
-[`agents/frontend.md`](../agents/frontend.md), the selected profiles, and this page. In both cases the
+the guide of the stack, [`agents/frontend.md`](../agents/frontend.md) or [`agents/rust.md`](../agents/rust.md),
+the selected profiles, and this page. In both cases the
 agent must inspect first, present Impact Preflight, preserve project-local rules,
 apply only authorized changes, and rerun both project checks and conformance.
 
-The project guide, `llms.txt`, and `llms-full.txt` are generated. Change
+The guides in `agents/`, `llms.txt`, and `llms-full.txt` are generated. Change
 `stack.yaml`, `agent-contract.json`, or `profiles/`, and run `pnpm generate:agents`.
 
 ## Evaluate an Agent

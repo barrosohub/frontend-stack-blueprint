@@ -7,6 +7,9 @@ tier: 3
 
 # Vector Database and Agent Framework Candidates
 
+> **Updated by [ADR-044](../adr/0018-choose-a-stack.md):** Rust comes first for a backend, and the Python stack comes before
+> the agents, in 4.6 and 4.7. The text below is the original plan.
+
 ## Decision and scope
 
 The blueprint will cover vector search and AI agents, after [queues and messaging](2026-12-messaging-and-queues.md), in **TypeScript and Rust first**.

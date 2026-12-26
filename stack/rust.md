@@ -1,11 +1,11 @@
 ---
-title: "Rust"
-version: "4.5.0"
-updated: "2026-12-25"
+title: "Backend and Tools in Rust"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Rust
+# Backend and Tools in Rust
 
 > For Rust APIs, command-line tools, MCP servers, and libraries. The rules and the full
 > version table are in the [Rust guide](../agents/rust.md). This page explains the choices.
@@ -54,7 +54,8 @@ tests/         calls the router over HTTP types
   private modules inside.
 - With a React app in the same repository, the crate lives in `apps/api`. The
   [template](../templates/react-rust.md) shows the layout and the shared contract.
-- Create a workspace when a second binary or shared code appears, not before.
+- A second program of the same crate, such as a job worker, goes in `src/bin/`. Create a workspace only when a
+  second crate appears.
 - Put lints, edition, and dependency versions in `[workspace.lints]`,
   `[workspace.package]`, and `[workspace.dependencies]` once a workspace exists.
 

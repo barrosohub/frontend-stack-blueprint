@@ -7,13 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1] — 2026-12-26
+
+Corrects what an audit of the whole repository found, and makes the Rust templates offer the post-quantum key exchange. Configurations for 4.0 to 4.4.0 stay valid. See [Blueprint 4.4.0 → 4.4.1](guides/migration-paths.md#blueprint-440--441).
+
+**The checker now fails projects on versions with a known security flaw:** `vite` below 8.3.7, `zod` below 4.6.6, `@tauri-apps/api` and `@tauri-apps/cli` below 2.11.1, and `wrangler` below 4.59.1. Update the package; it needs no other change.
+
 ### Added
 
 - **Post-quantum key exchange:** [Security](stack/security.md#post-quantum-key-exchange) says how to protect traffic that someone records today, on public endpoints and on connections to the database and the login provider. Cloudflare, Neon, and Node.js already offer it, and Cloudflare Tunnel brings it to [your own server](targets/cloudflare-containers.md#start-for-free) for free. The [threat model](templates/threat-model.md) now asks how long each asset must stay secret ([ADR-047](docs/adr/0021-post-quantum-key-exchange.md)).
+- **Where a backend runs:** the [targets page](targets/TARGETS.md#backend-and-tools-where-it-runs) says where to host an API, a job worker, a command-line tool, and an MCP server.
+- **Which project?** The [new project guide](guides/new-project-setup.md#which-project) sends each kind of project to its own page first.
+
+### Changed
+
+- **Minimum versions:** the four above, plus React Router 8.5.1, pnpm 12.10.0, Better Auth 1.7.16, PDF.js 6.2.108, ProseMirror View 1.42.3, and cargo-nextest 0.9.150. The checker does not read this second group.
+- **Checker:** CI workflows and runbooks also count in the root of the Git repository, so a Rust API in `apps/api` no longer needs a workspace file. The `ci` command may be a task in `mise.toml`, and a `package.json` that only pins Wrangler no longer hides the recipes of the `justfile`. A project with neither stack gets a message that says to follow its own instructions.
+- **Titles:** pages that are only about the frontend say so, such as [Frontend Core](stack/core.md) and [New Frontend Project](guides/new-project-setup.md). The file names did not change. `llms.txt` groups the pages by stack.
+- **Prisma and Better Auth:** only for a server that is already TypeScript, or for a Worker. A new backend follows the [Rust guide](agents/rust.md).
 
 ### Fixed
 
 - **TLS in the Rust templates:** the connection to Postgres did not offer the post-quantum key exchange, because the sqlx feature `tls-rustls` means `ring`. The templates now use `aws-lc-rs`, also in apalis-postgres, and [Login](stack/rust.md#login) shows how to do it in openidconnect. The template's `deny.toml` rejects `ring`, so change the two features before you copy it. CI tests the connection against a server that accepts only the hybrid exchange. SeaORM now has an install command that passes that policy; Loco always brings `ring` and needs an exception.
+- **Rust templates:** the [Postgres](templates/rust-postgres.md) and [jobs](templates/rust-jobs.md) pages had steps missing, so a project that followed them did not compile. Each change to a file is now a `diff` block that CI applies as written. The image of the jobs template contains the worker, and `sqlx-cli` installs without OpenSSL.
+- **Checker command:** npm 12 blocks packages from Git, so the documented `npx` command failed. It has `--allow-git=root` now, which also works on npm 10 and 11.
+- **Frontend templates:** the CI template sets the variables that the build requires, `wrangler.jsonc` has the block that `wrangler preview` requires, Playwright starts Vite and not the Cloudflare preview, and a commit with only ignored files no longer fails in lint-staged.
+- **Outdated facts:** KV Instant is a private beta, `cf` and Artifacts are generally available, Mermaid 13 has no `sandbox` mode, Containers go up to 24 GiB, and Temporal is in every major browser.
+- **Electron:** the page recommended `electron-updater` with Electron Forge, which do not work together. It now says so; the new default is [under evaluation](backlog/under-evaluation.md).
 
 ## [4.4.0] — 2026-12-25
 

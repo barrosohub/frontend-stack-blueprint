@@ -1,11 +1,14 @@
 ---
 title: "Observability"
-version: "3.3.0"
-updated: "2026-12-24"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
 # Observability
+
+> The packages on this page are for the web interface. A Rust API writes its logs with `tracing`, as JSON
+> on standard output: see [Backend](#backend).
 
 ## Sentry
 
@@ -126,13 +129,24 @@ export (including local traces in `wrangler dev` / `vite dev`).
 | Capability             | Default                  | Activate When                                                                |
 | ---------------------- | ------------------------ | ---------------------------------------------------------------------------- |
 | Errors & crashes       | Sentry                   | A deployed application needs alerting, diagnosis, and release correlation    |
-| Distributed tracing    | OpenTelemetry            | Frontend spans must correlate with backend/edge services                     |
+| Distributed tracing    | OpenTelemetry            | Browser spans must correlate with backend/edge services                      |
 | Feature flags          | Statsig                  | The product needs staged rollout, experiments, or dynamic configuration      |
 | Lightweight Web Vitals | Cloudflare Web Analytics | Field Core Web Vitals RUM is needed without full browser SDK instrumentation |
 
 These tools may complement one another, but **none is installed merely because a
 project was initialized**. Apply YAGNI and activate only the capability the product
 will operate.
+
+## Backend
+
+- **Logs:** the [Rust API template](../templates/rust-api.md) writes JSON to standard output with
+  `tracing`. On Cloudflare Containers, the dashboard keeps them for
+  [seven days](https://developers.cloudflare.com/containers/faq/). On your own server, the log driver
+  of the container runtime keeps them, so set a maximum size.
+- **Errors and traces:** the blueprint has no default crate for them yet. Sentry
+  [supports axum](https://docs.sentry.io/platforms/rust/guides/axum/). Ask before you add a crate.
+- **Alerts:** alert on what a person must act on, such as failed requests, a full disk, or the
+  [age of the oldest job](../templates/rust-jobs.md#what-happens-to-a-job).
 
 ## Operational Contract
 

@@ -1,11 +1,13 @@
 ---
-title: "Template: Project Structure"
-version: "3.0.0"
-updated: "2026-12-06"
+title: "Template: Frontend Project Structure"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
-# Project Structure Template
+# Frontend Project Structure Template
+
+For a Rust project, see [its layout](../stack/rust.md#structure). For both, see [React and Rust](react-rust.md).
 
 ## Scaffold
 
@@ -44,7 +46,7 @@ my-project/
 │   │   │   └── ui/              # shadcn/ui components
 │   │   ├── hooks/               # Cross-feature hooks
 │   │   ├── utils/
-│   │   │   └── cn.ts            # Required cn() utility
+│   │   │   └── cn.ts            # cn() utility, with Tailwind
 │   │   └── types/               # Global types
 │   │
 │   ├── i18n/                    # Translation files
@@ -73,12 +75,17 @@ my-project/
 ├── .nvmrc                        # Maintained Node release used by CI
 ├── index.html
 ├── playwright.config.ts
-├── tsconfig.json
+├── tsconfig.json              # Only references to the next two
+├── tsconfig.app.json
+├── tsconfig.node.json
 ├── vite.config.ts
 ├── vitest.config.ts
 ├── oxlint.config.ts
 ├── .prettierrc
 ├── package.json
+├── pnpm-lock.yaml
+├── blueprint.config.json      # Profiles that this project follows
+├── wrangler.jsonc             # Only on Cloudflare Workers
 └── README.md
 ```
 
@@ -89,7 +96,7 @@ my-project/
 - Reusable query keys live alongside the feature's hooks
 - Every feature has an `index.ts` barrel file
 - All imports use `@/` path aliases
-- `cn.ts` is always at `src/shared/utils/cn.ts`
+- `cn.ts`, when the project uses Tailwind, is always at `src/shared/utils/cn.ts`
 - Root `DESIGN.md` is opt-in and must be customized before use
 - `src/app/design-tokens.css` is generated and must not be hand-edited
 - Features import typed `env`; they never read raw `import.meta.env`

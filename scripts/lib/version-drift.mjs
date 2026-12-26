@@ -18,6 +18,11 @@ const proseNames = {
   "Tailwind CSS": "styling.tailwind",
   Motion: "styling.motion",
   Electron: "targets.electron",
+  Rust: "rust.toolchain",
+  axum: "rust.crates.axum",
+  tokio: "rust.crates.tokio",
+  sqlx: "rust.crates.sqlx",
+  jiff: "rust.crates.jiff",
 };
 
 function packageName(specifier) {

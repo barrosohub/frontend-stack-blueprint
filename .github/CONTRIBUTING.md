@@ -29,10 +29,11 @@ For typos, clarity improvements, or broken links — open a PR directly.
 2. **Production-proven** — Only propose tech with production track record
 3. **Ecosystem fit** — Technology must work with the existing stack
 4. **AI-friendly** — Sufficient LLM training data for quality code generation
-5. **One change per PR** — Keep changes focused and reviewable
-6. **Reliability impact** — State activation profile, CI/test evidence, accessibility,
+5. **Lowest total cost** — State the free option, its limit, and the next price ([guide](../guides/cost.md))
+6. **One change per PR** — Keep changes focused and reviewable
+7. **Reliability impact** — State activation profile, CI/test evidence, accessibility,
    performance, security/privacy, compatibility, and recovery implications
-7. **Capability-gated by default** — New dependencies need a concrete product
+8. **Capability-gated by default** — New dependencies need a concrete product
    capability unless they are essential to every project
 
 ## Commit Messages

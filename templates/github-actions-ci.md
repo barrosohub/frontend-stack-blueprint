@@ -1,13 +1,17 @@
 ---
-title: "Template: GitHub Actions Production CI"
-version: "3.4.0"
-updated: "2026-12-24"
+title: "Template: Frontend CI with GitHub Actions"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
-# GitHub Actions Production CI Template
+# Frontend CI with GitHub Actions Template
 
-Use this baseline for user-facing applications. Remove a capability-specific
+Use this baseline for a React application. For a Rust project, use the workflow in the
+[Rust API template](rust-api.md#ci). For both in one repository, use the one in
+[React and Rust](react-rust.md#repository).
+
+The baseline is for user-facing applications. Remove a capability-specific
 step only when the project documents why that reliability profile does not apply.
 
 The action references below are pinned to full commit SHAs verified on
@@ -34,6 +38,11 @@ jobs:
     name: Production quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The build validates these values. They are public, so do not use secrets here.
+    env:
+      VITE_APP_ENV: preview
+      VITE_APP_RELEASE: ${{ github.sha }}
+      VITE_API_BASE_URL: http://localhost:8080
 
     steps:
       - name: Checkout
@@ -41,9 +50,6 @@ jobs:
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.29.0
-          run_install: false
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -81,6 +87,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Needs a public repository or GitHub Code Security. Without both, remove this job and
+  # add a step with `pnpm audit --audit-level high` to the job above.
   dependency-review:
     name: Dependency review
     if: ${{ github.event_name == 'pull_request' }}
@@ -115,11 +123,17 @@ jobs:
 
 When the secret scan finds something, follow [Secrets in the repository](../stack/security.md#secrets-in-the-repository).
 
-Expected `package.json` scripts:
+`pnpm/action-setup` reads the version of pnpm from `packageManager` in `package.json`.
+
+## Required package scripts
+
+Add these to `package.json`:
 
 ```json
 {
   "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
     "test:unit": "vitest run",
@@ -133,8 +147,8 @@ Expected `package.json` scripts:
 Repository configuration outside the workflow:
 
 1. Protect `main` and require the applicable jobs above.
-2. Enable Dependabot alerts, security updates, and weekly version updates for
-   `npm` and `github-actions` ecosystems.
+2. Enable Dependabot alerts, security updates, and
+   [weekly version updates](dependabot.yml.md).
 3. Enable CodeQL default setup and secret scanning/push protection where available. Without
    CodeQL, add [Semgrep](../stack/security.md#code-scanning-without-codeql).
 4. Grant the workflow token read-only access by default.

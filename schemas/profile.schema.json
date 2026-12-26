@@ -161,7 +161,7 @@
             "minimum": 1
           },
           "scope": {
-            "const": "workspace"
+            "enum": ["workspace", "repository"]
           }
         }
       }

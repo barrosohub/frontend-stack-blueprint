@@ -1,7 +1,7 @@
 ---
 title: "Template: Playwright Configuration"
-version: "3.0.0"
-updated: "2026-12-24"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -19,8 +19,8 @@ pnpm exec playwright install
 import { defineConfig, devices } from "@playwright/test";
 
 const webServerCommand = process.env.CI
-  ? "pnpm preview --host 127.0.0.1"
-  : "pnpm build && pnpm preview --host 127.0.0.1";
+  ? "pnpm exec vite preview --host 127.0.0.1"
+  : "pnpm build && pnpm exec vite preview --host 127.0.0.1";
 
 export default defineConfig({
   testDir: "./e2e",

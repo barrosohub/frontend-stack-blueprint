@@ -114,6 +114,18 @@ function workspaceRootOf(projectRoot, declaresWorkspace) {
   return null;
 }
 
+// GitHub runs only the workflows in the root of the repository, whatever the
+// project declares.
+function repositoryRootOf(projectRoot) {
+  let directory = projectRoot;
+  while (!existsSync(resolve(directory, ".git"))) {
+    const parent = dirname(directory);
+    if (parent === directory) return null;
+    directory = parent;
+  }
+  return directory;
+}
+
 function declaresPackageWorkspace(directory) {
   if (existsSync(resolve(directory, "pnpm-workspace.yaml"))) return true;
   const manifest = resolve(directory, "package.json");
@@ -190,8 +202,26 @@ function readAutomation(roots) {
   });
 }
 
-// A project without package.json keeps its commands in a justfile or a Makefile.
+// A project without package.json keeps its commands in a task runner file.
 function readRecipes(projectRoot) {
+  const tasks = readToml(resolve(projectRoot, "mise.toml"))?.tasks ?? {};
+  return {
+    ...Object.fromEntries(
+      Object.entries(tasks).map(([name, task]) => [
+        name,
+        [task.run ?? task, task.depends ?? []]
+          .flat(2)
+          .flatMap((step) => step.tasks ?? step.task ?? step)
+          .filter((command) => typeof command === "string")
+          .filter((command) => !isPlaceholderScript(command))
+          .join("; "),
+      ]),
+    ),
+    ...readRecipeFile(projectRoot),
+  };
+}
+
+function readRecipeFile(projectRoot) {
   const path = ["justfile", "Justfile", ".justfile", "Makefile"]
     .map((name) => resolve(projectRoot, name))
     .find((candidate) => existsSync(candidate));
@@ -459,6 +489,7 @@ function describeSettings(key, entries) {
 
 function inspectProject({
   roots,
+  repositoryRoot,
   projectFiles,
   packageJson,
   cargoProject,
@@ -493,10 +524,12 @@ function inspectProject({
       crateVersions.set(name, versions);
     }
   }
-  const scripts = packageJson
-    ? (packageJson.scripts ?? {})
-    : readRecipes(projectRoot);
-  const automation = readAutomation(roots);
+  const packageScripts = packageJson?.scripts ?? {};
+  const scripts = { ...readRecipes(projectRoot), ...packageScripts };
+  const evidenceRoots = [...new Set([...roots, repositoryRoot])].filter(
+    Boolean,
+  );
+  const automation = readAutomation(evidenceRoots);
   const decisionById = new Map(
     decisions.map((decision) => [decision.id, decision]),
   );
@@ -535,8 +568,12 @@ function inspectProject({
     for (const category of ["files", "evidence"]) {
       for (const requirement of profile.requirements[category]) {
         let matches = matchingPaths(projectRoot, projectFiles, requirement);
-        if (requirement.scope === "workspace") {
-          for (const root of workspaceRoots) {
+        if (requirement.scope) {
+          const parents =
+            requirement.scope === "repository"
+              ? evidenceRoots.slice(1)
+              : workspaceRoots;
+          for (const root of parents) {
             if (matches.length > 0) break;
             matches = matchingPaths(root, [], requirement);
           }
@@ -632,7 +669,9 @@ function inspectProject({
       );
     }
     for (const requirement of profile.requirements.scripts) {
-      const command = scripts[requirement.name];
+      // `--run` starts these with the package manager, so a recipe is not enough.
+      const source = requirement.run && packageJson ? packageScripts : scripts;
+      const command = source[requirement.name];
       add(
         profile.id,
         "scripts",
@@ -827,7 +866,7 @@ try {
       .filter(({ activation }) => activation.mode === "stack")
       .map(({ id }) => id);
     throw new Error(
-      `No stack profile selected; add one of: ${stackIds.join(", ")}`,
+      `No stack profile selected; add one of: ${stackIds.join(", ")}. If the project uses neither stack, do not add a profile: follow the project's own instructions.`,
     );
   }
   const waivers = withCurrentIds(config.waivers ?? [], profileCatalog);
@@ -865,6 +904,7 @@ try {
   ].filter(Boolean);
   const findings = inspectProject({
     roots,
+    repositoryRoot: repositoryRootOf(projectRoot),
     projectFiles,
     packageJson,
     cargoProject,

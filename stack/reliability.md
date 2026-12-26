@@ -1,14 +1,14 @@
 ---
 title: "Production Reliability"
-version: "3.1.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 scope: "mandatory for user-facing production applications"
 ---
 
 # Production Reliability
 
-> A frontend is production-ready only when its behavior, accessibility,
+> An application is production-ready only when its behavior, accessibility,
 > performance, security, compatibility, and recovery path are verifiable.
 > Choosing the approved libraries is not sufficient.
 
@@ -25,12 +25,16 @@ scope: "mandatory for user-facing production applications"
 Do not install capability-specific tooling until the corresponding profile
 applies. Once a profile applies, its evidence is part of the merge gate.
 
+For the backend, the [Rust API template](../templates/rust-api.md) has the checks, the health route, and the
+shutdown that a server needs. Sections about browsers, journeys, and Web Vitals apply only to interfaces.
+
 ## Definition of Done
 
 A production change MUST satisfy every applicable item:
 
-1. `pnpm install --frozen-lockfile` succeeds in a clean environment.
-2. `typecheck`, `lint`, unit/integration tests, and the production build pass.
+1. The install from the lockfile succeeds in a clean environment (`--frozen-lockfile` in pnpm, `--locked` in cargo).
+2. `typecheck`, `lint`, unit/integration tests, and the production build pass. In Rust, the five checks of
+   [the guide](../agents/rust.md) pass.
 3. Critical user journeys pass against the built artifact, not only the dev server.
 4. New automated accessibility violations are blocked and the manual checklist is complete.
 5. Performance stays within the project's documented budgets.
@@ -41,21 +45,22 @@ A production change MUST satisfy every applicable item:
 10. Security and privacy checks appropriate to the change have passed.
 
 The reference workflow and configs live in
-[templates/github-actions-ci.md](../templates/github-actions-ci.md) and
+[templates/github-actions-ci.md](../templates/github-actions-ci.md),
+[templates/rust-api.md](../templates/rust-api.md#ci), and
 [templates/playwright.config.md](../templates/playwright.config.md).
 
 ## CI Merge Gate
 
-| Check            | Rule                                                                       |
-| ---------------- | -------------------------------------------------------------------------- |
-| Install          | Use the committed lockfile with `--frozen-lockfile`; never repair it in CI |
-| Static           | Typecheck and lint run on the whole project, not only changed files        |
-| Unit/integration | Vitest covers domain logic, hooks, components, and boundary behavior       |
-| Build            | Produce the same artifact shape that will be deployed                      |
-| E2E              | Exercise applicable critical journeys against that artifact                |
-| Accessibility    | Run automated checks on representative pages and interactive states        |
-| Security         | Review dependency changes and run configured code/secret scanning          |
-| Artifacts        | Preserve useful reports and traces on failure without uploading secrets    |
+| Check            | Rule                                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| Install          | Use the committed lockfile; never repair it in CI                       |
+| Static           | Typecheck and lint run on the whole project, not only changed files     |
+| Unit/integration | Tests cover domain logic, components or routes, and boundary behavior   |
+| Build            | Produce the same artifact shape that will be deployed                   |
+| E2E              | Exercise applicable critical journeys against that artifact             |
+| Accessibility    | Run automated checks on representative pages and interactive states     |
+| Security         | Review dependency changes and run configured code/secret scanning       |
+| Artifacts        | Preserve useful reports and traces on failure without uploading secrets |
 
 Required checks MUST be protected by the repository branch policy. Husky is
 fast local feedback; it is not a substitute for CI.
@@ -107,14 +112,16 @@ Measure both field experience and repeatable laboratory regressions.
 | INP            |       ≤ 200 ms | 75th percentile, mobile and desktop separately |
 | CLS            |          ≤ 0.1 | 75th percentile, mobile and desktop separately |
 
-Every production project MUST also document numeric, route-aware budgets for
+Every web interface in production MUST also document numeric, route-aware budgets for
 initial JavaScript, total transfer size, images, fonts, and approved third-party
 origins. Lab tooling detects regressions; field RUM (such as Sentry Web Vitals
 or **Cloudflare Web Analytics** when lightweight cookie-less RUM suffices)
 determines whether users meet the Core Web Vitals targets. A Lighthouse score
 alone is not an SLO.
 
-See [templates/performance-budgets.md](../templates/performance-budgets.md).
+An API documents its latency, error rate, and memory instead of these.
+
+See [templates/performance-budgets.md](../templates/performance-budgets.md), which has a section for each.
 
 ## Visual and Component Reliability
 
@@ -142,7 +149,8 @@ Network rules are defined in [api-boundaries.md](api-boundaries.md).
 Before production deployment:
 
 1. Build once and test the resulting artifact.
-2. Deploy an isolated preview (e.g., `wrangler preview` protected with **Cloudflare Access** when private) and run the critical smoke journey.
+2. Deploy an isolated preview (e.g., `wrangler preview` protected with **Cloudflare Access** when private) and run the critical smoke journey. An API on
+   Cloudflare Containers has [no preview URLs](../targets/cloudflare-containers.md), so use a second Worker for it.
 3. Associate source maps and telemetry with an immutable release identifier.
 4. Define the rollout mode: immediate, staged, canary, or feature-flagged.
 5. Document the rollback command/path, owner, verification step, and data caveats.

@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Containers (Rust APIs)"
-version: "4.5.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -18,7 +18,7 @@ different crates. Limits and prices on this page were read on 2026-12-25.
 | Does the default Rust stack work?   | Yes                                    | No: there is no tokio runtime, and sqlx does not work        | Yes            |
 | Which Postgres client?              | sqlx                                   | `tokio-postgres` over a Workers socket                       | sqlx           |
 | How fast is the first request?      | Often 1–3 s after a stop               | Milliseconds; startup is limited to 1 s                      | Always on      |
-| How much memory?                    | 256 MiB to 12 GiB                      | 128 MB                                                       | Yours          |
+| How much memory?                    | 256 MiB to 24 GiB                      | 128 MB                                                       | Yours          |
 | How long may a request use the CPU? | No limit per request                   | 10 ms on the free plan; 30 s by default and up to 5 min paid | No limit       |
 | Who adds instances under load?      | You, in the Worker                     | Cloudflare                                                   | You            |
 | Which plan?                         | Workers Paid, US$5 a month, plus usage | Free or paid                                                 | None           |
@@ -74,7 +74,7 @@ Move to Containers when the time you spend on the server costs more than the pla
 
 Memory and disk are billed while an instance runs, and CPU only while it works. One
 instance that never stops costs about US$2 a month as `lite` (256 MiB) and US$7 as `basic`
-(1 GiB), plus the plan, CPU, and egress. These are our estimates from the
+(1 GiB), plus the plan, CPU, egress, and the use of the Worker and its Durable Object. These are our estimates from the
 [price table](https://developers.cloudflare.com/containers/platform/pricing/). An instance
 that sleeps costs nothing, but the next request waits for a cold start.
 
@@ -88,6 +88,8 @@ that sleeps costs nothing, but the next request waits for a cold start.
   deny = [{ crate = "chrono", use-instead = "jiff", wrappers = ["worker"] }]
   ```
 
+- The `rust-api` profile requires `tokio` and `tracing`, and this path has neither. Record a decision for
+  `rust-api.runtime` and for `rust-api.tracing` in `blueprint.config.json`.
 - Turn off default features that need an operating system, for example
   `axum = { version = "0.8.9", default-features = false }`.
 - A `panic` aborts the instance and the other requests on it. Recovering from it needs a

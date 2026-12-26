@@ -1,7 +1,7 @@
 ---
 title: "Template: Background Jobs in Rust"
-version: "4.5.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -28,11 +28,10 @@ of a job.
    then every database connection loses the
    [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
 
-2. Create the files below, and add `pub mod receipts;` to `src/lib.rs`.
+2. Create the files below, and make the [changes](#changes) to the files of the API.
 3. Move `DATABASE_URL` from the environment to a `.env` file, also in CI. See
    [why](#database_url-belongs-in-env).
-4. Call `receipts::setup(&pool)` after `db::connect` in `main`, because the API saves jobs too.
-5. Save the job in the transaction that saves the data, so that both commit or neither does:
+4. Save the job in the transaction that saves the data, so that both commit or neither does:
 
    ```rust
    let mut transaction = pool.begin().await?;
@@ -41,8 +40,8 @@ of a job.
    transaction.commit().await?;
    ```
 
-6. Run the worker as its own process, from the `worker` binary. In the `Dockerfile`, copy
-   `target/release/worker` next to the API.
+5. Run `just run api` and, in another terminal, `just run worker`. In production, the worker is its
+   own process too: start the same image with `--entrypoint /worker`.
 
 apalis creates its tables in the `apalis` schema, with its own list of migrations. It needs the
 extensions `hstore` and `pgcrypto`, which the owner of the database may create.
@@ -52,7 +51,14 @@ extensions `hstore` and `pgcrypto`, which the owner of the database may create.
 apalis checks its own SQL with sqlx, like the project does. When the variable is in the
 environment, every crate uses it, and the build of apalis fails because the database does not have
 its tables yet. A `.env` file at the root of the project reaches only the project, and apalis uses
-the metadata inside its package.
+the metadata inside its package. Keep the quotes, because an address may contain `&`:
+
+```sh
+DATABASE_URL="postgres://postgres:postgres@localhost:5432/app"
+```
+
+The file reaches only the build. A program reads the environment, so `just run` loads the file for
+the program that it starts.
 
 `cargo sqlx prepare` puts the variable in the environment again. Run clippy first, so that apalis
 is already compiled. The image build needs no database, as before.
@@ -238,6 +244,60 @@ async fn main() -> anyhow::Result<()> {
     })
     .await
 }
+```
+
+## Changes
+
+Remove the lines with `-`, and add the lines with `+`. CI applies these blocks too.
+
+### Change `Cargo.toml`
+
+With two binaries, `cargo run` needs to know which one is the default.
+
+```diff
+ name = "api"
++default-run = "api"
+```
+
+### Change `src/lib.rs`
+
+```diff
+ pub mod notes;
++pub mod receipts;
+```
+
+### Change `src/main.rs`
+
+The API creates the job tables too, because it saves jobs.
+
+```diff
+-use api::{config::Config, db};
++use api::{config::Config, db, receipts};
+@@
+     let pool = db::connect(&config.database_url).await?;
++    receipts::setup(&pool).await?;
+```
+
+### Change `justfile`
+
+```diff
+ openapi:
+     UPDATE_OPENAPI=1 cargo test --test openapi
++
++# Start a program with the settings in .env: `just run api` or `just run worker`.
++run name:
++    cargo build --bin {{name}}
++    set -a && . ./.env && set +a && exec ./target/debug/{{name}}
+```
+
+### Change `Dockerfile`
+
+```diff
+-    cargo build --release --locked && cp target/release/api /api
++    cargo build --release --locked && cp target/release/api target/release/worker /
+@@
+ COPY --from=build /api /api
++COPY --from=build /worker /worker
 ```
 
 ## Tests

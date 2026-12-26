@@ -1,7 +1,7 @@
 ---
 title: "Template: Vite 8 configuration"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -19,7 +19,6 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
   },
   build: {
     target: "baseline-widely-available",

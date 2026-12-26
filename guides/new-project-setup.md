@@ -1,18 +1,29 @@
 ---
-title: "New Project Setup"
-version: "4.0.0"
-updated: "2026-12-24"
+title: "New Frontend Project"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
-# New Project Setup
+# New Frontend Project
 
-> Step-by-step guide to bootstrap a new project using the Stack Blueprint.
+> Step-by-step guide to start a React app with the Stack Blueprint.
+
+## Which project?
+
+| You are building                             | Start here                                                  |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| A web interface                              | This page                                                   |
+| An API, or a job worker                      | [Rust API template](../templates/rust-api.md)               |
+| A React app and its Rust API, in one project | [React and Rust template](../templates/react-rust.md)       |
+| An MCP server                                | [Rust MCP template](../templates/rust-mcp.md)               |
+| A command-line tool or a library             | [Rust guide](../agents/rust.md), with the `rust` profile    |
+| A model or a data pipeline in Python         | Not supported yet: see the [roadmap](../backlog/ROADMAP.md) |
 
 ## Prerequisites
 
 - **Node.js 26 LTS** (minimum 22.22)
-- `pnpm` ≥12 as the default package manager
+- `pnpm` ≥12.10 as the default package manager
 - Bun is optional and runtime-only; Node.js remains the default runtime
 
 ## Step 1: Scaffold with Vite (mandatory)
@@ -28,10 +39,12 @@ pnpm --version
 pnpm create vite@9.4.0 my-project --template react-ts
 cd my-project
 pnpm install
+git init
+pnpm pkg set packageManager=pnpm@12.29.0
 ```
 
-Create `.nvmrc` with a maintained Node.js release satisfying the Vite constraint
-(for example `26`). CI reads this file instead of duplicating a Node version.
+Create `.nvmrc` with a maintained Node.js release, such as `26`. CI reads this file, and it reads the
+version of pnpm from `packageManager`, so neither is written twice.
 
 ## Step 2: Keep the Core Small
 
@@ -49,9 +62,9 @@ validated versions from `stack.yaml`; do not install the whole catalog.
 
 ```bash
 # Oxlint + Prettier
-pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 prettier@^3.10.2 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.0"
+pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 prettier@^3.10.2 "stack-blueprint@github:barrosohub/stack-blueprint#v4.4.1"
 
-# Husky + lint-staged
+# Husky + lint-staged. Husky needs the `git init` of step 1.
 pnpm add -D husky@^9.1.7 lint-staged@^17.7.0
 pnpm exec husky init
 printf "pnpm exec lint-staged\n" > .husky/pre-commit
@@ -62,11 +75,18 @@ Add to `package.json`:
 ```json
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
+    "*.{ts,tsx}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "prettier --write"
+    ],
     "*.{json,md,css}": ["prettier --write"]
   }
 }
 ```
+
+Delete the `.oxlintrc.json` that Vite created, and add `oxlint.config.ts` from the
+[Oxlint template](../templates/oxlint.config.md). In a monorepo, read the note in the
+[Husky template](../templates/husky-setup.md) first.
 
 ## Step 4: Configure TypeScript
 
@@ -81,6 +101,10 @@ See [templates/tsconfig.json.md](../templates/tsconfig.json.md) — ensure `stri
 
 ## Step 5: Configure Vite
 
+```bash
+pnpm add tailwindcss@^4.3.5 @tailwindcss/vite@^4.3.5
+```
+
 See [templates/vite.config.md](../templates/vite.config.md) — enable tsconfig
 paths, the React plugin, and the Tailwind plugin.
 
@@ -93,6 +117,13 @@ pnpm add -D vitest@^5.1.2 @testing-library/react@^16.3.3 @testing-library/dom@^1
 See [templates/vitest.config.md](../templates/vitest.config.md).
 
 ## Step 7: Create cn() Utility
+
+Projects with Tailwind need this helper. With shadcn/ui (step 10), use the
+[one-line version](../templates/cn-utility.md#with-shadcnui) instead. Otherwise:
+
+```bash
+pnpm add clsx@^2.1.1 tailwind-merge@^3.7.3
+```
 
 Create `src/shared/utils/cn.ts`:
 
@@ -109,6 +140,9 @@ export function cn(...inputs: ClassValue[]): string {
 
 ```
 src/
+  app/
+    App.tsx
+    app.css
   config/
     env.ts              # Typed public environment contract
   features/           # Feature modules (co-located)
@@ -119,9 +153,40 @@ src/
     utils/
       cn.ts           # cn() utility
     types/            # Global types
-  App.tsx
   main.tsx
 e2e/                    # Critical Playwright journeys
+```
+
+The sample files of Vite break three rules of the linter, so the first commit would fail. Delete `src/App.tsx`,
+`src/App.css`, `src/index.css`, and `src/assets/`, and start with these:
+
+```tsx
+// src/main.tsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "@/app/App";
+import "@/app/app.css";
+
+const root = document.getElementById("root");
+if (!root) throw new Error("index.html has no #root element");
+
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+```
+
+```tsx
+// src/app/App.tsx
+export function App(): React.JSX.Element {
+  return <h1 className="text-2xl font-semibold">My project</h1>;
+}
+```
+
+```css
+/* src/app/app.css */
+@import "tailwindcss";
 ```
 
 See [guides/project-structure.md](project-structure.md) for full details.
@@ -238,17 +303,23 @@ malformed-payload scenarios.
 
 ## Step 13: Verify Setup
 
+Copy the `scripts` from the [CI template](../templates/github-actions-ci.md#required-package-scripts) to `package.json`.
+Create `blueprint.config.json` with the [profiles of your project](agent-consumption.md#apply-to-a-repository). Then:
+
 ```bash
 pnpm typecheck   # Whole-project typecheck
 pnpm lint        # Zero lint warnings/errors
 pnpm test:unit   # Unit and integration tests
 pnpm build       # Production artifact
 pnpm test:e2e    # Critical journeys against the artifact
+pnpm exec stack-blueprint check --project .   # Compare the project with its profiles
 ```
 
 ## Step 14: If the Project Needs Authentication
 
-Use Better Auth as the default auth layer only when the project needs login/session management.
+With a Rust API, the API owns the login: follow [Login](../stack/rust.md#login) and skip this step.
+
+In a TypeScript server or a Worker, use Better Auth as the default auth layer only when the project needs login/session management.
 
 - See [stack/auth.md](../stack/auth.md) for the canonical auth rules
 - Install `better-auth` with `pnpm add better-auth@^1.7.30` only in projects that actually need authentication
@@ -258,7 +329,10 @@ Use Better Auth as the default auth layer only when the project needs login/sess
 
 ## Step 15: If the Project Needs Data Access / ORM
 
-Use Prisma only when the project has backend, server-side, or edge runtime and actually needs ORM-backed relational data access.
+With a Rust API, the database is behind the API: follow the [Postgres template](../templates/rust-postgres.md) and
+skip this step.
+
+In a TypeScript server or a Worker, use Prisma only when the project has backend, server-side, or edge runtime and actually needs ORM-backed relational data access.
 
 - See [stack/data-access.md](../stack/data-access.md) for the canonical data-access rules
 - Install Prisma with `pnpm add prisma@^7.10.1 @prisma/client@^7.10.1` only when the project has trusted runtime for relational data access
@@ -274,7 +348,7 @@ Use managed services only when the project actually needs database, object stora
 - Use Neon when the project needs managed Postgres (add **Cloudflare Hyperdrive** when connecting from Cloudflare Workers)
 - Use Cloudflare D1 when the project needs Cloudflare-native serverless SQL and SQLite semantics are acceptable
 - Use Cloudflare R2 when the project needs object storage (use **Cloudflare Images** or **Cloudflare Stream** when edge media transformation or adaptive video streaming is needed)
-- Use Cloudflare KV (incl. KV Instant) when the project needs key-value storage for read-heavy or eventually consistent workloads; use **Durable Objects (SQLite)** for strongly consistent edge state or real-time collaboration
+- Use Cloudflare KV when the project needs key-value storage for read-heavy or eventually consistent workloads; use **Durable Objects (SQLite)** for strongly consistent edge state or real-time collaboration
 - Use **Cloudflare Turnstile** (with mandatory server `siteverify`) when public forms or auth endpoints need privacy-first bot protection
 - Use **Cloudflare AI Gateway** on a trusted BFF/Worker when the app calls LLMs or Workers AI so API keys never reach the browser
 - Use Resend when the project sends email, or another provider that [fits the need better](../stack/email.md)
@@ -306,6 +380,7 @@ a terminal, collaborative state, or PDF viewing:
 Only if needed:
 
 - Web frontend hosting (mandatory #1 default, Cloudflare-First Deployment Policy) → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md), [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md), [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md), and [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json) (add `@cloudflare/vite-plugin@^1.72.0` when combining Vite 8 with a Worker entry point)
+- Rust API → see [Cloudflare Containers](../targets/cloudflare-containers.md), which also has two free hosts
 - Existing Pages project only → see [Cloudflare Pages](../targets/cloudflare-pages.md)
 - Vercel (explicit request or recorded Cloudflare non-fit only) → see [targets/vercel.md](../targets/vercel.md)
 - Neither Cloudflare target implies D1, KV, R2, Hyperdrive, or Workers runtime bindings unless product capabilities require them

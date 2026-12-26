@@ -9,14 +9,18 @@ rules in `agents/` describe consuming projects, not this one.
 
 ## Sources of truth
 
-| To change                                | Edit                                          | Then run               |
-| ---------------------------------------- | --------------------------------------------- | ---------------------- |
-| A version, install command, or ban       | `stack.yaml`                                  | `pnpm generate:agents` |
-| A rule agents must follow                | `agent-contract.json`                         | `pnpm generate:agents` |
-| What the checker requires from a project | `profiles/*.json`                             | `pnpm generate:agents` |
-| A code rule that a linter can prove      | `eslint/index.js`, `oxlint/index.js`          | `pnpm test:eslint`     |
-| The explanation of a layer or a decision | `stack/`, `targets/`, `guides/`, `rationale/` | `pnpm check`           |
-| A configuration example                  | `templates/`                                  | `pnpm test:templates`  |
+| To change                                 | Edit                                                                                            | Then run                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| A version, install command, or ban        | `stack.yaml`                                                                                    | `pnpm generate:agents`          |
+| A rule agents must follow                 | `agent-contract.json`                                                                           | `pnpm generate:agents`          |
+| What the checker requires from a project  | `profiles/*.json`                                                                               | `pnpm generate:agents`          |
+| A TypeScript rule that a linter can prove | `eslint/index.js`, `oxlint/index.js`                                                            | `pnpm test:eslint`              |
+| A Rust lint or a banned crate             | `[lints]`, `clippy.toml`, and `deny.toml` in `templates/rust-api.md`; bans also in `stack.yaml` | `pnpm test:rust-templates`      |
+| The explanation of a layer or a decision  | `stack/`, `targets/`, `guides/`, `rationale/`                                                   | `pnpm check`                    |
+| A frontend template                       | `templates/`                                                                                    | `pnpm test:templates`           |
+| A Rust template                           | `templates/rust-*.md`                                                                           | `pnpm test:rust-templates`      |
+| The template with React and Rust          | `templates/react-rust.md`                                                                       | `pnpm test:full-stack-template` |
+| A queue template in TypeScript            | `templates/cloudflare-queues.md`, `templates/postgres-jobs.md`                                  | `pnpm test:queue-templates`     |
 
 `agents/*.md`, `llms.txt`, `llms-full.txt`, and the skill's `references/` are generated.
 Never edit them by hand.
