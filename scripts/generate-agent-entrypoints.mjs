@@ -239,6 +239,7 @@ const audiences = {
     "templates/rust-qdrant.md",
     "templates/rust-sqlite.md",
     "templates/rust-sqlite-jobs.md",
+    "templates/rust-sqlite-vector-search.md",
     "templates/rust-vector-search.md",
   ],
   "Every stack": [

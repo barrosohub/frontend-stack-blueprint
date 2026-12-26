@@ -138,7 +138,7 @@ For APIs, command-line tools, MCP servers, and libraries.
 | API contract  | OpenAPI generated with utoipa                                              |                                |
 | Login         | axum-login with tower-sessions                                             |                                |
 | Dates         | jiff                                                                       |                                |
-| Vector search | [pgvector](stack/vector-search.md)                                         | Vectorize, Qdrant              |
+| Vector search | [pgvector, or exact search in SQLite](stack/vector-search.md)              | Vectorize, Qdrant              |
 | Jobs          | [apalis with Postgres or SQLite, or Cloudflare Queues](stack/messaging.md) |                                |
 | MCP servers   | [rmcp](templates/rust-mcp.md)                                              |                                |
 | Checks        | rustfmt, clippy, cargo-nextest, cargo-deny                                 |                                |

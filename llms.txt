@@ -109,6 +109,7 @@ page for the layer you are changing.
 - [Template: Vector Search in Rust with Qdrant](templates/rust-qdrant.md)
 - [Template: Rust with SQLite](templates/rust-sqlite.md)
 - [Template: Background Jobs in Rust with SQLite](templates/rust-sqlite-jobs.md)
+- [Template: Vector Search in Rust with SQLite](templates/rust-sqlite-vector-search.md)
 - [Template: Vector Search in Rust with Postgres](templates/rust-vector-search.md)
 
 ### Every stack

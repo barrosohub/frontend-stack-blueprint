@@ -15,11 +15,13 @@ No existing project has to change.
 - **[Complete stacks at zero](guides/cost.md#complete-stacks-at-zero):** four common stacks with their total, the first limit of each one, and the next price. An agent that proposes a new stack shows the same table.
 - **[Your own server](targets/own-server.md):** how to publish a Rust API with Docker Compose and Cloudflare Tunnel, and the work that stays with you. The Rust templates have a `compose.yaml`, and CI starts the API with it. With SQLite, CI also starts the worker, makes a backup, and replaces the containers.
 - **A Worker for React with a Rust API on your own server:** it serves the web app and sends `/api/*` to the tunnel. CI proves that it keeps the method, the body, the cookies, and the redirects.
+- **[Search by meaning in SQLite](templates/rust-sqlite-vector-search.md)** (`ADR-053`): an exact search in the file that the project has, with no new crate and no server. The [guide](stack/vector-search.md) also has a place for LanceDB and Milvus. Both are still in test, so no project should use them yet.
 - **A [security policy](.github/SECURITY.md),** with a private form for vulnerabilities, a form to report a defect, and a form for pull requests.
 
 ### Fixed
 
 - **Going back to the previous version failed after a new migration:** sqlx refuses a database with a migration that it does not know. The templates for Postgres and SQLite now start, and a test proves it. If you copied one of them, copy the new `connect` in `src/db.rs`.
+- **`cargo sqlx migrate run` stopped in a project with SQLite and jobs:** the jobs record their migrations in the same table. The [page](templates/rust-sqlite.md) now adds `--ignore-missing`.
 
 ### Changed
 

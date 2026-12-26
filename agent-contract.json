@@ -60,7 +60,7 @@
     },
     {
       "id": "activation.vector-search",
-      "rule": "Do not add vector search only because the project calls a language model: first try sending the texts in the prompt, or the text search of the database. When search by meaning is needed, use pgvector in the Postgres that the project has, or Vectorize in code that runs only in Workers. Propose Qdrant only after a measured search with filters misses its target. Filter by customer inside the query, start without a vector index, and treat what the search finds as untrusted input."
+      "rule": "Do not add vector search only because the project calls a language model: first try sending the texts in the prompt, or the text search of the database. When search by meaning is needed, use pgvector in the Postgres that the project has, the exact search in SQLite (https://github.com/barrosohub/stack-blueprint/blob/main/templates/rust-sqlite-vector-search.md), or Vectorize in code that runs only in Workers. Propose Qdrant only after a measured search with filters misses its target. LanceDB and Milvus are still in test, so do not propose them: when a collection does not fit on one server, say that no choice is supported yet, and ask. Filter by customer inside the query, start without a vector index, and treat what the search finds as untrusted input."
     },
     {
       "id": "activation.optional",

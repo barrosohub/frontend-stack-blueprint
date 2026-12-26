@@ -60,6 +60,7 @@ in `docs/adr/` (ADR-027 and later).
 | ADR-050 | One manifesto, with an order                                                  | 2026-12-26 | [0024-manifesto.md](docs/adr/0024-manifesto.md)                                                                                             |
 | ADR-051 | Your own server is the default host for Rust                                  | 2026-12-26 | [0025-own-server-for-rust.md](docs/adr/0025-own-server-for-rust.md)                                                                         |
 | ADR-052 | Contribution rules grow with the risk                                         | 2026-12-26 | [0026-contribution-levels.md](docs/adr/0026-contribution-levels.md)                                                                         |
+| ADR-053 | Five vector databases, and an exact search in SQLite                          | 2026-12-26 | [0027-five-vector-databases.md](docs/adr/0027-five-vector-databases.md)                                                                     |
 
 ## Principles
 
