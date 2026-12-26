@@ -179,7 +179,18 @@ security:
     validation: "Zod in src/config/env.ts"
     note: "All VITE_* values are client-visible and must never contain secrets."
   supply_chain:
-    requirements: "single lockfile, frozen CI install, Dependabot, Dependency Review, CodeQL, Betterleaks in CI, GitHub secret scanning where available, minimum permissions, Actions pinned to full commit SHAs"
+    requirements: "single lockfile, frozen CI install, Dependabot, Dependency Review, CodeQL (Semgrep where CodeQL is not available), Betterleaks in CI, GitHub secret scanning where available, minimum permissions, Actions pinned to full commit SHAs"
+  code_scanning:
+    default: "CodeQL"
+    alternative: "semgrep"
+    current: "1.190.0"
+    evaluated: "2026-12-25"
+    note: "Semgrep Community Edition, LGPL-2.1, for a private repository without GitHub Code Security. Its rules have their own license."
+  skill_scanning:
+    tool: "skillspector"
+    current: "2.14.0"
+    evaluated: "2026-12-25"
+    note: "NVIDIA, Apache-2.0. Scan a third-party agent skill before installing it, with --fail-on-findings."
   review_skill:
     name: "security-audit"
     source: "cloudflare/security-audit-skill"

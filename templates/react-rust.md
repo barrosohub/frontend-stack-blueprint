@@ -393,8 +393,8 @@ Each app has its own `blueprint.config.json`, because each has its own stack:
 | `apps/api` | `rust-api` and `production-service`                      |
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint check --project apps/web
-npx --yes github:barrosohub/stack-blueprint check --project apps/api
+npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project apps/web
+npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project apps/api
 ```
 
 The checker finds the lockfile and the workflow in the root. Do not select

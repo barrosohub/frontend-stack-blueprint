@@ -207,7 +207,7 @@ ${table(
 ## Check the project
 
 \`\`\`sh
-npx --yes github:barrosohub/stack-blueprint check --project <path>
+npx --yes github:barrosohub/stack-blueprint#v${stack.blueprint_version} check --project <path>
 \`\`\`
 
 ${run}

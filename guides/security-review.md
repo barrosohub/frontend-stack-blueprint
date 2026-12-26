@@ -37,6 +37,8 @@ npx skills add 'cloudflare/security-audit-skill#ff8913ca900023b4b50b7d0db54fb9c3
 Then ask your agent, for example: "security review of this branch against main" or
 "security audit this codebase". It needs Node.js and git.
 
+Scan any other skill [before you install it](../stack/security.md#third-party-agent-skills).
+
 The installer shows risk ratings. On 2026-12-22 Snyk rated the skill High, while Socket and
 Gen found nothing. Snyk's reasons are what an audit does: it reads files that may hold
 credentials, and it reads code that other people wrote. Reduce both risks:

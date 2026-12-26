@@ -39,7 +39,7 @@ stack profile, and `rust-api` inherits `rust`; optional profiles include `browse
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint check --project <project>
+npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project <project>
 ```
 
 No clone is needed. Pin a release tag or a commit in CI, for example

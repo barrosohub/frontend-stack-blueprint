@@ -135,6 +135,7 @@ Repository configuration outside the workflow:
 1. Protect `main` and require the applicable jobs above.
 2. Enable Dependabot alerts, security updates, and weekly version updates for
    `npm` and `github-actions` ecosystems.
-3. Enable CodeQL default setup and secret scanning/push protection where available.
+3. Enable CodeQL default setup and secret scanning/push protection where available. Without
+   CodeQL, add [Semgrep](../stack/security.md#code-scanning-without-codeql).
 4. Grant the workflow token read-only access by default.
 5. Never expose production secrets to pull requests from untrusted forks.

@@ -88,7 +88,7 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 You need Node.js, but no clone:
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint check --project .
+npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project .
 ```
 
 This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:

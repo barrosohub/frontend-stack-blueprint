@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Which stack to use:** React for the web and [Rust first](rationale/why-rust-first.md) for the backend, with Python for work that depends on its ecosystem. Existing projects keep their stack, including Angular and Vue ([ADR-044](docs/adr/0018-choose-a-stack.md)). Python is still not supported, and now comes before AI agents in the [roadmap](backlog/ROADMAP.md#planned).
 - **Rust for free:** the hosting page explains [two ways without a paid plan](targets/cloudflare-containers.md#start-for-free), and the chrono exception that the `worker` crate needs.
 - **MCP servers in Rust:** the [Rust page](stack/rust.md#mcp-servers) lists `rmcp`, the official SDK, as an optional crate, with the features that do not bring chrono.
+- **Agent skills:** [Security](stack/security.md#third-party-agent-skills) says how to scan a third-party skill with SkillSpector before you install it, and agents have a rule for it ([ADR-045](docs/adr/0019-scan-agent-skills-and-code.md)).
+- **Semgrep:** the alternative for [code scanning](stack/security.md#code-scanning-without-codeql) on a private repository without CodeQL.
 
 ### Changed
 
@@ -25,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Cloudflare compatibility date:** the [Rust API](templates/rust-api.md) and [React and Rust](templates/react-rust.md) templates used `2026-12-24`, which the runtime of the pinned Wrangler `4.173.1` rejects, so `wrangler dev` did not start. They use `2026-12-06` now, like the other templates, and CI starts a Worker with every documented date. If you copied one of these templates from 4.2.0 or 4.3.0, change the date in your `wrangler.jsonc`.
+- **Checker command without a version:** the documented `npx` command always ran the newest code of this repository. It names the release now, and `pnpm check` rejects a command that does not.
 
 ## [4.3.0] — 2026-12-25
 
