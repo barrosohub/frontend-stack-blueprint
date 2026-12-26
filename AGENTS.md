@@ -40,6 +40,8 @@ Never edit them by hand.
   documents. It needs the network.
 - `pnpm test:security-template` runs the scripts of the security review workflow against the
   pinned skill, with a stand-in for the agent. It needs the network.
+- `pnpm check:external-links` looks for pages that no longer exist, and for dates such as "Read on
+  2026-12-26" that are older than 90 days. It needs the network. `weekly.yml` runs it each Monday, with every test above.
 - Add a conformance case in `scripts/test-conformance.mjs` for every checker change,
   and a golden scenario in `evals/scenarios.json` when profile selection changes.
 

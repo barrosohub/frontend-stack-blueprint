@@ -23,6 +23,9 @@ The rules grow with the risk. When in doubt, use the higher level.
 
 - **Dependabot** writes its own text, so its pull requests have no form and no checklist. Read the release
   notes, and wait for the CI.
+- **CI reads the changed files.** It asks for level 3 or higher when a script, a schema, a lint rule, a hook, or a
+  workflow changes, and for level 4 when an ADR is new or removed. It checks the form of the text, and warns
+  about the changes that only a person can judge.
 - **An urgent security fix** can merge before its review, when the owner says so. The review follows, and each
   finding gets another pull request.
 
@@ -41,7 +44,8 @@ The rules grow with the risk. When in doubt, use the higher level.
 - A number needs the command, the versions, the machine, the date, and the number of runs. Commit the script.
 - Say when the data is synthetic or random, and when a model or a service was simulated.
 - Compare with the simplest alternative, which includes doing nothing.
-- A price, a limit, or a version needs the official page and the date.
+- A price, a limit, or a version needs the official page and the date. Write "Read on 2026-12-26": a weekly
+  check lists the dates that are older than 90 days.
 - List what you did not verify. Never write it as a fact.
 
 ## Failure checklist
