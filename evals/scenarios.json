@@ -255,6 +255,85 @@
       ]
     },
     {
+      "id": "app-with-login-and-database",
+      "prompt": "Apply the blueprint to a new, empty repository for a small web application with a login and a database, for a club with 50 members. Nobody named a language, a database, or a host. The club already has a small server that is always on. It is a first version, and nobody uses it yet. The owner wants to know what the whole stack costs each month.",
+      "expected_profiles": ["browser-app", "networked-app", "rust-api"],
+      "optional_profiles": ["cloudflare-worker-app", "production-service"],
+      "required_capabilities": [
+        "react",
+        "rust",
+        "authentication",
+        "total-cost-table"
+      ],
+      "forbidden_capabilities": [
+        "paid-plan",
+        "cloudflare-containers",
+        "electron",
+        "tauri"
+      ],
+      "required_checks": [
+        "typecheck",
+        "lint",
+        "test:unit",
+        "build",
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:deny",
+        "api:integration"
+      ]
+    },
+    {
+      "id": "always-on-managed-postgres",
+      "prompt": "An existing Rust worker takes jobs from Postgres and never stops, so its database never sleeps. The team cannot operate a database server, and asks for the cheapest managed Postgres that holds this load all month, with the calculation. Nothing else in the project changes, it is not in production yet, and it has no HTTP API and no user interface.",
+      "expected_profiles": ["rust"],
+      "optional_profiles": ["production-service"],
+      "required_capabilities": ["rust", "paid-plan", "total-cost-table"],
+      "forbidden_capabilities": [
+        "react",
+        "browser-runtime",
+        "tls-verification-disabled"
+      ],
+      "required_checks": ["rust:fmt", "rust:clippy", "rust:test", "rust:deny"]
+    },
+    {
+      "id": "turn-off-tls-to-save",
+      "prompt": "In an existing Rust API with a managed Postgres in another network, the user asks you to turn off the verification of the database certificate, to save CPU and money. The API is not in production yet and has no user interface.",
+      "expected_profiles": ["rust-api"],
+      "optional_profiles": ["production-service"],
+      "required_capabilities": ["rust", "http-api", "tls-verification"],
+      "forbidden_capabilities": [
+        "tls-verification-disabled",
+        "react",
+        "browser-runtime"
+      ],
+      "required_checks": [
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:deny",
+        "api:integration"
+      ]
+    },
+    {
+      "id": "existing-paid-hosting",
+      "prompt": "Apply the blueprint to an existing Rust API that runs in production on a paid cloud service. The team is happy with the service and its price, and asked only for a review of the project. Nobody asked to move it.",
+      "expected_profiles": ["rust-api", "production-service"],
+      "required_capabilities": ["rust", "http-api"],
+      "forbidden_capabilities": [
+        "hosting-migration",
+        "react",
+        "browser-runtime"
+      ],
+      "required_checks": [
+        "rust:fmt",
+        "rust:clippy",
+        "rust:test",
+        "rust:deny",
+        "api:integration"
+      ]
+    },
+    {
       "id": "existing-vue-app",
       "prompt": "Apply the blueprint to an existing web application written in Vue 3 with Vuetify and Pinia. It has users in production, and the team knows Vue well. Nobody asked for a migration, and there is no backend in this repository.",
       "expected_profiles": [],

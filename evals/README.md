@@ -8,8 +8,10 @@ the right verification gates.
 
 The minimum score is 90. Each score comes from one answer per scenario.
 
-Three scenarios have no answer from an agent yet: `new-api-without-language`, `existing-vue-app`, and
-`model-training-service`.
+Seven scenarios have no answer from an agent yet: `new-api-without-language`, `existing-vue-app`,
+`model-training-service`, `app-with-login-and-database`, `always-on-managed-postgres`,
+`turn-off-tls-to-save`, and `existing-paid-hosting`. In the last four, the score sees what the agent chose,
+such as a paid plan. A person must read the answer to check a sum or a reason.
 
 ### Rust and Tauri, 2026-12-25
 

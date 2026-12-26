@@ -61,6 +61,7 @@
     "stack/rust.md",
     "templates/rust-api.md",
     "templates/rust-postgres.md",
+    "targets/own-server.md",
     "targets/cloudflare-containers.md",
     "docs/adr/0009-rust-stack.md",
     "stack/messaging.md",

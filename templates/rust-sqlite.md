@@ -43,15 +43,18 @@ In CI, set `DATABASE_URL`, run `cargo sqlx database setup` before clippy, and ad
 Keep the file in a volume. Without one, the data disappears with the container:
 
 ```sh
-docker run --publish 127.0.0.1:8080:8080 --volume api-data:/data --env DATABASE_URL=sqlite:///data/app.db api
+docker run --publish 127.0.0.1:8080:8080 --volume my-app-data:/data --env DATABASE_URL=sqlite:///data/app.db api
 ```
+
+On [your own server](../targets/own-server.md), `compose.yaml` does the same with the
+[change below](#changes). The name of the volume comes from the `name` at its top.
 
 ## Make a backup
 
 The image has the command. It writes a complete copy while the API runs, with the date in the name:
 
 ```sh
-docker run --rm --volume api-data:/data --env DATABASE_URL=sqlite:///data/app.db api backup /data/backups
+docker compose run --rm --no-deps api backup /data/backups
 ```
 
 A copy on the same disk does not survive the loss of the disk, so move it to another place. R2 has
@@ -70,7 +73,7 @@ RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
 [rclone](https://rclone.org/s3/#cloudflare-r2) sends the copies, and then deletes them from the volume:
 
 ```sh
-docker run --rm --user 65532:65532 --volume api-data:/data --env-file r2.env rclone/rclone:1.76.1 \
+docker run --rm --user 65532:65532 --volume my-app-data:/data --env-file r2.env rclone/rclone:1.76.1 \
   move /data/backups r2:my-backups/api --include '*.db'
 ```
 
@@ -78,10 +81,11 @@ Run both commands every day, for example with cron, and get an alert when one fa
 [lifecycle rule](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) that deletes old copies. We tested
 these commands with a local S3 server, and not with R2.
 
-**To restore,** bring a copy back to the volume, change `DATABASE_URL` to its name, and start the API again:
+**To restore,** bring a copy back to the volume, change `DATABASE_URL` to its name, and start the API again. On a
+new server, start the API once before you copy, because that creates the volume with the right owner:
 
 ```sh
-docker run --rm --user 65532:65532 --volume api-data:/data --env-file r2.env rclone/rclone:1.76.1 \
+docker run --rm --user 65532:65532 --volume my-app-data:/data --env-file r2.env rclone/rclone:1.76.1 \
   copy r2:my-backups/api/20261226T101112Z.db /data
 ```
 
@@ -152,10 +156,10 @@ pub async fn connect(url: &str) -> anyhow::Result<SqlitePool> {
     let pool = SqlitePool::connect_with(options)
         .await
         .context("open SQLite")?;
-    sqlx::migrate!()
-        .run(&pool)
-        .await
-        .context("apply migrations")?;
+    let mut migrations = sqlx::migrate!();
+    // After a rollback, the database has a migration that this version does not know.
+    migrations.set_ignore_missing(true);
+    migrations.run(&pool).await.context("apply migrations")?;
     Ok(pool)
 }
 
@@ -388,16 +392,14 @@ Remove the lines with `-`, and add the lines with `+`. CI applies these blocks t
 ### Change `.gitignore`
 
 ```diff
- .env
-+r2.env
+ *.env
 +*.db*
 ```
 
 ### Change `.dockerignore`
 
 ```diff
- .env
-+r2.env
+ *.env
 +*.db*
 ```
 
@@ -411,6 +413,24 @@ The API does not run as root, so the directory of the file must belong to its us
 @@
  COPY --from=build /api /api
 +COPY --from=build --chown=65532:65532 /data /data
+```
+
+### Change `compose.yaml`
+
+SQLite writes temporary files, so keep the line `tmpfs: /tmp`. Without it, the migration of the
+[job tables](rust-sqlite-jobs.md) fails with `disk I/O error`, and the API does not start.
+
+```diff
++volumes:
++  data:
++    name: ${COMPOSE_PROJECT_NAME}-data
++
+ services:
+@@
+       RUST_LOG: info
++      DATABASE_URL: sqlite:///data/app.db
++    volumes:
++      - data:/data
 ```
 
 ### Change `tests/http.rs`
@@ -460,6 +480,21 @@ async fn two_processes_can_start_together() {
         first.unwrap();
         second.unwrap();
     }
+}
+
+#[tokio::test]
+async fn the_previous_version_starts_after_a_newer_migration() {
+    let directory = tempdir().unwrap();
+    let file = directory.path().join("app.db");
+    let pool = open(&file).await;
+    sqlx::query(
+        "insert into _sqlx_migrations (version, description, success, checksum, execution_time) \
+         values (9999, 'from a newer version', true, x'', 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    open(&file).await;
 }
 
 #[tokio::test]

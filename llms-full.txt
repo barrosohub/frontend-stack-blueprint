@@ -16,7 +16,8 @@ Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run 
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 - When a change touches login, permissions, file uploads, secrets, payments, or personal data, review the diff for security before you finish: who can reach the code, which input they control, and which check stops them. Report the result. Use the `security-audit` skill when it is installed.
-- Start from the lowest total cost: no new component, then a permanent free tier, then a low fixed price. When you propose something new, name its free option, the limit that ends it, and the next price. Choose a paid option when it delivers more for the resources it uses. Cost never justifies data loss, a security gap, or an unmaintained dependency, and is not a reason by itself to migrate an existing project.
+- When two goals conflict, the first one wins: safe, a complete stack at zero, the least cost and resources for the work, fast enough and measured, fewer parts, easy to leave, honest about numbers. The reasons are in https://github.com/barrosohub/stack-blueprint/blob/main/MANIFESTO.md.
+- Start from the lowest total cost: no new component, then a permanent free tier, then a low fixed price. When you propose something new, name its free option, the limit that ends it, and the next price. For a new stack, show a table with each part, its cost today, its limit, its next price, and the total. Choose a paid option when it delivers more for the resources it uses. Cost never justifies data loss, a security gap, or an unmaintained dependency, and is not a reason by itself to migrate an existing project.
 
 ## Required
 
@@ -151,7 +152,8 @@ scripts. Without it, the score only shows that files, versions, and scripts exis
 - Run the applicable project checks and the conformance checker after changes.
 - Install only validated major lines and use maintained runtime releases; do not treat an unbounded latest release as compatible by default.
 - When a change touches login, permissions, file uploads, secrets, payments, or personal data, review the diff for security before you finish: who can reach the code, which input they control, and which check stops them. Report the result. Use the `security-audit` skill when it is installed.
-- Start from the lowest total cost: no new component, then a permanent free tier, then a low fixed price. When you propose something new, name its free option, the limit that ends it, and the next price. Choose a paid option when it delivers more for the resources it uses. Cost never justifies data loss, a security gap, or an unmaintained dependency, and is not a reason by itself to migrate an existing project.
+- When two goals conflict, the first one wins: safe, a complete stack at zero, the least cost and resources for the work, fast enough and measured, fewer parts, easy to leave, honest about numbers. The reasons are in https://github.com/barrosohub/stack-blueprint/blob/main/MANIFESTO.md.
+- Start from the lowest total cost: no new component, then a permanent free tier, then a low fixed price. When you propose something new, name its free option, the limit that ends it, and the next price. For a new stack, show a table with each part, its cost today, its limit, its next price, and the total. Choose a paid option when it delivers more for the resources it uses. Cost never justifies data loss, a security gap, or an unmaintained dependency, and is not a reason by itself to migrate an existing project.
 
 ## Required
 
@@ -181,7 +183,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.
 - TLS: rustls with `aws-lc-rs`, which offers the post-quantum key exchange. `ring` does not. In sqlx, the feature `tls-rustls` means `ring`.
 - Logs: `tracing`, as JSON in production, without secrets or personal data.
-- Hosting: Cloudflare Containers, which needs a paid plan. The free ways are your own server, approved without an exception, and Workers, for a small API whose crates compile to WebAssembly.
+- Hosting: your own server, with Docker Compose and Cloudflare Tunnel. When nobody can update it and make the backups, use Cloudflare Containers, which needs a paid plan. Workers is for a small API whose crates compile to WebAssembly.
 
 ## Never
 
@@ -239,7 +241,7 @@ Add a crate with `cargo add` and a tool with `cargo install`. Crates marked
 
 - Reasons and examples: https://github.com/barrosohub/stack-blueprint/blob/main/stack/rust.md
 - A complete API to start from: https://github.com/barrosohub/stack-blueprint/blob/main/templates/rust-api.md
-- Hosting and its limits: https://github.com/barrosohub/stack-blueprint/blob/main/targets/cloudflare-containers.md
+- Hosting and its limits: https://github.com/barrosohub/stack-blueprint/blob/main/targets/own-server.md
 
 ## Profiles
 

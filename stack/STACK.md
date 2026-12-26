@@ -11,7 +11,7 @@ tokens: "~3000"
 > This document is the **complete reference** for the frontend stack, with React and
 > TypeScript. Backends and tools in Rust have [their own page](rust.md).
 > It combines all layers into a single document. For individual layers,
-> see the dedicated files in this directory.
+> see the dedicated files in this directory. The [manifesto](../MANIFESTO.md) has the principles behind it.
 
 ## Philosophy
 

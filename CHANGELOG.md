@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+No existing project has to change.
+
+### Added
+
+- **[A manifesto](MANIFESTO.md):** seven principles and their order, for when safety, cost, and speed conflict (`ADR-050`).
+- **[Complete stacks at zero](guides/cost.md#complete-stacks-at-zero):** four common stacks with their total, the first limit of each one, and the next price. An agent that proposes a new stack shows the same table.
+- **[Your own server](targets/own-server.md):** how to publish a Rust API with Docker Compose and Cloudflare Tunnel, and the work that stays with you. The Rust templates have a `compose.yaml`, and CI starts the API with it. With SQLite, CI also starts the worker, makes a backup, and replaces the containers.
+- **A Worker for React with a Rust API on your own server:** it serves the web app and sends `/api/*` to the tunnel. CI proves that it keeps the method, the body, the cookies, and the redirects.
+
+### Fixed
+
+- **Going back to the previous version failed after a new migration:** sqlx refuses a database with a migration that it does not know. The templates for Postgres and SQLite now start, and a test proves it. If you copied one of them, copy the new `connect` in `src/db.rs`.
+
+### Changed
+
+- **Your own server is the default host for Rust,** and Cloudflare Containers is the next step (`ADR-051`). A stack with a Rust API can now start at $0, if you have a machine. In return, updates and backups are your work.
+
 ## [4.5.1] — 2026-12-26
 
 Corrects what a review of the templates found. Configurations stay valid. If you copied a template for jobs, a database, or vector search, follow [Blueprint 4.5.0 → 4.5.1](guides/migration-paths.md#blueprint-450--451).

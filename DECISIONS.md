@@ -57,6 +57,8 @@ in `docs/adr/` (ADR-027 and later).
 | ADR-047 | Post-quantum key exchange                                                     | 2026-12-25 | [0021-post-quantum-key-exchange.md](docs/adr/0021-post-quantum-key-exchange.md)                                                             |
 | ADR-048 | Choose a database                                                             | 2026-12-26 | [0022-choose-a-database.md](docs/adr/0022-choose-a-database.md)                                                                             |
 | ADR-049 | Vector search                                                                 | 2026-12-26 | [0023-vector-search.md](docs/adr/0023-vector-search.md)                                                                                     |
+| ADR-050 | One manifesto, with an order                                                  | 2026-12-26 | [0024-manifesto.md](docs/adr/0024-manifesto.md)                                                                                             |
+| ADR-051 | Your own server is the default host for Rust                                  | 2026-12-26 | [0025-own-server-for-rust.md](docs/adr/0025-own-server-for-rust.md)                                                                         |
 
 ## Principles
 

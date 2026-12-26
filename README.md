@@ -37,7 +37,7 @@ Ask a coding agent to start a project and it picks libraries from memory: some o
 - **Decided.** One default for each job, with [the reason written down](DECISIONS.md) and a list of what not to use.
 - **Current.** Versions live in one file, [`stack.yaml`](stack.yaml), with the range that is supported and the version that was tested.
 - **Checkable.** A command compares your project with the rules and points to the evidence for each one.
-- **Light on cost.** It [starts at zero](guides/cost.md): nothing new to run, then a free tier, then the option that delivers more for the resources it uses.
+- **Light on cost.** The whole stack [starts at $0](guides/cost.md#complete-stacks-at-zero), and each next step shows its price. [The manifesto](MANIFESTO.md) says what comes first: safe, then free, then light.
 - **Flexible.** Your project's own instructions come first. You can record a permanent decision or a temporary exception.
 
 It is not a boilerplate: there is no app to clone. It works in new projects and in ones you already have.
@@ -142,7 +142,7 @@ For APIs, command-line tools, MCP servers, and libraries.
 | Jobs          | [apalis with Postgres or SQLite, or Cloudflare Queues](stack/messaging.md) |                                |
 | MCP servers   | [rmcp](templates/rust-mcp.md)                                              |                                |
 | Checks        | rustfmt, clippy, cargo-nextest, cargo-deny                                 |                                |
-| Hosting       | [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan)      | For free: Workers, your server |
+| Hosting       | [Your own server](targets/own-server.md), with Cloudflare Tunnel           | Cloudflare Containers, Workers |
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md) or [an MCP server](templates/rust-mcp.md).
 

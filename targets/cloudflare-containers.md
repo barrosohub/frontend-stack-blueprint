@@ -7,8 +7,8 @@ tier: 2
 
 # Cloudflare Containers
 
-The default host for a Rust API. Cloudflare runs Rust in two ways, and they support
-different crates. Limits and prices on this page were read on 2026-12-25.
+The next step after [your own server](own-server.md), which is the default host for a Rust API. Cloudflare
+runs Rust in two ways, and they support different crates. Limits and prices on this page were read on 2026-12-25.
 
 ## Choose where the API runs
 
@@ -23,34 +23,15 @@ different crates. Limits and prices on this page were read on 2026-12-25.
 | Who adds instances under load?      | You, in the Worker                     | Cloudflare                                                   | You            |
 | Which plan?                         | Workers Paid, US$5 a month, plus usage | Free or paid                                                 | None           |
 
-- Use **Containers** for the default stack.
+- Use **[your own server](own-server.md)** by default. It starts at zero, with the default stack.
+- Use **Containers** when nobody can operate a server, or when that time costs more than the plan.
 - Use **Workers** for a small API when every crate compiles to `wasm32-unknown-unknown`.
   axum can route requests there, but the Worker receives them, not a TCP listener.
-- Use **your own server** when you already run one, or to start for free. It needs no waiver or decision.
 
 ### Start for free
 
-Containers has no free plan. Two ways cost nothing:
-
-| Way             | Good for                               | What you give up                                                       |
-| --------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| Workers         | A small API, or the start of a project | The default stack: no tokio or sqlx, and 10 ms of CPU for each request |
-| Your own server | The default stack, with the same image | You update it, watch it, and make the backups                          |
-
-A free server can come from [Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm),
-which had 2 Arm cores and 12 GB of memory on 2026-12-25. Plan for two things:
-
-- **It is Arm.** Build the image on the server, or with `--platform linux/arm64`. Our CI tests the
-  `linux/amd64` image only.
-- **Oracle may take back a server that stays idle for 7 days.** Keep the backups somewhere else, and
-  write down how to create the server again.
-
-On any server of your own, publish the API through
-[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), which is available on every plan. The server
-connects to Cloudflare, so no port stays open, and that connection uses the
-[post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
-
-Move to Containers when the time you spend on the server costs more than the plan.
+Containers has no free plan. [Your own server](own-server.md) runs the same image for free. Workers is free
+too, for a small API, but without tokio and sqlx, and with 10 ms of CPU for each request.
 
 ## Containers: what to plan for
 

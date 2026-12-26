@@ -4,7 +4,7 @@
 // adds SQLite and its jobs, "mcp" is a tool, and "optional" compiles the crates that
 // stack/rust.md documents without a template. Name parts to run only those.
 // Docker, DATABASE_URL, and QDRANT_URL are optional on a workstation and required in CI.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
@@ -105,6 +105,10 @@ function available(name, ready) {
   return false;
 }
 
+function hasDocker() {
+  return spawnSync("docker", ["version"]).status === 0;
+}
+
 function check() {
   run(process.execPath, [
     resolve(root, "scripts/check-project-conformance.mjs"),
@@ -123,6 +127,84 @@ async function waitFor(url) {
     }
   }
   throw new Error(`${url} did not answer`);
+}
+
+function compose(args, options) {
+  return run("docker", ["compose", "--project-name", image, ...args], options);
+}
+
+// Reads compose.yaml as Docker does, which needs no running Docker.
+function readCompose() {
+  writeFile(project, "tunnel.env", "TUNNEL_TOKEN=not-a-token\n");
+  writeFile(project, "api.env", "DATABASE_URL=from-api-env\n");
+  const { services } = JSON.parse(
+    compose(["--file", "compose.yaml", "config", "--format", "json"], {
+      capture: true,
+    }),
+  );
+  for (const [name, { ports, read_only }] of Object.entries(services)) {
+    if (ports) throw new Error(`compose.yaml: ${name} opens a port`);
+    if (!read_only) throw new Error(`compose.yaml: ${name} can write its disk`);
+  }
+  return services;
+}
+
+// Starts the project as on a server. The tunnel stays out, because it needs an account.
+async function testCompose(names, use) {
+  readCompose();
+  // The real file opens no port, so only this test can reach the API from outside.
+  const services = Object.fromEntries(names.map((name) => [name, { image }]));
+  services.api.ports = ["127.0.0.1::8080"];
+  writeFile(project, "compose.test.yaml", JSON.stringify({ services }));
+  const files = ["--file", "compose.yaml", "--file", "compose.test.yaml"];
+  const docker = (...args) =>
+    compose([...files, ...args], { capture: args[0] === "port" });
+  const start = async () => {
+    docker("up", "--detach", "--no-build", "--force-recreate", ...names);
+    const origin = `http://${docker("port", "api", "8080")}`;
+    const response = await waitFor(`${origin}/health`);
+    if (!response.ok) throw new Error(`compose: ${response.status}`);
+    return origin;
+  };
+  try {
+    const origin = await start();
+    await use?.({ docker, origin, start });
+  } finally {
+    docker("logs");
+    docker("down", "--volumes");
+  }
+}
+
+// The data and the worker must survive a deploy, which replaces the containers.
+async function testSqliteOnServer() {
+  // sqlx writes the same files for `cargo sqlx prepare`, but that command takes minutes to build.
+  const cache = resolve(project, ".sqlx");
+  mkdirSync(cache);
+  run("cargo", ["clean", "--package", "api"]);
+  run("cargo", ["check", "--locked"], { env: { SQLX_OFFLINE_DIR: cache } });
+  run("docker", ["build", "--platform", "linux/amd64", "--tag", image, "."]);
+  await testCompose(["api", "worker"], async ({ docker, origin, start }) => {
+    const text = "written before the deploy";
+    const created = await fetch(`${origin}/api/notes`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (created.status !== 201) throw new Error(`note: ${created.status}`);
+    const { id } = await created.json();
+    docker("run", "--rm", "--no-deps", "api", "backup", "/data/backups");
+
+    const response = await fetch(`${await start()}/api/notes/${id}`);
+    const note = await response.json();
+    if (note.text !== text) throw new Error(`read ${JSON.stringify(note)}`);
+    // `restart` hides a worker that fails, but Docker counts how many times it started.
+    const restarts = run(
+      "docker",
+      ["inspect", "--format", "{{.RestartCount}}", `${image}-worker-1`],
+      { capture: true },
+    );
+    if (restarts !== "0") throw new Error(`the worker failed ${restarts}x`);
+  });
 }
 
 async function testImage() {
@@ -151,6 +233,7 @@ async function testImage() {
     run("docker", ["logs", id]);
     run("docker", ["rm", "--force", id]);
   }
+  await testCompose(["api"]);
   // Bundles the Worker and validates wrangler.jsonc without an account.
   const wrangler = template("rust-api").match(/wrangler@\d+\.\d+\.\d+/)[0];
   run("npx", ["--yes", wrangler, "deploy", "--dry-run"]);
@@ -173,6 +256,14 @@ function testJobsAndSearch() {
   migrate("migrations/0004_passages.sql");
   moveDatabaseUrl(databaseUrl);
   check();
+  const cli = spawnSync("docker", ["compose", "version"]).status === 0;
+  if (!available("Docker Compose", cli)) return;
+  const { api, worker } = readCompose();
+  for (const { environment } of [api, worker]) {
+    if (environment.DATABASE_URL !== "from-api-env") {
+      throw new Error("compose.yaml: a service has no DATABASE_URL");
+    }
+  }
 }
 
 // Starts the worker against a server that accepts only the post-quantum key exchange.
@@ -224,10 +315,9 @@ async function testApi() {
   startApi("api");
   updateContract();
   check();
-  const docker = spawnSync("docker", ["version"]).status === 0;
   // sqlx brings aws-lc-rs, which is C code, so the image build must be able to compile it.
   addCrates("rust-postgres");
-  if (available("Docker", docker)) await testImage();
+  if (available("Docker", hasDocker())) await testImage();
   if (!available("DATABASE_URL", databaseUrl)) return;
   testPostgres();
   if (!available("QDRANT_URL", process.env.QDRANT_URL)) return;
@@ -235,7 +325,7 @@ async function testApi() {
   await testKeyExchange();
 }
 
-function testSqlite() {
+async function testSqlite() {
   const url = "sqlite://dev.db";
   const migrateFile = (...names) => {
     const database = new DatabaseSync(resolve(project, "dev.db"));
@@ -256,6 +346,7 @@ function testSqlite() {
   migrateFile("0003_receipts");
   moveDatabaseUrl(url);
   check();
+  if (available("Docker", hasDocker())) await testSqliteOnServer();
 }
 
 function testMcpServer() {

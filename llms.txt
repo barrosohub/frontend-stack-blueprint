@@ -61,6 +61,7 @@ page for the layer you are changing.
 - [Cloudflare Platform Capabilities (optional)](targets/cloudflare-platform-capabilities.md)
 - [Cloudflare Workers Static Assets Target](targets/cloudflare-workers-static-assets.md)
 - [Electron Target](targets/electron.md)
+- [Your Own Server (Rust APIs)](targets/own-server.md)
 - [PWA Target](targets/pwa.md)
 - [Tauri Target](targets/tauri.md)
 - [Vercel Target](targets/vercel.md)

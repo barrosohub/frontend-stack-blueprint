@@ -148,7 +148,7 @@ openapi:
 
 ```text
 /target
-.env
+*.env
 .wrangler/
 ```
 
@@ -511,7 +511,7 @@ jobs:
 
 ## Image
 
-The same image runs on Cloudflare Containers and on your own server.
+The same image runs on your own server and on Cloudflare Containers.
 
 ### `Dockerfile`
 
@@ -537,17 +537,57 @@ ENTRYPOINT ["/api"]
 ### `.dockerignore`
 
 ```text
-.env
+*.env
 .git
 .wrangler
 target
 ```
 
+## Your own server
+
+The default. Follow [Your own server](../targets/own-server.md): it has the steps for the tunnel, and what
+you have to keep up to date.
+
+### `compose.yaml`
+
+```yaml
+# Names the containers and the volumes. Each project on a server needs its own.
+name: my-app
+
+services:
+  # No port is open: only the tunnel reaches the API, at http://api:8080.
+  api:
+    build: .
+    restart: unless-stopped
+    # Longer than the longest request, or a deploy cuts it.
+    stop_grace_period: 30s
+    environment:
+      RUST_LOG: info
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options: { max-size: 10m, max-file: "5" }
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    # TUNNEL_TOKEN=<token>. Keep it out of the repository.
+    env_file: tunnel.env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options: { max-size: 10m, max-file: "5" }
+```
+
 ## Cloudflare Containers
 
-Read [Cloudflare Containers](../targets/cloudflare-containers.md) first: it has the limits,
-the cost, and the beta status of the scheduling policy used here. Skip these two files
-when the API runs on your own server.
+The next step, when nobody can operate a server. Read
+[Cloudflare Containers](../targets/cloudflare-containers.md) first: it has the limits, the cost, and the
+beta status of the scheduling policy used here. Skip these two files when the API runs on your own server.
 
 Deploy with `npx wrangler@4.173.1 deploy`. It needs Docker, Node.js 22.19 or
 later, and the Workers Paid plan.

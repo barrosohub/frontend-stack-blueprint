@@ -152,7 +152,7 @@ Before editing, ALWAYS:
    - For DESIGN.md, keep the blueprint example under `templates/`; only a
      consuming product with a visual identity may activate it at repository root
    - Update stack.yaml with install commands
-   - Update stack/STACK.md manifesto table
+   - Update the table in stack/STACK.md, the complete reference
    - Add or update its rule in agent-contract.json, add it to the technology list in
      scripts/generate-agent-entrypoints.mjs, and run pnpm generate:agents
 
@@ -202,7 +202,7 @@ When editing stack rules or technologies, these files may need updates:
 ```
 ALWAYS check:
 □ stack.yaml                    (machine-readable source of truth)
-□ stack/STACK.md                (full manifesto)
+□ stack/STACK.md                (complete reference)
 □ stack/<specific-layer>.md     (detail file)
 
 □ agent-contract.json           (rules, each `required` or `default`)

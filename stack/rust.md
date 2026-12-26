@@ -168,6 +168,6 @@ change touches login, permissions, uploads, secrets, payments, or personal data.
 
 ## Hosting
 
-Cloudflare Containers is the default and needs a paid plan. The same image runs on your own
-server. Read [Cloudflare Containers](../targets/cloudflare-containers.md) for limits, cost, and
-[how to start for free](../targets/cloudflare-containers.md#start-for-free).
+[Your own server](../targets/own-server.md) is the default: it starts at zero, and SQLite works there. You
+update it and make the backups. When nobody can do that, the same image runs on
+[Cloudflare Containers](../targets/cloudflare-containers.md), which needs a paid plan.

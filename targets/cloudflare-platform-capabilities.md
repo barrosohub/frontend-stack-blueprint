@@ -100,8 +100,8 @@ Choose with [Queues and Background Jobs](../stack/messaging.md), and start from 
   explicitly required).
 - **Guardrail:** Containers are GA (with filesystem snapshots still in Beta as
   of `2026-12-06`). Never spin up Containers for static UI or for a
-  standard CRUD API in TypeScript, which runs on Workers. A Rust API is different:
-  Containers is its default host. See [Cloudflare Containers](cloudflare-containers.md).
+  standard CRUD API in TypeScript, which runs on Workers. For a Rust API, Containers is the step after
+  [your own server](own-server.md). See [Cloudflare Containers](cloudflare-containers.md).
 
 ## Deferred Betas & Explicit Exclusions
 

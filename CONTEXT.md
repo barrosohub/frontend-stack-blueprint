@@ -18,6 +18,7 @@ synchronized.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
   and Oxlint form the baseline toolchain of the frontend. ESLint 10 is the approved alternative (ADR-042).
 - Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guides, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
+- Manifesto (ADR-050): `MANIFESTO.md` holds the principles and their order. Other documents link to it.
 - Cost (ADR-043): **lowest total cost, starting at zero** is a required criterion for new
   recommendations, and never fails an existing project. See `guides/cost.md`.
 - Stack choice (ADR-044): React for the web, Rust first for the backend, and Python when the
@@ -27,8 +28,8 @@ synchronized.
 - Vector search (ADR-049): pgvector by default, Vectorize in Workers, and Qdrant after a measured
   limit. A project needs a real reason to add it. See `stack/vector-search.md`.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
-  reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
-  default host. CI compiles and runs the templates (`pnpm test:rust-templates`).
+  reason in `stack.yaml` and a range inside one minor. Your own server is the
+  default host, and Cloudflare Containers the next step (ADR-051). CI compiles and runs the templates (`pnpm test:rust-templates`).
 - Security review (ADR-036): Cloudflare's `security-audit` skill is referenced at a pinned
   commit, never copied. A missing **threat model** (`THREAT-MODEL.md`) is a warning in
   `production-service`.

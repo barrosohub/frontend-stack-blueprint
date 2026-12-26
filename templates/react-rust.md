@@ -16,9 +16,10 @@ API through the web app.
 ├── apps/
 │   ├── web/                      React app, with its own blueprint.config.json
 │   │   └── src/shared/api/generated/   Zod schemas. Generated and committed
+│   │   └── wrangler.jsonc        Deploys the web app, and sends /api/* to the API
 │   └── api/                      Rust API, with its own blueprint.config.json
 │       ├── openapi.json          The contract. Generated and committed
-│       └── wrangler.jsonc        Deploys the API and the web app together
+│       └── compose.yaml          Runs the API on your own server
 ├── .github/workflows/ci.yml
 ├── package.json
 ├── pnpm-lock.yaml
@@ -339,12 +340,69 @@ describe("Clock", () => {
 
 ## Deploy
 
-One Worker serves the web app and sends `/api/*` to the container. The browser sees a single
-origin, so the login cookie of the API works without CORS. Read
-[Cloudflare Containers](../targets/cloudflare-containers.md) for limits and cost.
+A Worker serves the web app and sends `/api/*` to the API. The browser sees a single origin, so the login
+cookie of the API works without CORS. Choose where the API runs, and keep only the files of that choice.
 
-The file below replaces the one of the Rust template and adds `assets`; `worker/index.ts` stays as it is. Build the
-web app before you deploy:
+### The API on your own server
+
+The default. Publish the API with a tunnel first: [Your own server](../targets/own-server.md) has the steps.
+Write its address in `API_ORIGIN`, build the web app, and deploy the two files below:
+
+```sh
+pnpm --filter web build
+cd apps/web && npx wrangler@4.173.1 deploy
+```
+
+- Files are free and unlimited. Each request to `/api/*` counts as a request of the Worker.
+- The API also answers at its own address, so it must check the login and the permissions itself.
+- Keep both hostnames in the same Cloudflare zone. Then `CF-Connecting-IP` has the
+  [address of the visitor](https://developers.cloudflare.com/fundamentals/reference/http-headers/), and from another
+  zone, or `workers.dev`, it has the same address for everybody. Do not trust `X-Forwarded-For`: a visitor can
+  write it.
+
+### `apps/web/wrangler.jsonc`
+
+```jsonc
+{
+  "name": "app",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "app.example.com", "custom_domain": true }],
+  "vars": { "API_ORIGIN": "https://api.example.com" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    // Every other path is a file or the React app.
+    "run_worker_first": ["/api/*"],
+  },
+}
+```
+
+### `apps/web/worker/index.ts`
+
+```ts
+// Sends requests to the API behind the tunnel. Only /api/* comes here: see `run_worker_first`.
+interface Env {
+  API_ORIGIN: string;
+}
+
+export default {
+  fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname, search } = new URL(request.url);
+    const target = env.API_ORIGIN + pathname + search;
+    // The browser follows a redirect, not the Worker.
+    return fetch(new Request(target, request), { redirect: "manual" });
+  },
+};
+```
+
+### The API on Cloudflare Containers
+
+One Worker serves the web app and runs the API. Read
+[Cloudflare Containers](../targets/cloudflare-containers.md) for limits and cost. The file below replaces the
+one of the Rust template and adds `assets`; its `worker/index.ts` stays as it is. Build the web app before you
+deploy:
 
 ```sh
 pnpm --filter web build
@@ -381,8 +439,6 @@ cd apps/api && npx wrangler@4.173.1 deploy
 }
 ```
 
-On your own server, let the reverse proxy serve `apps/web/dist` and send `/api/` to the image.
-
 ## Check the project
 
 Each app has its own `blueprint.config.json`, because each has its own stack:
@@ -397,8 +453,9 @@ npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.1 check --proj
 npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.1 check --project apps/api
 ```
 
-The checker finds the lockfile and the workflow in the root. Do not select
-`cloudflare-worker-app` for `apps/web`: the Wrangler configuration is in `apps/api`.
+The checker finds the lockfile and the workflow in the root. Select `cloudflare-worker-app` for `apps/web`
+only when it has the Wrangler configuration, and add the scripts of the
+[Wrangler template](wrangler.jsonc.md). On Containers, the configuration is in `apps/api`.
 
 ## Rules
 
