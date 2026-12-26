@@ -1,5 +1,6 @@
 // Builds the repository documented in templates/react-rust.md, reads the API through
-// the web app, and proves that a changed Rust type cannot reach a screen unnoticed.
+// the web app and through the Worker of production, and proves that a changed Rust type
+// cannot reach a screen unnoticed.
 import {
   existsSync,
   mkdirSync,
@@ -24,6 +25,7 @@ const api = resolve(project, "apps/api");
 const web = resolve(project, "apps/web");
 const schemas = resolve(web, "src/shared/api/generated/schemas.ts");
 const WEB_PORT = 4173;
+const WORKER_PORT = 4174;
 
 function run(command, args, { cwd = project, fails, env } = {}) {
   console.log(`$ ${command} ${args.join(" ")}`);
@@ -68,9 +70,18 @@ async function readThroughWebApp() {
       ["exec", "vite", "preview", "--port", String(WEB_PORT), "--strictPort"],
       web,
     ),
+    start(
+      "npx",
+      [
+        ...["--yes", template("react-rust").match(/wrangler@\d+\.\d+\.\d+/)[0]],
+        ...["dev", "--port", String(WORKER_PORT)],
+        ...["--var", "API_ORIGIN:http://localhost:8080"],
+      ],
+      web,
+    ),
   ];
-  try {
-    const url = `http://localhost:${WEB_PORT}/api/clock/America/Sao_Paulo`;
+  const readClock = async (port) => {
+    const url = `http://localhost:${port}/api/clock/America/Sao_Paulo`;
     for (let attempt = 0; attempt < 150; attempt += 1) {
       const response = await fetch(url).catch(() => null);
       if (response?.ok) {
@@ -80,7 +91,16 @@ async function readThroughWebApp() {
       }
       await new Promise((done) => setTimeout(done, 200));
     }
-    throw new Error(`${url} did not answer through the web app`);
+    throw new Error(`${url} did not answer`);
+  };
+  try {
+    await readClock(WEB_PORT);
+    await readClock(WORKER_PORT);
+    // Only /api/* goes to the API. Every other path is the React app.
+    const page = await fetch(`http://localhost:${WORKER_PORT}/health`);
+    if (!page.headers.get("content-type")?.startsWith("text/html")) {
+      throw new Error("The Worker sent /health to the API");
+    }
   } finally {
     for (const { pid } of servers) {
       try {

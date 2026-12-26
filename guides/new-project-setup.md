@@ -380,7 +380,7 @@ a terminal, collaborative state, or PDF viewing:
 Only if needed:
 
 - Web frontend hosting (mandatory #1 default, Cloudflare-First Deployment Policy) → see [Workers Static Assets](../targets/cloudflare-workers-static-assets.md), [Cloudflare Platform Capabilities](../targets/cloudflare-platform-capabilities.md), [templates/wrangler.jsonc.md](../templates/wrangler.jsonc.md), and [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json) (add `@cloudflare/vite-plugin@^1.72.0` when combining Vite 8 with a Worker entry point)
-- Rust API → see [Cloudflare Containers](../targets/cloudflare-containers.md), which also has two free hosts
+- Rust API → see [Your own server](../targets/own-server.md), the default, or [Cloudflare Containers](../targets/cloudflare-containers.md)
 - Existing Pages project only → see [Cloudflare Pages](../targets/cloudflare-pages.md)
 - Vercel (explicit request or recorded Cloudflare non-fit only) → see [targets/vercel.md](../targets/vercel.md)
 - Neither Cloudflare target implies D1, KV, R2, Hyperdrive, or Workers runtime bindings unless product capabilities require them

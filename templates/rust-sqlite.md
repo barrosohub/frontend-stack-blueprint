@@ -46,6 +46,8 @@ Keep the file in a volume. Without one, the data disappears with the container:
 docker run --publish 127.0.0.1:8080:8080 --volume api-data:/data --env DATABASE_URL=sqlite:///data/app.db api
 ```
 
+On a server, [`compose.yaml`](../targets/own-server.md) does the same, with the change below.
+
 ## Make a backup
 
 The image has the command. It writes a complete copy while the API runs, with the date in the name:
@@ -388,16 +390,14 @@ Remove the lines with `-`, and add the lines with `+`. CI applies these blocks t
 ### Change `.gitignore`
 
 ```diff
- .env
-+r2.env
+ *.env
 +*.db*
 ```
 
 ### Change `.dockerignore`
 
 ```diff
- .env
-+r2.env
+ *.env
 +*.db*
 ```
 
@@ -411,6 +411,24 @@ The API does not run as root, so the directory of the file must belong to its us
 @@
  COPY --from=build /api /api
 +COPY --from=build --chown=65532:65532 /data /data
+```
+
+### Change `compose.yaml`
+
+SQLite writes temporary files, so keep the line `tmpfs: /tmp`. Without it, the migration of the
+[job tables](rust-sqlite-jobs.md) fails with `disk I/O error`, and the API does not start.
+
+```diff
++volumes:
++  data:
++    name: api-data
++
+ services:
+@@
+       RUST_LOG: info
++      DATABASE_URL: sqlite:///data/app.db
++    volumes:
++      - data:/data
 ```
 
 ### Change `tests/http.rs`

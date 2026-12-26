@@ -307,6 +307,19 @@ The API creates the job tables too, because it saves jobs.
 +COPY --from=build /worker /worker
 ```
 
+### Change `compose.yaml`
+
+The worker is the same image with the settings of the API, and more time to finish a job.
+
+```diff
+ services:
++  worker:
++    extends: { service: api }
++    entrypoint: /worker
++    stop_grace_period: 40s
++
+```
+
 ## Tests
 
 ### `tests/receipts.rs`

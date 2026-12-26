@@ -1,6 +1,7 @@
 # Contributing to Stack Blueprint
 
-Thank you for your interest in improving the Stack Blueprint!
+Thank you for your interest in improving the Stack Blueprint! Read the [manifesto](../MANIFESTO.md) first:
+it decides what wins when two goals conflict.
 
 ## Types of Contributions
 

@@ -6,6 +6,9 @@ tier: 2
 
 # Choose by Cost
 
+This page shows how to apply the [manifesto](../MANIFESTO.md): how to add up a stack, and how to compare
+two options.
+
 > **Lowest total cost, starting at zero.** Start with no new component, or with a permanent free tier.
 > When zero is not possible, choose the lowest total cost over the life of the project. A paid option
 > wins when it delivers more for the resources it uses.
@@ -34,6 +37,43 @@ Before you climb, write down which limit you reached, or which requirement needs
 6. How to leave it.
 7. The official source, and the date when you read it.
 
+## Complete stacks at zero
+
+A free part is not enough: add up the whole stack. An agent that proposes a new stack shows a table like
+this one, with the total. Read on 2026-12-26; the sources are in [the next section](#free-limits-that-matter-here).
+
+| Stack                     | Parts                                                                                         | Total | First limit                                                                            | Next price                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Website                   | React on Workers static assets                                                                | $0    | 20,000 files in a version, and 25 MiB for each file                                    | Workers Paid, $5 a month: 100,000 files                            |
+| Small app on Cloudflare   | React, a Worker, D1, and Queues                                                               | $0    | About 3,300 messages a day, or 100,000 requests a day. Then errors until 00:00 UTC     | Workers Paid, $5 a month for all of them                           |
+| App with a Rust API       | React on Workers, Rust with SQLite on [your own server](../targets/own-server.md), and Tunnel | $0 \* | 100,000 API requests a day through the Worker. Then errors until 00:00 UTC             | Workers Paid, $5 a month                                           |
+| App with managed Postgres | React, a Worker, and Neon Free                                                                | $0    | 1 GB, or 100 CU-hours: 400 hours a month at the smallest size. Then the database stops | Neon Launch: $0.106 for each CU-hour and $0.35 for each GB a month |
+
+\* Only with a machine that you already have, or a free one. The tunnel also needs a domain.
+
+**Almost always outside the total:** the domain, the use of AI models, and e-mail in volume.
+
+**Some parts share a limit.** A request that a Worker forwards to your API, and each start of a Workflow, count as
+requests of Workers. One Workers Paid plan raises the limits of Workers, D1, Queues, and Workflows
+together, so count it once.
+
+**Example: managed Postgres for a process that never stops.** The free plan does not hold it: 0.25 CU for
+730 hours is 183 CU-hours, and the plan has 100. On Neon Launch that is about $19 a month, plus storage.
+SQLite or Postgres on your own server costs $0 and your time.
+
+## When zero is not possible
+
+Compare the options in the same test, with the load that the project expects:
+
+- the price of a month, and of a million operations
+- CPU for each operation, memory at rest and under load, disk, and network
+- what it costs while nobody uses it
+- the hours to update it, back it up, and answer when it fails. Count hours; do not invent a price for them
+- the cost to leave it
+
+Between two options that meet the target and are safe, the lowest total cost wins. In a tie, the one that
+uses fewer resources wins, and then the one with fewer parts.
+
 ## Free limits that matter here
 
 Read on 2026-12-26. Check the source before you depend on a number.
@@ -56,11 +96,7 @@ pauses uses the 100 hours in about 17 days. On the free plan, use Cloudflare Que
 
 ## A free host for Rust
 
-[Cloudflare Containers](../targets/cloudflare-containers.md) needs a paid plan. The
-[page about hosting](../targets/cloudflare-containers.md#start-for-free) has the two free ways to
-run a Rust API.
-
-With your own server, publish the API through [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/).
-It is available on every plan, including the free one. The server opens no port to the internet, and the
-traffic to Cloudflare uses the
-[post-quantum key exchange](../stack/security.md#post-quantum-key-exchange) without a change in the API.
+[Your own server](../targets/own-server.md) is the default. Cloudflare Tunnel publishes the API on every
+plan, including the free one, and the server opens no port. The price is your time: updates, backups, and
+alerts. [Cloudflare Containers](../targets/cloudflare-containers.md) takes most of that work, and needs a
+paid plan.

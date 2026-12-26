@@ -7,6 +7,8 @@ tier: 4
 
 # Roadmap
 
+The [manifesto](../MANIFESTO.md) decides what comes first.
+
 ## Current: v4.5.1 (2026-12-26)
 
 - [x] **Review of the templates for jobs, databases, and vector search:** lost messages, attempts without a limit, connections that nobody checked, and wrong answers for small customers, corrected with a test for each one

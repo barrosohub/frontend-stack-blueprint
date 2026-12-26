@@ -30,7 +30,7 @@ Never edit them by hand.
 - `pnpm check` runs everything that works offline. Run it before every commit.
 - `pnpm test:templates` builds a real project from the templates. It needs the network.
 - `pnpm test:full-stack-template` builds the repository with React and Rust. It needs Rust and
-  the network, and ports 8080 and 4173 free.
+  the network, and ports 8080, 4173, and 4174 free.
 - `pnpm test:rust-templates` does the same for Rust. It needs Rust, cargo-nextest, and
   cargo-deny, plus Docker for the image, `DATABASE_URL` for a Postgres with pgvector 0.8.7, and
   `QDRANT_URL`. Add `api`, `sqlite`, `mcp`, or `optional` to run only that part.

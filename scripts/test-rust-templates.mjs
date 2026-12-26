@@ -125,6 +125,36 @@ async function waitFor(url) {
   throw new Error(`${url} did not answer`);
 }
 
+// Starts the API as on a server, with a read-only disk. The tunnel needs an account.
+async function testCompose() {
+  writeFile(project, "tunnel.env", "TUNNEL_TOKEN=not-a-token\n");
+  // The real file opens no port, so only this test can reach the API from outside.
+  writeFile(
+    project,
+    "compose.test.yaml",
+    `services: { api: { image: ${image}, ports: ["127.0.0.1::8080"] } }\n`,
+  );
+  const compose = (...args) =>
+    run(
+      "docker",
+      [
+        ...["compose", "--project-name", image],
+        ...["--file", "compose.yaml", "--file", "compose.test.yaml", ...args],
+      ],
+      { capture: args[0] === "port" },
+    );
+  try {
+    compose("config", "--quiet");
+    compose("up", "--detach", "--no-build", "api");
+    const address = compose("port", "api", "8080");
+    const response = await waitFor(`http://${address}/health`);
+    if (!response.ok) throw new Error(`compose: ${response.status}`);
+  } finally {
+    compose("logs", "api");
+    compose("down", "--volumes");
+  }
+}
+
 async function testImage() {
   run("docker", ["build", "--platform", "linux/amd64", "--tag", image, "."]);
   const id = run(
@@ -151,6 +181,7 @@ async function testImage() {
     run("docker", ["logs", id]);
     run("docker", ["rm", "--force", id]);
   }
+  await testCompose();
   // Bundles the Worker and validates wrangler.jsonc without an account.
   const wrangler = template("rust-api").match(/wrangler@\d+\.\d+\.\d+/)[0];
   run("npx", ["--yes", wrangler, "deploy", "--dry-run"]);

@@ -97,7 +97,7 @@ scripts. Without it, the score only shows that files, versions, and scripts exis
 
 - Reasons and examples: ${repository}/blob/main/stack/rust.md
 - A complete API to start from: ${repository}/blob/main/templates/rust-api.md
-- Hosting and its limits: ${repository}/blob/main/targets/cloudflare-containers.md`,
+- Hosting and its limits: ${repository}/blob/main/targets/own-server.md`,
     run: `The checker needs Node.js, but not Rust. Add \`--run\` to also execute formatting,
 clippy, the tests, and cargo-deny. Without it, the score only shows that files, versions,
 and commands exist.`,
