@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/schemas/consumer-config.schema.json",
-  "blueprint_version": "4.5.0",
+  "blueprint_version": "4.6.0",
   "profiles": ["browser-app", "networked-app", "production-service"],
   "waivers": [
     {

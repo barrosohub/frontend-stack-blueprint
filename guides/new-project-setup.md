@@ -1,6 +1,6 @@
 ---
 title: "New Frontend Project"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -11,14 +11,15 @@ tier: 2
 
 ## Which project?
 
-| You are building                             | Start here                                                  |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| A web interface                              | This page                                                   |
-| An API, or a job worker                      | [Rust API template](../templates/rust-api.md)               |
-| A React app and its Rust API, in one project | [React and Rust template](../templates/react-rust.md)       |
-| An MCP server                                | [Rust MCP template](../templates/rust-mcp.md)               |
-| A command-line tool or a library             | [Rust guide](../agents/rust.md), with the `rust` profile    |
-| A model or a data pipeline in Python         | Not supported yet: see the [roadmap](../backlog/ROADMAP.md) |
+| You are building                                                    | Start here                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A web interface                                                     | This page                                                   |
+| An API, or a job worker                                             | [Rust API template](../templates/rust-api.md)               |
+| A React app and its Rust API, in one project                        | [React and Rust template](../templates/react-rust.md)       |
+| An MCP server                                                       | [Rust MCP template](../templates/rust-mcp.md)               |
+| A command-line tool or a library                                    | [Rust guide](../agents/rust.md), with the `rust` profile    |
+| A backend that has a [reason for Go](../rationale/why-go-second.md) | [Go API template](../templates/go-api.md)                   |
+| A model or a data pipeline in Python                                | Not supported yet: see the [roadmap](../backlog/ROADMAP.md) |
 
 ## Prerequisites
 
@@ -62,7 +63,7 @@ validated versions from `stack.yaml`; do not install the whole catalog.
 
 ```bash
 # Oxlint + Prettier
-pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 prettier@^3.10.2 "stack-blueprint@github:barrosohub/stack-blueprint#v4.5.0"
+pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 prettier@^3.10.2 "stack-blueprint@github:barrosohub/stack-blueprint#v4.6.0"
 
 # Husky + lint-staged. Husky needs the `git init` of step 1.
 pnpm add -D husky@^9.1.7 lint-staged@^17.7.0

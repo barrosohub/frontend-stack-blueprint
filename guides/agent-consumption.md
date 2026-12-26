@@ -1,6 +1,6 @@
 ---
 title: "Agent-Native Consumption"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -32,20 +32,21 @@ Create `blueprint.config.json` in the root of the project. For a React app:
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/schemas/consumer-config.schema.json",
-  "blueprint_version": "4.5.0",
+  "blueprint_version": "4.6.0",
   "profiles": ["browser-app"]
 }
 ```
 
-For a Rust API, use `"profiles": ["rust-api"]`, and for a Rust tool or library, `"profiles": ["rust"]`.
+For a Rust API, use `"profiles": ["rust-api"]`, and for a Rust tool or library, `"profiles": ["rust"]`. For Go,
+use `go-api` and `go`.
 
 Select only profiles supported by product requirements or repository evidence
 (`core` is inherited automatically, and every UI profile inherits the `frontend`
-stack profile, and `rust-api` inherits `rust`; `networked-app` and `cloudflare-worker-app` are for React apps only; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
+stack profile, `rust-api` inherits `rust`, and `go-api` inherits `go`; `networked-app` and `cloudflare-worker-app` are for React apps only; optional profiles include `browser-app`, `networked-app`, `production-service`, `component-platform`, `cloudflare-worker-app`,
 `electron-app`, `pwa`, `tauri-app`, and `design-system`). Then run:
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project <project>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.6.0 check --project <project>
 ```
 
 npm 12 blocks packages from Git unless you allow them; older versions accept the same option. No clone is needed. Pin a release tag or a commit in CI, for example
@@ -91,6 +92,13 @@ Cargo has no `scripts` field, so a check counts as evidence when a CI workflow, 
 `production-service` may be a recipe or a task too. Commented or
 printed commands do not count.
 
+## Go Projects
+
+The checker reads `go.mod`, and every module that a `go.work` in the project uses. It does not need Go installed
+unless you add `--run`, which runs golangci-lint, the tests with the race detector, and govulncheck. Commands
+count as evidence in the same files as in a Rust project. Only modules that the project asks for itself count as
+banned, not the ones marked `// indirect`.
+
 ## Code Rules
 
 The checker reads manifests and file names, not source code. The
@@ -107,8 +115,8 @@ runbooks may live in the workspace root, which is the nearest parent directory w
 the nearest parent `Cargo.toml` with a `[workspace]` table. CI workflows and runbooks also count in the
 root of the Git repository, because GitHub runs only the workflows there.
 
-With React and Rust in one repository, each app has its own `blueprint.config.json` and is checked on
-its own: `apps/web` with the frontend profiles, `apps/api` with `rust-api`. The
+With React and a backend in one repository, each app has its own `blueprint.config.json` and is checked on
+its own: `apps/web` with the frontend profiles, `apps/api` with `rust-api` or `go-api`. The
 [template](../templates/react-rust.md) has the whole layout.
 
 ## Decisions
@@ -150,7 +158,8 @@ npx skills add barrosohub/stack-blueprint --skill apply-stack-blueprint
 ```
 
 It includes a copy of the guide and needs no clone. Otherwise give the agent
-the guide of the stack, [`agents/frontend.md`](../agents/frontend.md) or [`agents/rust.md`](../agents/rust.md),
+the guide of the stack, [`agents/frontend.md`](../agents/frontend.md), [`agents/rust.md`](../agents/rust.md), or
+[`agents/go.md`](../agents/go.md),
 the selected profiles, and this page. In both cases the
 agent must inspect first, present Impact Preflight, preserve project-local rules,
 apply only authorized changes, and rerun both project checks and conformance.

@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -8,6 +8,15 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 4.5 → 4.6
+
+Configurations for 4.0 to 4.5 stay valid, and the checker asks nothing new of React and Rust projects.
+
+1. **Go projects:** a project that had no profile can now select `go-api` for an HTTP API, or `go` for anything
+   else in Go. Follow [`agents/go.md`](../agents/go.md). Keep the framework that you have. The checker asks for a Go
+   version that still gets security fixes, golangci-lint, `go test -race`, and govulncheck.
+2. **Rust projects:** stay in Rust. Go is the [second choice](../rationale/why-go-second.md), only for new projects.
 
 ## Blueprint 4.4 → 4.5
 
@@ -101,7 +110,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .`.
+   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.6.0 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.0] — 2026-12-26
+
+Adds Go as the second language for a backend, after Rust. Configurations for 4.0 to 4.5 stay valid. See [Blueprint 4.5 → 4.6](guides/migration-paths.md#blueprint-45--46).
+
+### Added
+
+- **Go for backends:** [when to choose it](rationale/why-go-second.md), a [page that explains the stack](stack/go.md), and a [guide for agents](agents/go.md). Rust stays the answer when nobody gives a reason, and an existing Go project keeps its framework ([ADR-050](docs/adr/0024-go-second-backend-language.md)).
+- **Go templates:** a [complete API](templates/go-api.md) with OpenAPI, checks, CI, and an image, and [Postgres](templates/go-postgres.md) with pgx, sqlc, and goose. CI builds a project from the pages, starts its image, and builds the React app against its contract. The templates hide two defaults of the libraries: Huma sends the text of an unexpected error to the client, and pgx returns times in the zone of the computer.
+- **Profiles `go` and `go-api`:** the checker reads `go.mod` and `go.work` without Go installed. `--run` runs golangci-lint, the tests with the race detector, and govulncheck.
+- **Banned Go modules:** `dgrijalva/jwt-go`, `golang/mock`, and `golang/protobuf`, which are archived or superseded.
+
+### Changed
+
+- **Order for a new backend:** Rust, then Go, then Python. Before, it went from Rust to Python.
+- **Roadmap:** the Python stack moves to 4.7, and AI agents move to 4.8.
+
 ## [4.5.0] — 2026-12-26
 
 Adds a rule for choosing a database, SQLite, and vector search. Configurations for 4.0 to 4.4 stay valid. See [Blueprint 4.4 → 4.5](guides/migration-paths.md#blueprint-44--45).

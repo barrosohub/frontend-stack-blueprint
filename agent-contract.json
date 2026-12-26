@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
   "schema_version": "1.1",
-  "blueprint_version": "4.5.0",
+  "blueprint_version": "4.6.0",
   "source": "stack.yaml",
   "foundations": [
     {
@@ -40,11 +40,11 @@
     },
     {
       "id": "activation.stack",
-      "rule": "Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies. If a project uses neither stack, select no profile and follow its own instructions."
+      "rule": "Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest), `rust`, or `go`. Every UI profile already extends `frontend`, `rust-api` extends `rust`, and `go-api` extends `go`; select a stack profile directly only when no such profile applies. If a project uses none of these stacks, select no profile and follow its own instructions."
     },
     {
       "id": "activation.language",
-      "rule": "When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone."
+      "rule": "When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Go is the second choice for a backend. Propose it only for a reason that you name: a Kubernetes operator or a Terraform provider, an official SDK that exists in Go and not in Rust, or a team that will maintain the project and knows Go but not Rust. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone."
     },
     {
       "id": "activation.background-jobs",
@@ -60,7 +60,7 @@
     },
     {
       "id": "activation.optional",
-      "rule": "Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated."
+      "rule": "Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, Rust API, and Go API profiles are capability-gated."
     },
     {
       "id": "activation.design",
@@ -224,7 +224,7 @@
       "id": "frontend.rust-api",
       "stack": "frontend",
       "level": "default",
-      "rule": "With a Rust API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.",
+      "rule": "With a Rust or Go API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.",
       "verified_by": ["review"]
     },
     {
@@ -429,11 +429,138 @@
       "level": "default",
       "rule": "Hosting: Cloudflare Containers, which needs a paid plan. The free ways are your own server, approved without an exception, and Workers, for a small API whose crates compile to WebAssembly.",
       "verified_by": ["review"]
+    },
+    {
+      "id": "go.toolchain",
+      "stack": "go",
+      "level": "required",
+      "rule": "Set an exact Go version in `go.mod`, from one of the two newest minors, because only those get security fixes. Make CI install the version of `go.mod`, and commit `go.sum`.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "go.checks",
+      "stack": "go",
+      "level": "required",
+      "rule": "Make CI run `golangci-lint run` with its formatters turned on, `go test -race ./...`, and govulncheck.",
+      "verified_by": ["checker"]
+    },
+    {
+      "id": "go.tests",
+      "stack": "go",
+      "level": "required",
+      "rule": "Test each feature through its public interface. For an API, send requests to the handler with `httptest`, and check the status and the body.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "go.structure",
+      "stack": "go",
+      "level": "required",
+      "rule": "Organize code in packages by feature under `internal/`. Put each program in `cmd/<name>`, and keep `main.go` to startup and shutdown.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.errors",
+      "stack": "go",
+      "level": "required",
+      "rule": "Return errors, and add context with `fmt.Errorf` and `%w`. Never ignore an error, and do not use `panic` in code that handles a request.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.error-responses",
+      "stack": "go",
+      "level": "required",
+      "rule": "Answer with a safe message. Log the cause, and never send it to the client. Huma sends it by default, so replace `huma.NewErrorWithContext` as in `templates/go-api.md`.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.external-data",
+      "stack": "go",
+      "level": "required",
+      "rule": "Read configuration once at startup and stop when it is invalid. Validate input, and never build SQL by joining strings.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.limits",
+      "stack": "go",
+      "level": "required",
+      "rule": "Set the time limits of `http.Server` and of every `http.Client`, because both have none by default. Limit body sizes, and finish open requests on `SIGTERM`.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "go.concurrency",
+      "stack": "go",
+      "level": "required",
+      "rule": "Pass the `context.Context` of the request to every call that waits. Start a goroutine only when something stops it and reads its error.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.sessions",
+      "stack": "go",
+      "level": "required",
+      "rule": "Keep login sessions in `HttpOnly`, `Secure`, `SameSite` cookies, and reject changes that come from another site with `http.CrossOriginProtection`. Never give the browser a token that it must store.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.tls",
+      "stack": "go",
+      "level": "required",
+      "rule": "TLS: keep the default key exchange, which is post-quantum. Do not set `CurvePreferences`, and do not turn off `tlsmlkem`.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.new-modules",
+      "stack": "go",
+      "level": "required",
+      "rule": "Try the standard library first, and ask before you add a module that is not in this guide. Accept one below 1.0 only with a recorded reason.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.http",
+      "stack": "go",
+      "level": "default",
+      "rule": "HTTP: `net/http` with Huma, which validates requests and writes the OpenAPI contract. Keep chi, Gin, or Echo in a project that already uses it.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.data",
+      "stack": "go",
+      "level": "default",
+      "rule": "Relational data: Postgres with pgx, queries that sqlc checks, and goose migrations. For SQLite, propose Rust or ask: this guide has no tested template for it.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.openapi",
+      "stack": "go",
+      "level": "default",
+      "rule": "API contract: generate OpenAPI from the code with Huma, commit the file, and make CI fail when it is stale.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.react-app",
+      "stack": "go",
+      "level": "default",
+      "rule": "With a React app in the same repository: `apps/web` and `apps/api`, one origin with the API under `/api`, and one `blueprint.config.json` for each app. Orval turns the committed `openapi.json` into the schemas of the web app.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "go.logs",
+      "stack": "go",
+      "level": "default",
+      "rule": "Logs: `log/slog`, as JSON in production, without secrets or personal data.",
+      "verified_by": ["checker", "review"]
+    },
+    {
+      "id": "go.hosting",
+      "stack": "go",
+      "level": "default",
+      "rule": "Hosting: your own server, which is free and approved without an exception, or Cloudflare Containers, which needs a paid plan. Do not propose Workers for Go.",
+      "verified_by": ["review"]
     }
   ],
   "references": [
     "agents/frontend.md",
     "agents/rust.md",
+    "agents/go.md",
     "guides/agent-consumption.md",
     "guides/security-review.md",
     "profiles/README.md",

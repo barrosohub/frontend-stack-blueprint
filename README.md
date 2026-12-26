@@ -8,13 +8,13 @@
 <h3>One tested stack that your coding agent can read, apply, and check.</h3>
 
 <p>
-  Decisions, versions, and rules for <strong>frontends in React</strong> and <strong>backends in Rust</strong>.<br>
+  Decisions, versions, and rules for <strong>frontends in React</strong> and <strong>backends in Rust or Go</strong>.<br>
   Your agent follows them, and one command shows whether the project does.
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img alt="Version 4.5.0" src="https://img.shields.io/badge/version-4.5.0-2563EB?style=flat-square&labelColor=111827"></a>
-  <a href="#the-stacks"><img alt="Stacks: React and Rust" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="CHANGELOG.md"><img alt="Version 4.6.0" src="https://img.shields.io/badge/version-4.6.0-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="#the-stacks"><img alt="Stacks: React, Rust, and Go" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust%20%C2%B7%20Go-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
 </p>
@@ -66,7 +66,7 @@ Before you change dependencies, configuration, or project structure, read
 https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/agents/frontend.md
 ```
 
-That address is for a React frontend. For a backend or a tool in Rust, end it with `agents/rust.md`.
+That address is for a React frontend. For a backend or a tool, end it with `agents/rust.md` or `agents/go.md`.
 
 Codex, Cursor, Copilot, opencode, and Claude Code (v2.1.277 or later) read `AGENTS.md`. If your project also has a `CLAUDE.md`, add the line `@AGENTS.md` to it, because Claude Code then reads only that file by default.
 
@@ -78,19 +78,19 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 
 ```json
 {
-  "blueprint_version": "4.5.0",
+  "blueprint_version": "4.6.0",
   "profiles": ["browser-app", "production-service"]
 }
 ```
 
-For a Rust API, use `"profiles": ["rust-api"]`.
+For a Rust API, use `"profiles": ["rust-api"]`, and for a Go API, `"profiles": ["go-api"]`.
 
 ### 3. Check the project
 
 You need Node.js, but no clone. npm 12 needs `--allow-git=root`, and older versions accept it:
 
 ```sh
-npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.6.0 check --project .
 ```
 
 This is part of the result for [Remote Jobs for Devs](https://github.com/barrosohub/remote-jobs-for-devs), on 2026-12-25:
@@ -146,18 +146,31 @@ For APIs, command-line tools, MCP servers, and libraries.
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md) or [an MCP server](templates/rust-mcp.md).
 
-### Both in one repository
+### Backend and tools: Go, the second choice
 
-`apps/web` has the React frontend, and `apps/api` has the Rust backend. The API publishes its contract, the web app gets validated types from it, and CI fails when a change in Rust would break a screen. Start from [the template](templates/react-rust.md).
+Rust comes first for a new backend. Go is for a [reason that you can name](rationale/why-go-second.md), such as a Kubernetes operator, or a team that knows Go and not Rust.
+
+| Job                   | Default                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| HTTP and API contract | `net/http` with Huma, which writes OpenAPI                                                      |
+| Database              | [Postgres with pgx, sqlc, and goose](templates/go-postgres.md)                                  |
+| Checks                | golangci-lint, the race detector, govulncheck                                                   |
+| Hosting               | Your server, for free, or [Cloudflare Containers](targets/cloudflare-containers.md) (paid plan) |
+
+See [the Go stack](stack/go.md), which also says what it does not cover yet, or start from [a complete API](templates/go-api.md).
+
+### Web app and API in one repository
+
+`apps/web` has the React frontend, and `apps/api` has the backend. The API publishes its contract, the web app gets validated types from it, and CI fails when a change in the API would break a screen. Start from [the template with Rust](templates/react-rust.md); [Go changes two files](templates/go-api.md#with-a-react-app).
 
 ## How it works
 
-| Step           | What happens                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Read**    | The agent reads a short guide: [React frontend](agents/frontend.md) or [Rust backend and tools](agents/rust.md). Each rule is marked as required or a default. |
-| **2. Inspect** | It looks at your project and picks only the profiles that the project shows it needs.                                                                          |
-| **3. Plan**    | It lists the files it will change and the risks, and asks you first when the impact is not trivial.                                                            |
-| **4. Check**   | It runs your project's checks and the blueprint's checker, and reports what passed and what did not.                                                           |
+| Step           | What happens                                                                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Read**    | The agent reads a short guide: [React frontend](agents/frontend.md), [Rust](agents/rust.md), or [Go](agents/go.md). Each rule is marked as required or a default. |
+| **2. Inspect** | It looks at your project and picks only the profiles that the project shows it needs.                                                                             |
+| **3. Plan**    | It lists the files it will change and the risks, and asks you first when the impact is not trivial.                                                               |
+| **4. Check**   | It runs your project's checks and the blueprint's checker, and reports what passed and what did not.                                                              |
 
 The guides are generated from the same data that the checker reads, so they cannot disagree. We also [test the blueprint in real agents](evals/README.md#results) and publish the answers, including the ones that went wrong.
 
@@ -178,6 +191,8 @@ A profile is a set of requirements for one kind of project. `core` always applie
 | Has a visual contract in `DESIGN.md`      | `design-system`             |
 | Is a Rust API                             | `rust-api`                  |
 | Is a Rust tool, MCP server, or library    | `rust`                      |
+| Is a Go API                               | `go-api`                    |
+| Is a Go tool, operator, or library        | `go`                        |
 | Is another kind of React and Vite project | `frontend`                  |
 | Has real users, in any stack              | `production-service`        |
 
@@ -185,16 +200,16 @@ If a requirement does not fit, record a decision (permanent) or a waiver (with a
 
 ## Documentation
 
-| I want to                           | Read                                                                                                            |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Start a project                     | [React app](guides/new-project-setup.md), [Rust API](templates/rust-api.md), or [both](templates/react-rust.md) |
-| Copy a configuration that works     | [Templates](templates/)                                                                                         |
-| Know why something was chosen       | [Decisions](DECISIONS.md) and [rationale](rationale/)                                                           |
-| Use the checker in CI or a monorepo | [Agent-native consumption](guides/agent-consumption.md)                                                         |
-| Review a change for security        | [Security review](guides/security-review.md)                                                                    |
-| Upgrade from an older version       | [Migration paths](guides/migration-paths.md)                                                                    |
-| Load everything into a model        | [`llms.txt`](llms.txt) (index) or [`llms-full.txt`](llms-full.txt) (both guides)                                |
-| See what comes next                 | [Roadmap](backlog/ROADMAP.md) and [technologies under evaluation](backlog/under-evaluation.md)                  |
+| I want to                           | Read                                                                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start a project                     | [React app](guides/new-project-setup.md), [Rust API](templates/rust-api.md), [Go API](templates/go-api.md), or [web and API](templates/react-rust.md) |
+| Copy a configuration that works     | [Templates](templates/)                                                                                                                               |
+| Know why something was chosen       | [Decisions](DECISIONS.md) and [rationale](rationale/)                                                                                                 |
+| Use the checker in CI or a monorepo | [Agent-native consumption](guides/agent-consumption.md)                                                                                               |
+| Review a change for security        | [Security review](guides/security-review.md)                                                                                                          |
+| Upgrade from an older version       | [Migration paths](guides/migration-paths.md)                                                                                                          |
+| Load everything into a model        | [`llms.txt`](llms.txt) (index) or [`llms-full.txt`](llms-full.txt) (all guides)                                                                       |
+| See what comes next                 | [Roadmap](backlog/ROADMAP.md) and [technologies under evaluation](backlog/under-evaluation.md)                                                        |
 
 This project was formerly `frontend-stack-blueprint`. If you use 3.x, see [how to upgrade to 4.0](guides/migration-paths.md#blueprint-34--40).
 

@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Containers (Rust APIs)"
-version: "4.4.1"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -27,6 +27,7 @@ different crates. Limits and prices on this page were read on 2026-12-25.
 - Use **Workers** for a small API when every crate compiles to `wasm32-unknown-unknown`.
   axum can route requests there, but the Worker receives them, not a TCP listener.
 - Use **your own server** when you already run one, or to start for free. It needs no waiver or decision.
+- A [Go API](../stack/go.md#hosting) runs here from its own image too, but not on Workers.
 
 ### Start for free
 

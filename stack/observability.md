@@ -1,13 +1,13 @@
 ---
 title: "Observability"
-version: "4.4.1"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 1
 ---
 
 # Observability
 
-> The packages on this page are for the web interface. A Rust API writes its logs with `tracing`, as JSON
+> The packages on this page are for the web interface. A backend writes its own logs, with `tracing` in Rust and `log/slog` in Go, as JSON
 > on standard output: see [Backend](#backend).
 
 ## Sentry

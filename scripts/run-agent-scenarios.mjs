@@ -103,7 +103,7 @@ const agents = {
       events.some(
         ({ step_update: step }) =>
           step?.state === "DONE" &&
-          /references\/(frontend|rust)\.md$/.test(
+          /references\/(frontend|rust|go)\.md$/.test(
             step.tool_info?.parameters?.Path,
           ),
       ),

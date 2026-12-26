@@ -33,6 +33,7 @@
     "targets",
     "agent_contracts",
     "rust",
+    "go",
     "banned"
   ],
   "properties": {
@@ -827,6 +828,39 @@
         }
       }
     },
+    "go": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toolchain", "modules", "tools"],
+      "properties": {
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "current", "evaluated", "note"],
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "current": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "evaluated": {
+              "type": "string",
+              "format": "date"
+            },
+            "note": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "modules": {
+          "$ref": "#/$defs/crateSpecs"
+        },
+        "tools": {
+          "$ref": "#/$defs/crateSpecs"
+        }
+      }
+    },
     "banned": {
       "type": "array",
       "minItems": 1,
@@ -853,6 +887,15 @@
             }
           },
           "crates": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "modules": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,

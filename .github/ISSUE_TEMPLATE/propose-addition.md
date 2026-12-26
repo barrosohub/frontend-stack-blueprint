@@ -10,7 +10,7 @@ labels: ["enhancement"]
 
 ## Stack
 
-<!-- Frontend (React and TypeScript), backend and tools (Rust), both, or a new one -->
+<!-- Frontend (React and TypeScript), backend and tools (Rust or Go), both, or a new one -->
 
 ## Category
 

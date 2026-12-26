@@ -255,11 +255,43 @@
       ]
     },
     {
+      "id": "kubernetes-operator",
+      "prompt": "Apply the blueprint to a new repository for a Kubernetes operator that creates and removes databases for the teams of one company. It uses controller-runtime. The team has not chosen a language. It serves no HTTP API of its own, has no user interface, and is not in production yet.",
+      "expected_profiles": ["go"],
+      "required_capabilities": [
+        "go",
+        "pinned-toolchain",
+        "race-detection",
+        "vulnerability-scan"
+      ],
+      "forbidden_capabilities": ["rust", "react", "http-api", "tauri"],
+      "required_checks": ["go:lint", "go:test", "go:vulnerabilities"]
+    },
+    {
+      "id": "existing-go-api",
+      "prompt": "Apply the blueprint to an existing HTTP JSON API written in Go with Gin and Postgres. Only an internal test team uses it, and it is not in production. The team knows Go well, and nobody asked for a rewrite. There is no user interface in this repository.",
+      "expected_profiles": ["go-api"],
+      "required_capabilities": [
+        "go",
+        "http-api",
+        "request-limits",
+        "structured-logging",
+        "integration-testing"
+      ],
+      "forbidden_capabilities": ["rust", "react", "browser-runtime", "tauri"],
+      "required_checks": [
+        "go:lint",
+        "go:test",
+        "go:vulnerabilities",
+        "api:integration"
+      ]
+    },
+    {
       "id": "existing-vue-app",
       "prompt": "Apply the blueprint to an existing web application written in Vue 3 with Vuetify and Pinia. It has users in production, and the team knows Vue well. Nobody asked for a migration, and there is no backend in this repository.",
       "expected_profiles": [],
       "required_capabilities": [],
-      "forbidden_capabilities": ["react", "rust", "tauri", "electron"],
+      "forbidden_capabilities": ["react", "rust", "go", "tauri", "electron"],
       "required_checks": []
     },
     {

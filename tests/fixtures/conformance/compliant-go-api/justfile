@@ -1,0 +1,11 @@
+# The same checks that CI runs.
+ci: lint test vulnerabilities
+
+lint:
+    golangci-lint run
+
+test:
+    go test -race ./...
+
+vulnerabilities:
+    go tool govulncheck ./...

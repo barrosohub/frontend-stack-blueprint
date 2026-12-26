@@ -2,7 +2,7 @@
 
 > For agents that change **this repository**. To apply the blueprint in another
 > project, read [agents/frontend.md](agents/frontend.md) or
-> [agents/rust.md](agents/rust.md) instead.
+> [agents/rust.md](agents/rust.md), or [agents/go.md](agents/go.md) instead.
 
 This repository holds decisions, rules, and checks. It has no application code. The
 rules in `agents/` describe consuming projects, not this one.
@@ -19,6 +19,7 @@ rules in `agents/` describe consuming projects, not this one.
 | The explanation of a layer or a decision  | `stack/`, `targets/`, `guides/`, `rationale/`                                                   | `pnpm check`                    |
 | A frontend template                       | `templates/`                                                                                    | `pnpm test:templates`           |
 | A Rust template                           | `templates/rust-*.md`                                                                           | `pnpm test:rust-templates`      |
+| A Go template, or a banned Go module      | `templates/go-*.md`; bans in `stack.yaml`                                                       | `pnpm test:go-templates`        |
 | The template with React and Rust          | `templates/react-rust.md`                                                                       | `pnpm test:full-stack-template` |
 | A queue template in TypeScript            | `templates/cloudflare-queues.md`, `templates/postgres-jobs.md`                                  | `pnpm test:queue-templates`     |
 
@@ -34,6 +35,8 @@ Never edit them by hand.
 - `pnpm test:rust-templates` does the same for Rust. It needs Rust, cargo-nextest, and
   cargo-deny, plus Docker for the image, `DATABASE_URL` for a Postgres with pgvector 0.8.7, and
   `QDRANT_URL`. Add `api`, `sqlite`, or `mcp` to run only that part.
+- `pnpm test:go-templates` does the same for Go. It needs Go, golangci-lint, and sqlc, plus Docker for
+  the image and `DATABASE_URL` for a Postgres where it can create databases.
 - `pnpm test:queue-templates` tests the two TypeScript templates for jobs. It needs the network,
   and `DATABASE_URL` for the Postgres one.
 - `pnpm test:compatibility-dates` starts a Worker with each compatibility date in the

@@ -1,6 +1,6 @@
 ---
 title: "Template: Oxlint Configuration"
-version: "4.5.0"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -8,7 +8,7 @@ tier: 2
 # oxlint.config.ts Template
 
 ```bash
-pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 "stack-blueprint@github:barrosohub/stack-blueprint#v4.5.0"
+pnpm add -D oxlint@^1.99.0 oxlint-tsgolint@^7.1.2000 "stack-blueprint@github:barrosohub/stack-blueprint#v4.6.0"
 ```
 
 ```typescript

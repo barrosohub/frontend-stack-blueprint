@@ -1,6 +1,6 @@
 ---
 title: "Template: Dependabot Configuration"
-version: "4.4.1"
+version: "4.6.0"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -8,7 +8,7 @@ tier: 2
 # Dependabot Template
 
 Keep only the entries that the repository has: `npm` for a `package.json`, `cargo` and `rust-toolchain` for a
-Rust project, and `docker` for a `Dockerfile`. `github-actions` applies to every project.
+Rust project, `gomod` for a Go project, and `docker` for a `Dockerfile`. `github-actions` applies to every project.
 
 ```yaml
 # .github/dependabot.yml
@@ -60,6 +60,19 @@ updates:
       day: monday
       time: "10:30"
       timezone: Etc/UTC
+
+  # For a Go project, instead of the two entries above. It also updates govulncheck.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    groups:
+      modules:
+        update-types: [minor, patch]
 
   - package-ecosystem: docker
     directory: /

@@ -23,6 +23,7 @@ const proseNames = {
   tokio: "rust.crates.tokio",
   sqlx: "rust.crates.sqlx",
   jiff: "rust.crates.jiff",
+  Go: "go.toolchain",
 };
 
 function packageName(specifier) {
@@ -57,6 +58,8 @@ export function documentedVersions(stack) {
   allow("pnpm", stack.tooling.pnpm.current);
   allow("shadcn", stack.ui.shadcn_ui.current);
   allow("rust", stack.rust.toolchain.current);
+  allow("go", stack.go.toolchain.current);
+  allow("golang", stack.go.toolchain.current);
 
   const minimums = new Map();
   for (const [name, path] of Object.entries(proseNames)) {
@@ -71,7 +74,7 @@ export function versionDrift(content, { packages, minimums }) {
 
   for (const [, name, version] of content.matchAll(
     // `pnpm create vite@x` installs create-vite, not vite.
-    /(?<![\w/@.-]|\bcreate )(@?[a-z][\w.-]*(?:\/[\w.-]+)?)@(\d+\.\d+\.\d+)\b/g,
+    /(?<![\w/@.-]|\bcreate )(@?[a-z][\w.-]*(?:\/[\w.-]+)*)@v?(\d+\.\d+\.\d+)\b/g,
   )) {
     const allowed = packages.get(name);
     if (allowed && !allowed.has(version)) {
@@ -89,6 +92,19 @@ export function versionDrift(content, { packages, minimums }) {
     if (allowed && !allowed.has(version)) {
       drift.push(
         `${name} = "${version}" disagrees with stack.yaml (${[...allowed].join(", ")})`,
+      );
+    }
+  }
+
+  // "go 1.27.5" and "require example.com/a v1.2.3" in go.mod, "go mod edit -go=1.27.5",
+  // and the image "golang:1.27.5-trixie".
+  for (const [, name, version] of content.matchAll(
+    /(?:^|[\s-])(go|golang|[a-z][\w.-]*\.[a-z]+\/[\w./-]+)(?: v?|=|:)(\d+\.\d+\.\d+)\b/gm,
+  )) {
+    const allowed = packages.get(name);
+    if (allowed && !allowed.has(version)) {
+      drift.push(
+        `${name} ${version} disagrees with stack.yaml (${[...allowed].join(", ")})`,
       );
     }
   }
