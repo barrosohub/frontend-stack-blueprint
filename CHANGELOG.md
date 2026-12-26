@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Logo:** a prompt chevron that fits into a stack of slabs, with [files and usage rules](assets/brand/README.md).
-- **Plan for AI:** the [roadmap](backlog/ROADMAP.md#planned) has vector search and AI agents in TypeScript and Rust, with Python later. The [candidates and criteria](docs/research/2026-12-vector-and-agent-candidates.md) are recorded; none is approved yet.
+- **Conventional Commits:** required in this repository. `pnpm install` sets up a Git hook that rejects other messages, and CI checks the commits and the title of each pull request.
+- **Python foundation:** the planned Python stack will use uv, Ruff, and ty, with FastAPI as the default for APIs ([ADR-038](docs/adr/0012-python-stack-foundation.md)). Python is not supported yet.
+- **Next versions:** the [roadmap](backlog/ROADMAP.md#planned) has queues and messaging, then vector search, then AI agents in TypeScript and Rust, with Python later. The candidates for [queues](docs/research/2026-12-messaging-and-queues.md) and for [vectors and agents](docs/research/2026-12-vector-and-agent-candidates.md) are recorded; none is approved yet.
 
 ### Changed
 

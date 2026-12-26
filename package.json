@@ -23,13 +23,15 @@
     "./eslint": "./eslint/index.js"
   },
   "scripts": {
-    "check": "pnpm validate:contracts && pnpm test:contracts && pnpm test:eslint && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
+    "check": "pnpm validate:contracts && pnpm test:contracts && pnpm test:eslint && pnpm test:commits && pnpm check:generated && pnpm test:conformance && pnpm eval:self-test && node scripts/check-blueprint.mjs",
     "check:generated": "node scripts/generate-agent-entrypoints.mjs --check",
     "conformance": "node scripts/check-project-conformance.mjs",
     "eval": "node scripts/run-agent-evals.mjs",
     "eval:run": "node scripts/run-agent-scenarios.mjs",
     "eval:self-test": "node scripts/run-agent-evals.mjs --self-test",
     "generate:agents": "node scripts/generate-agent-entrypoints.mjs --write",
+    "pnpm:devPreinstall": "git config core.hooksPath .githooks || exit 0",
+    "test:commits": "node scripts/test-commit-messages.mjs",
     "test:conformance": "node scripts/test-conformance.mjs",
     "test:contracts": "node scripts/test-machine-contracts.mjs",
     "test:eslint": "node scripts/test-eslint-preset.mjs",
@@ -45,6 +47,8 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "eslint": "10.17.0",
     "prettier": "3.10.2"
   }

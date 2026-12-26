@@ -8,6 +8,9 @@ updates:
       time: "09:00"
       timezone: Etc/UTC
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
     groups:
       development-dependencies:
         dependency-type: development
@@ -20,3 +23,6 @@ updates:
       time: "09:30"
       timezone: Etc/UTC
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
