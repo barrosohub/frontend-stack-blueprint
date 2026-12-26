@@ -70,6 +70,9 @@ Worker, and `wrangler.jsonc`. CI builds the image, starts it, stops it with `SIG
 validates the Worker with `wrangler deploy --dry-run`. The blueprint has not measured a
 real deployment.
 
+To serve a React app from the same Worker, add its files as static assets, as in
+[React and Rust in one repository](../templates/react-rust.md#deploy).
+
 ## References
 
 - [Rust on Workers](https://developers.cloudflare.com/workers/languages/rust/) and

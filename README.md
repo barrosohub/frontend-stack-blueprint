@@ -8,13 +8,13 @@
 <h3>One tested stack that your coding agent can read, apply, and check.</h3>
 
 <p>
-  Decisions, versions, and rules for <strong>frontend</strong> and <strong>Rust</strong> projects.<br>
+  Decisions, versions, and rules for <strong>frontends in React</strong> and <strong>backends in Rust</strong>.<br>
   Your agent follows them, and one command shows whether the project does.
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img alt="Version 4.2.0" src="https://img.shields.io/badge/version-4.2.0-2563EB?style=flat-square&labelColor=111827"></a>
-  <a href="#the-stacks"><img alt="Stacks: frontend and Rust" src="https://img.shields.io/badge/Stacks-Frontend%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="CHANGELOG.md"><img alt="Version 4.3.0" src="https://img.shields.io/badge/version-4.3.0-2563EB?style=flat-square&labelColor=111827"></a>
+  <a href="#the-stacks"><img alt="Stacks: React and Rust" src="https://img.shields.io/badge/Stacks-React%20%C2%B7%20Rust-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="llms.txt"><img alt="Available as llms.txt" src="https://img.shields.io/badge/LLMs-llms.txt-2563EB?style=flat-square&labelColor=111827"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square&labelColor=111827"></a>
 </p>
@@ -65,7 +65,7 @@ Before you change dependencies, configuration, or project structure, read
 https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/agents/frontend.md
 ```
 
-For a Rust project, use `agents/rust.md` at the end of the address.
+That address is for a React frontend. For a backend or a tool in Rust, end it with `agents/rust.md`.
 
 Codex, Cursor, Copilot, opencode, and Claude Code (v2.1.277 or later) read `AGENTS.md`. If your project also has a `CLAUDE.md`, add the line `@AGENTS.md` to it, because Claude Code then reads only that file by default.
 
@@ -77,7 +77,7 @@ Create `blueprint.config.json` in the project, with the [profiles](#profiles) th
 
 ```json
 {
-  "blueprint_version": "4.2.0",
+  "blueprint_version": "4.3.0",
   "profiles": ["browser-app", "production-service"]
 }
 ```
@@ -105,7 +105,7 @@ The score shows that files, versions, and scripts exist, not that they work. Add
 
 You install only what your project needs. Optional items stay out until something asks for them.
 
-### Frontend
+### Frontend: React and TypeScript
 
 | Job             | Default                                                                                     | Also supported                          |
 | --------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -122,7 +122,7 @@ You install only what your project needs. Optional items stay out until somethin
 
 Also covered: [login](stack/auth.md), [database access](stack/data-access.md), [translations](stack/i18n.md), [dates](stack/dates.md), [icons](stack/icons.md), [rich text](stack/content.md), [charts, tables, and editors](stack/advanced-capabilities.md), and [monitoring](stack/observability.md). See [the full frontend stack](stack/STACK.md).
 
-### Rust
+### Backend and tools: Rust
 
 For APIs, command-line tools, MCP servers, and libraries.
 
@@ -138,14 +138,18 @@ For APIs, command-line tools, MCP servers, and libraries.
 
 See [the Rust stack](stack/rust.md), or start from [a complete API](templates/rust-api.md).
 
+### Both in one repository
+
+`apps/web` has the React frontend, and `apps/api` has the Rust backend. The API publishes its contract, the web app gets validated types from it, and CI fails when a change in Rust would break a screen. Start from [the template](templates/react-rust.md).
+
 ## How it works
 
-| Step           | What happens                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1. Read**    | The agent reads a short guide, for [frontend](agents/frontend.md) or [Rust](agents/rust.md). Each rule is marked as required or a default. |
-| **2. Inspect** | It looks at your project and picks only the profiles that the project shows it needs.                                                      |
-| **3. Plan**    | It lists the files it will change and the risks, and asks you first when the impact is not trivial.                                        |
-| **4. Check**   | It runs your project's checks and the blueprint's checker, and reports what passed and what did not.                                       |
+| Step           | What happens                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Read**    | The agent reads a short guide: [React frontend](agents/frontend.md) or [Rust backend and tools](agents/rust.md). Each rule is marked as required or a default. |
+| **2. Inspect** | It looks at your project and picks only the profiles that the project shows it needs.                                                                          |
+| **3. Plan**    | It lists the files it will change and the risks, and asks you first when the impact is not trivial.                                                            |
+| **4. Check**   | It runs your project's checks and the blueprint's checker, and reports what passed and what did not.                                                           |
 
 The guides are generated from the same data that the checker reads, so they cannot disagree. We also [test the blueprint in real agents](evals/README.md#results) and publish the answers, including the ones that went wrong.
 

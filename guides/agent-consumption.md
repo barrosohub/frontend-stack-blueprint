@@ -98,6 +98,10 @@ runbooks may live in the workspace root, which is the nearest parent directory w
 `pnpm-workspace.yaml` or a `workspaces` field in `package.json`. For a crate, it is also
 the nearest parent `Cargo.toml` with a `[workspace]` table.
 
+With React and Rust in one repository, each app has its own `blueprint.config.json` and is checked on
+its own: `apps/web` with the frontend profiles, `apps/api` with `rust-api`. The
+[template](../templates/react-rust.md) has the whole layout.
+
 ## Decisions
 
 A decision is a permanent, deliberate difference, such as using another test runner.

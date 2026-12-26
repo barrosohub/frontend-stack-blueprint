@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.2.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -39,6 +39,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Relational data: sqlx with Postgres or SQLite and compile-time checked queries. SeaORM is the alternative when the team wants an ORM.
 - Dates: jiff, with `jiff-sqlx` in queries.
 - API contract: generate OpenAPI from the code with utoipa, commit the file, and make CI fail when it is stale.
+- With a React app in the same repository: `apps/web` and `apps/api`, one origin with the API under `/api`, and one `blueprint.config.json` for each app. Orval turns the committed `openapi.json` into the schemas of the web app.
 - Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.
 - Logs: `tracing`, as JSON in production, without secrets or personal data.
 - Hosting: Cloudflare Containers. Workers suits a small API whose crates compile to WebAssembly, and your own server is approved without an exception.

@@ -1,13 +1,18 @@
 ---
 title: "Roadmap"
-version: "4.2.0"
+version: "4.3.0"
 updated: "2026-12-25"
 tier: 4
 ---
 
 # Roadmap
 
-## Current: v4.2.0 (2026-12-25)
+## Current: v4.3.0 (2026-12-25)
+
+- [x] **React and Rust in one repository (`ADR-039`):** `apps/web` and `apps/api`, a committed OpenAPI contract, and generated Zod schemas, checked in CI
+- [x] **Conventional Commits:** required by a Git hook and in CI
+
+## Previous: v4.2.0 (2026-12-25)
 
 - [x] **Rust backend (`ADR-035`):** profiles, a checker that reads Cargo projects, a guide, documentation, and templates that CI compiles and runs
 - [x] **Security review (`ADR-036`):** a pinned external skill, a threat model, and an optional review of each pull request
@@ -91,10 +96,6 @@ and golden agent scenarios while preserving the repository as contextual guidanc
 rather than executable application boilerplate.
 
 ## Planned
-
-### v4.3.0 — React and Rust in One Repository
-
-- [ ] `apps/web` and `apps/api` layout with a committed OpenAPI contract checked in CI
 
 ### v4.4.0 — Queues and Messaging
 

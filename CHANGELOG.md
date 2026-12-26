@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] — 2026-12-25
+
+Adds React and Rust in one repository, with one contract that CI checks on both sides. Configurations for 4.0 to 4.2 stay valid. See [Blueprint 4.2 → 4.3](guides/migration-paths.md#blueprint-42--43).
+
 ### Added
 
+- **React and Rust in one repository:** a [template](templates/react-rust.md) with `apps/web` and `apps/api` on one origin. CI builds it, reads the API through the web app, and proves that a changed Rust type fails the type check of the screen that uses it ([ADR-039](docs/adr/0013-react-and-rust-in-one-repository.md)).
+- **Orval:** an optional generator of Zod schemas from the `openapi.json` of the API.
 - **Logo:** a prompt chevron that fits into a stack of slabs, with [files and usage rules](assets/brand/README.md).
 - **Conventional Commits:** required in this repository. `pnpm install` sets up a Git hook that rejects other messages, and CI checks the commits and the title of each pull request.
 - **Python foundation:** the planned Python stack will use uv, Ruff, and ty, with FastAPI as the default for APIs ([ADR-038](docs/adr/0012-python-stack-foundation.md)). Python is not supported yet.
@@ -18,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **README:** shorter, with a quick start in three steps, and tables instead of the ASCII diagram and the file tree.
 - **`AGENTS.md` for every agent:** the README now gives one setup for all agents, instead of a separate import for Claude Code.
+- The example route of the Rust API template lives under `/api`, so a web app can share its origin.
+
+### Fixed
+
+- **Rust API template:** `openapi.json` had the title, the author, and the e-mail address of the utoipa-axum library. It now takes the title and the version from `Cargo.toml`, and each response has a description.
 
 ### Removed
 

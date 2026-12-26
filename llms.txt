@@ -1,7 +1,7 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.2.0
-> (2026-12-25). It covers a frontend stack and a Rust stack. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
+> Technology decisions, rules, and checks for coding agents. Version 4.3.0
+> (2026-12-25). It covers frontends in React, and backends and tools in Rust. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.
@@ -76,6 +76,7 @@ page for the layer you are changing.
 - [Template: Performance Budgets](templates/performance-budgets.md)
 - [Template: Playwright Configuration](templates/playwright.config.md)
 - [Template: Project Structure](templates/project-structure.md)
+- [Template: React and Rust in One Repository](templates/react-rust.md)
 - [Template: Rust API](templates/rust-api.md)
 - [Template: Rust with Postgres](templates/rust-postgres.md)
 - [Template: Security Review of Pull Requests](templates/security-review-ci.md)

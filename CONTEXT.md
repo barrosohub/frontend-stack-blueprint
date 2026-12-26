@@ -3,9 +3,10 @@
 ## Current State
 
 Stack Blueprint 4.0 (formerly Frontend Stack Blueprint) is a
-documentation-and-contract repository, not an application starter. It covers the
-frontend stack and a Rust stack for APIs, tools, and libraries. `stack.yaml` and `agent-contract.json` are canonical machine
-surfaces; the generated agent files must remain synchronized.
+documentation-and-contract repository, not an application starter. It covers
+frontends in React, and backends, tools, and libraries in Rust. `stack.yaml` and
+`agent-contract.json` are canonical machine surfaces; the generated agent files must remain
+synchronized.
 
 ## Active Decisions
 

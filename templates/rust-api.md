@@ -1,6 +1,6 @@
 ---
 title: "Template: Rust API"
-version: "4.2.0"
+version: "4.3.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -17,9 +17,10 @@ To use it:
    (`api::`), and in the `Dockerfile`.
 2. Install the tools: `cargo install --locked cargo-nextest@0.9.154 cargo-deny@0.22.3 just`.
 3. Run `just openapi`, which writes `openapi.json` and `Cargo.lock`. Commit both.
-4. Run `just ci`, then `cargo run` and open <http://localhost:8080/clock/America/Sao_Paulo>.
+4. Run `just ci`, then `cargo run` and open <http://localhost:8080/api/clock/America/Sao_Paulo>.
 5. Replace `src/clock.rs` with your first feature.
 
+Need a React app too? Continue with [React and Rust in one repository](react-rust.md).
 Need a database? Add [Rust with Postgres](rust-postgres.md) after this works.
 
 ## Project
@@ -202,20 +203,24 @@ use std::time::Duration;
 
 use axum::{Router, http::StatusCode, routing::get};
 use tower_http::{timeout::TimeoutLayer, trace::TraceLayer};
-use utoipa::openapi::OpenApi;
+use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Takes the title and the version from `Cargo.toml`.
+#[derive(OpenApi)]
+struct Document;
 
 /// Builds the router and the OpenAPI document that describes it.
 ///
 /// ```
 /// let (_router, openapi) = api::app();
-/// assert!(openapi.paths.paths.contains_key("/clock/{area}/{city}"));
+/// assert!(openapi.paths.paths.contains_key("/api/clock/{area}/{city}"));
 /// ```
-pub fn app() -> (Router, OpenApi) {
-    let (router, openapi) = OpenApiRouter::new()
-        .merge(clock::router())
+pub fn app() -> (Router, utoipa::openapi::OpenApi) {
+    let (router, openapi) = OpenApiRouter::with_openapi(Document::openapi())
+        .nest("/api", clock::router())
         .split_for_parts();
     let router = router
         .route("/health", get(|| async { "ok" }))
@@ -320,7 +325,7 @@ pub fn router() -> OpenApiRouter {
 #[derive(Serialize, ToSchema)]
 pub struct CurrentTime {
     pub time_zone: String,
-    /// utoipa does not know jiff 1.x, so the schema is written by hand.
+    // utoipa does not know jiff 1.x, so the schema is written by hand.
     #[schema(value_type = String, format = DateTime)]
     pub now: Timestamp,
     /// Offset from UTC, in seconds.
@@ -332,7 +337,10 @@ pub struct CurrentTime {
     get,
     path = "/clock/{area}/{city}",
     params(("area" = String, Path), ("city" = String, Path)),
-    responses((status = 200, body = CurrentTime), (status = 404, body = ErrorBody)),
+    responses(
+        (status = 200, description = "The current time", body = CurrentTime),
+        (status = 404, description = "Unknown time zone", body = ErrorBody),
+    ),
 )]
 async fn current_time(
     Path((area, city)): Path<(String, String)>,
@@ -390,7 +398,7 @@ async fn health_is_ok() {
 
 #[tokio::test]
 async fn returns_the_time_of_a_zone() {
-    let (status, body) = get("/clock/America/Sao_Paulo").await;
+    let (status, body) = get("/api/clock/America/Sao_Paulo").await;
     let body: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["time_zone"], "America/Sao_Paulo");
@@ -398,7 +406,7 @@ async fn returns_the_time_of_a_zone() {
 
 #[tokio::test]
 async fn unknown_zone_is_a_json_404() {
-    let (status, body) = get("/clock/Nowhere/Town").await;
+    let (status, body) = get("/api/clock/Nowhere/Town").await;
     let body: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["code"], "not_found");

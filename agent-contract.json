@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/agent-contract.schema.json",
   "schema_version": "1.1",
-  "blueprint_version": "4.2.0",
+  "blueprint_version": "4.3.0",
   "source": "stack.yaml",
   "foundations": [
     {
@@ -197,6 +197,13 @@
       "verified_by": ["review"]
     },
     {
+      "id": "frontend.rust-api",
+      "stack": "frontend",
+      "level": "default",
+      "rule": "With a Rust API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.",
+      "verified_by": ["review"]
+    },
+    {
       "id": "frontend.forms",
       "stack": "frontend",
       "level": "default",
@@ -362,6 +369,13 @@
       "stack": "rust",
       "level": "default",
       "rule": "API contract: generate OpenAPI from the code with utoipa, commit the file, and make CI fail when it is stale.",
+      "verified_by": ["review"]
+    },
+    {
+      "id": "rust.react-app",
+      "stack": "rust",
+      "level": "default",
+      "rule": "With a React app in the same repository: `apps/web` and `apps/api`, one origin with the API under `/api`, and one `blueprint.config.json` for each app. Orval turns the committed `openapi.json` into the schemas of the web app.",
       "verified_by": ["review"]
     },
     {
