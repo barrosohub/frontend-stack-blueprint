@@ -1,6 +1,6 @@
 ---
 title: "Security & Supply Chain"
-version: "4.4.1"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 1
 scope: "mandatory"
@@ -140,10 +140,27 @@ Desktop targets add their own process, IPC, navigation, permission, and update r
 - Gate private staging and preview environments (such as Worker Previews) with **Cloudflare Access** or equivalent perimeter authentication.
 - Keep authorization on the trusted server; hiding UI is not authorization.
 
+## Connections to the Database
+
+Outside the same machine, connect to Postgres with `sslmode=verify-full`, and make the program stop at startup without
+it. The defaults do not protect you:
+
+| `sslmode`     | sqlx (Rust)                                        | `pg` 8 (Node.js)                                 |
+| ------------- | -------------------------------------------------- | ------------------------------------------------ |
+| Not set       | Plain text, when the server offers no TLS          | Plain text, even when the server offers TLS      |
+| `require`     | Encrypted, and accepts the certificate of anybody  | Checks the certificate, but version 9 changes it |
+| `verify-full` | Encrypted, and checks the certificate and the host | The same                                         |
+
+The templates for [Rust](../templates/rust-postgres.md#the-address-of-the-database) and
+[TypeScript](../templates/postgres-jobs.md#srcdatabasets) do this. A private network without TLS is an exception to
+record: name the host, who can reach that network, and when to review it.
+
 ## Post-Quantum Key Exchange
 
 Someone can record encrypted traffic today and open it when quantum computers are able to. The hybrid key
-exchange `X25519MLKEM768` protects against that. It costs nothing, and most platforms already use it.
+exchange `X25519MLKEM768` protects against that. It costs nothing, and most platforms already use it. It protects only a
+connection that requires TLS and [checks the certificate](#connections-to-the-database): otherwise, someone in the
+middle can answer in place of the server.
 
 - Accept TLS 1.3 on every new public endpoint. The hybrid exchange does not exist in TLS 1.2. Cloudflare
   offers it to visitors [by default](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/).

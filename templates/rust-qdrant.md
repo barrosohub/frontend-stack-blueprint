@@ -1,6 +1,6 @@
 ---
 title: "Template: Vector Search in Rust with Qdrant"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -56,6 +56,7 @@ use anyhow::{Context, bail, ensure};
 use reqwest::{
     Client, Method, StatusCode,
     header::{HeaderMap, HeaderValue},
+    redirect::Policy,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -87,6 +88,8 @@ impl Search {
         let client = Client::builder()
             .default_headers(headers)
             .timeout(Duration::from_secs(10))
+            // A redirect would send the key to another server.
+            .redirect(Policy::none())
             .build()?;
         Ok(Self {
             client,
@@ -164,11 +167,12 @@ impl Search {
         let url = format!("{}{path}", self.collection);
         let response = self.client.request(method, url).json(body).send().await?;
         let status = response.status();
-        let answer = response.json::<Value>().await?;
         if !status.is_success() && Some(status) != accepted {
-            bail!("Qdrant answered {status}: {}", answer["status"]["error"]);
+            // Not always JSON: a wrong key and a proxy answer with text.
+            let text = response.text().await?;
+            bail!("Qdrant answered {status}: {text}");
         }
-        Ok(answer)
+        Ok(response.json().await?)
     }
 }
 
@@ -223,9 +227,17 @@ Add the lines with `+`. CI applies these blocks too.
 ### `tests/search.rs`
 
 ```rust
-use std::env;
+use std::{
+    env,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+};
 
 use api::search::{DIMENSIONS, Match, Search};
+use axum::{Router, http::StatusCode, response::Redirect};
+use tokio::net::TcpListener;
 
 /// A vector that points mostly to one axis, so the scores are known.
 fn embedding(axis: usize, noise: f32) -> Vec<f32> {
@@ -291,5 +303,41 @@ async fn rejects_vectors_that_cannot_be_compared() {
     assert!(search.save("a", 1, &[1.0, 2.0]).await.is_err());
     assert!(search.save("a", 1, &vec![0.0; DIMENSIONS]).await.is_err());
     assert!(search.nearest("a", &[1.0], 10).await.is_err());
+}
+
+/// Starts a server that takes the place of Qdrant, and returns its address.
+async fn serve(router: Router) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, router).await });
+    format!("http://{address}")
+}
+
+#[tokio::test]
+async fn never_sends_the_key_to_another_server() {
+    let requests = Arc::new(AtomicUsize::new(0));
+    let counter = requests.clone();
+    let other = Router::new().fallback(async move || {
+        counter.fetch_add(1, Ordering::Relaxed);
+        "{}"
+    });
+    let other = serve(other).await;
+    let server = Router::new().fallback(async move || Redirect::temporary(&other));
+
+    let search = Search::new(&serve(server).await, Some("key"), "test").unwrap();
+    let error = search.setup().await.unwrap_err();
+    assert!(format!("{error:#}").contains("307"), "{error:#}");
+    assert_eq!(requests.load(Ordering::Relaxed), 0);
+}
+
+#[tokio::test]
+async fn shows_an_answer_that_is_not_json() {
+    let server = Router::new().fallback((StatusCode::UNAUTHORIZED, "wrong key"));
+    let search = Search::new(&serve(server).await, Some("key"), "test").unwrap();
+    let error = format!("{:#}", search.setup().await.unwrap_err());
+    assert!(
+        error.contains("401") && error.contains("wrong key"),
+        "{error}"
+    );
 }
 ```

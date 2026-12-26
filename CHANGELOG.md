@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.1] — 2026-12-26
+
+Corrects what a review of the templates found. Configurations stay valid. If you copied a template for jobs, a database, or vector search, follow [Blueprint 4.5.0 → 4.5.1](guides/migration-paths.md#blueprint-450--451).
+
+### Fixed
+
+- **Cloudflare Queues lost messages behind a login page:** `fetch` followed the redirect, the page answered 200, and the message was done. The Worker now refuses redirects, and a test proves it.
+- **A job that kills its worker ran forever in Rust:** apalis counts those attempts but does not stop at the limit, with Postgres and with SQLite. The templates stop after five, and the job shows up in the alert.
+- **Connections to Postgres could be read or answered by others:** sqlx and `pg` use plain text without `sslmode`. The templates now ask for `verify-full` outside your own machine, and stop at startup without it. [Security](stack/security.md#connections-to-the-database) explains each mode.
+- **Two processes that start together could fail with SQLite:** sqlx has no lock for migrations there, so the API and the worker collided on a new file or a new migration. The templates now wait for each other.
+- **A vector index gave wrong answers to small customers:** the page said that the query does not change after you add an index. With one index for everybody, a small customer got half of the right results, and more slowly. The page now gives an index only to the large customer, and a test proves that the others stay exact. [What we measured](stack/vector-search.md#what-we-measured) has the numbers and the script.
+- **The Qdrant client sent its key to another server** when an answer was a redirect. It now refuses redirects, and shows an error that is not JSON.
+- **The graph query did not work in Postgres,** although two pages said so. The Postgres template has its own version, with a test.
+- **pg-boss ran one job a second:** the template now takes as many as the pool has connections, and does not wait while more jobs wait.
+- **An API that answers 409 lost its retries:** 409 now means that the API still works on the same key, as in the [draft standard](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/).
+
+### Added
+
+- **The other half of a repeated message:** the Rust template with Postgres saves the `Idempotency-Key`, and the page about Cloudflare Queues says what the API must do.
+- **A route to send messages to the Cloudflare Worker,** with its own token. The page recommended it, but the code did not have it.
+- **A backup for SQLite that you can run:** `api backup <directory>`, the commands to keep the copies in R2, and the steps to restore one.
+- **503 when SQLite is busy,** in place of 500, so that a client knows that it can try again.
+- **Limits that the pages did not mention:** the time that a container needs to stop, how to delete finished jobs, and that an abandoned message lives only in the log.
+
+### Changed
+
+- **CI compiles what the Rust page documents without a template:** the client for openidconnect, its exceptions in `deny.toml`, and SeaORM.
+- **Loco** also needs an exception for the license MPL-2.0.
+
 ## [4.5.0] — 2026-12-26
 
 Adds a rule for choosing a database, SQLite, and vector search. Configurations for 4.0 to 4.4 stay valid. See [Blueprint 4.4 → 4.5](guides/migration-paths.md#blueprint-44--45).

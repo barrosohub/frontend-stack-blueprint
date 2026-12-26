@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.5.0"
+version: "4.5.1"
 updated: "2026-12-26"
 tier: 2
 ---
@@ -8,6 +8,28 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 4.5.0 → 4.5.1
+
+Configurations stay valid, and the checker asks nothing new. Do these steps when you copied one of the templates:
+
+1. **Cloudflare Queues:** add `redirect: "manual"` to `callApi`, and `409` to the temporary answers. Without the first
+   one, a login page in front of the API makes messages disappear.
+2. **Jobs in Rust, with Postgres or SQLite:** add the check of `attempt.current()` to the start of `handle`. Then look for
+   a job that kills its worker again and again:
+   `select id, attempts from apalis.jobs where attempts > max_attempts` (the table is `Jobs` in SQLite).
+3. **Postgres outside your own machine:** add `sslmode=verify-full` to `DATABASE_URL` **before** you copy the new
+   `src/db.rs` or `src/database.ts`, because the program does not start without it.
+4. **Jobs in TypeScript:** add `batchSize`, `burstWhenBatchFull`, and the limit of `boss.stop`.
+5. **SQLite:** copy `lock` and `backup` to `src/db.rs`, and take the lock in `db::connect` and in `receipts::setup`. If you
+   call the old `db::backup`, it now receives the URL and a directory.
+6. **pgvector with one index for all customers:** create an index for each large customer, copy the new `nearest`, and
+   then drop the shared index. [The page](../templates/rust-vector-search.md#add-an-index-for-a-large-tenant) has the
+   commands.
+7. **Qdrant:** add `redirect(Policy::none())` to the client.
+8. **All job workers:** give the container [more time to stop](../templates/rust-jobs.md#give-the-worker-time-to-stop).
+9. **Repeated requests:** when a queue calls your API, check that the API saves the
+   [`Idempotency-Key`](../templates/cloudflare-queues.md#what-the-api-must-do).
 
 ## Blueprint 4.4 → 4.5
 
@@ -101,7 +123,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.0 check --project .`.
+   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.5.1 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

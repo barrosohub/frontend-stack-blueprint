@@ -3,7 +3,7 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.3"
-blueprint_version: "4.5.0"
+blueprint_version: "4.5.1"
 updated: "2026-12-26"
 
 core:
@@ -708,7 +708,7 @@ rust:
       current: "1.4.0"
       evaluated: "2026-12-25"
       install: "loco-rs@1"
-      note: "Review every minor, because they have changed the API. It brings chrono and ring as indirect dependencies, so its database connections have no post-quantum key exchange, and deny.toml needs an exception for each."
+      note: "Review every minor, because they have changed the API. It brings chrono and ring as indirect dependencies, so its database connections have no post-quantum key exchange. deny.toml needs an exception for each, and one for the license MPL-2.0 of colored."
     rmcp:
       role: "Official SDK for MCP servers"
       status: "optional"
