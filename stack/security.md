@@ -32,7 +32,7 @@ Every maintained production repository MUST:
 3. Enable the dependency graph, Dependabot alerts and scheduled version updates.
 4. Run Dependency Review on pull requests that change dependencies.
 5. Enable CodeQL or an equivalent code-scanning gate for the repository's threat model.
-6. Run [Gitleaks](https://github.com/gitleaks/gitleaks) in CI on the code and the whole history, and
+6. Run [Betterleaks](https://github.com/betterleaks/betterleaks) in CI on the code and the whole history, and
    enable GitHub secret scanning and push protection where the plan supports them.
 7. Pin GitHub Actions to verified full commit SHAs and grant minimum job permissions.
 8. Review install scripts, newly added maintainers, transitive growth, licenses, and
@@ -47,13 +47,13 @@ Do not auto-merge major upgrades or security-sensitive runtime packages without 
 
 ### Secrets in the Repository
 
-The [CI template](../templates/github-actions-ci.md) has the Gitleaks job. It runs the official image
-instead of `gitleaks-action`, which has its own license and needs a key in organizations.
+The [CI template](../templates/github-actions-ci.md) has the Betterleaks job. Betterleaks is the
+successor of Gitleaks, by the same author. A project that already runs Gitleaks can keep it.
 
 To check before a push, run the same image in the project:
 
 ```sh
-docker run --rm --network none --volume "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+docker run --rm --network none --volume "$PWD:/repo:ro" ghcr.io/betterleaks/betterleaks:v2.0.3 git /repo --redact
 ```
 
 When it finds a secret:
@@ -61,10 +61,17 @@ When it finds a secret:
 1. **Replace the secret at its provider first.** Anyone with a copy of the repository may have it, and
    deleting it from the code does not remove it from the history.
 2. Move the new value to the secret store of the host.
-3. Add the fingerprint from the report to `.gitleaksignore`, with a comment that says when the secret
-   was replaced. Do the same for a false positive, and never ignore a whole folder.
+3. Only then, ignore the old value. Create `.betterleaksignore` with the SHA-256 of the value, and a
+   comment that says why. Add `--ignore-file /repo/.betterleaksignore` to the job, because the file is
+   not read by default.
 
-Always use `--redact`, so the report does not write the secret to the CI log.
+A public test value, such as the password of the CI database, goes to the same file. To get the line
+without leaving the value in the shell history, run
+`docker run --rm -it ghcr.io/betterleaks/betterleaks:v2.0.3 fingerprint`.
+
+- Keep `--redact`, so the report does not write the secret to the CI log.
+- Keep `--network none`, and do not use `-v` or `-a`: they send the secret to its provider to test it.
+- Do not raise `--confidence`. It hides real API keys and passwords.
 
 ## Browser Security Baseline
 
