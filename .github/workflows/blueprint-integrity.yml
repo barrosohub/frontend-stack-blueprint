@@ -210,3 +210,22 @@ jobs:
           ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3
           git /repo --redact
           --ignore-file /repo/.betterleaksignore
+
+  # The protection of `main` asks for this job only, so a new job or a change in a matrix needs no new setting.
+  ci-ok:
+    if: always()
+    needs:
+      - verify
+      - templates
+      - full-stack-template
+      - queue-templates
+      - rust-templates
+      - secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # A job that was skipped or cancelled did not pass.
+      - name: Check that every other job passed
+        run: jq --exit-status 'all(.[]; .result == "success")' <<< "$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs) }}

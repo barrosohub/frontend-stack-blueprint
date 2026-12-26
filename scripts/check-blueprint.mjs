@@ -45,6 +45,14 @@ for (const [path, expected] of versionSurfaces) {
   requireText(path, expected, `version marker ${expected}`);
 }
 
+// The protection of `main` asks for `ci-ok` only, so it must wait for every other job.
+const { jobs } = YAML.parse(read(".github/workflows/blueprint-integrity.yml"));
+for (const job of Object.keys(jobs)) {
+  if (job !== "ci-ok" && !jobs["ci-ok"].needs.includes(job)) {
+    failures.push(`blueprint-integrity.yml: ci-ok does not wait for ${job}`);
+  }
+}
+
 const agentFiles = [
   "AGENTS.md",
   "agents/frontend.md",
