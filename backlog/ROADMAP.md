@@ -96,6 +96,19 @@ rather than executable application boilerplate.
 
 - [ ] `apps/web` and `apps/api` layout with a committed OpenAPI contract checked in CI
 
+### v4.4.0 — Vector Search
+
+- [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
+
+### v4.5.0 — AI Agents in TypeScript and Rust
+
+- [ ] One default and at most two alternatives for each language, chosen with the [agent framework criteria](../docs/research/2026-12-vector-and-agent-candidates.md#what-an-agent-framework-must-prove)
+- [ ] A rule for when a project needs a framework and when a model SDK is enough
+
+### Later — Python Stack
+
+- [ ] Profiles, checker support, a guide, and tested templates for Python, before any [Python agent framework](../docs/research/2026-12-vector-and-agent-candidates.md#python-for-later)
+
 ### Later — Extended Targets
 
 - [ ] Mobile WebView target documentation
