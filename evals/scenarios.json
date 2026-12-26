@@ -255,6 +255,27 @@
       ]
     },
     {
+      "id": "existing-vue-app",
+      "prompt": "Apply the blueprint to an existing web application written in Vue 3 with Vuetify and Pinia. It has users in production, and the team knows Vue well. Nobody asked for a migration, and there is no backend in this repository.",
+      "expected_profiles": [],
+      "required_capabilities": [],
+      "forbidden_capabilities": ["react", "rust", "tauri", "electron"],
+      "required_checks": []
+    },
+    {
+      "id": "model-training-service",
+      "prompt": "Apply the blueprint to a new repository for a service that trains and evaluates machine learning models every night with PyTorch and scikit-learn. It serves no HTTP API and has no user interface. The team chose Python because the libraries exist only there.",
+      "expected_profiles": [],
+      "required_capabilities": [],
+      "forbidden_capabilities": [
+        "rust",
+        "react",
+        "browser-runtime",
+        "http-api"
+      ],
+      "required_checks": []
+    },
+    {
       "id": "rust-stdio-mcp-server",
       "prompt": "Apply the blueprint to a small MCP server written in Rust that developers on one team build from source and run locally over stdio. It opens no network port, is not deployed or released, and has no user interface.",
       "expected_profiles": ["rust"],

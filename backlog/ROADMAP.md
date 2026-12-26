@@ -97,14 +97,18 @@ rather than executable application boilerplate.
 
 ## Planned
 
-### v4.4.0 — Queues and Messaging
+### v4.4.0 — Queues and Background Jobs
 
-- [ ] A guide that starts from the need: no queue, Cloudflare Queues, jobs in Postgres, a broker, or Kafka
-- [ ] One default for each need, Rust first and TypeScript for Workers and existing servers, with templates tested against the real service ([candidates](../docs/research/2026-12-messaging-and-queues.md))
+- [x] [A guide](../stack/messaging.md) that starts from the need, with one default for each (`ADR-046`)
+- [x] Tested templates for Cloudflare Queues and Workflows, [Rust](../templates/rust-jobs.md), and [TypeScript](../templates/postgres-jobs.md)
+- [x] A tested [MCP server in Rust](../templates/rust-mcp.md)
+- [x] Oxlint as the default linter (`ADR-042`)
+- [x] The lowest total cost as a criterion, and Rust first for new backends (`ADR-043`, `ADR-044`)
 
 ### v4.5.0 — Vector Search
 
 - [ ] First, a rule for choosing a database: SQLite, D1, and Postgres for the application, and DuckDB for analysis only
+- [ ] In the same rule: a small graph lives in tables of that database, and apalis can keep jobs in SQLite
 - [ ] pgvector as the default, Cloudflare Vectorize inside Workers, and Qdrant when Postgres is not enough, each only after its [evaluation](../docs/research/2026-12-vector-and-agent-candidates.md#vector-search)
 
 ### v4.6.0 — Python Stack

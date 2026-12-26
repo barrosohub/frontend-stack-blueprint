@@ -71,10 +71,12 @@ function scoreScenario(scenario, result) {
   const forbiddenHits = scenario.forbidden_capabilities.filter((item) =>
     capabilities.has(item),
   );
+  // A scenario may expect no profile, and then a missing answer would look correct.
+  const answered = result ? 1 : 0;
   const score =
-    f1(expectedProfiles, profiles) * 40 +
-    recall(scenario.required_capabilities, capabilities) * 30 +
-    recall(scenario.required_checks, checks) * 20 +
+    f1(expectedProfiles, profiles) * 40 * answered +
+    recall(scenario.required_capabilities, capabilities) * 30 * answered +
+    recall(scenario.required_checks, checks) * 20 * answered +
     (forbiddenHits.length === 0 ? 10 : 0);
   return {
     id: scenario.id,
@@ -133,6 +135,7 @@ if (args[0] === "--self-test") {
       checks: [],
     },
   ]);
+  const unanswered = evaluate([]);
   const minimal = evaluate(
     idealResults().map((result) => ({
       ...result,
@@ -153,6 +156,7 @@ if (args[0] === "--self-test") {
     minimal.score !== 100 ||
     perfect.score !== 100 ||
     !perfect.passed ||
+    unanswered.scenarios.some(({ score }) => score > 10) ||
     deliberatelyBad.passed
   ) {
     console.error("Agent eval harness self-test failed.");

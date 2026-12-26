@@ -42,6 +42,7 @@
     "test:contracts": "node scripts/test-machine-contracts.mjs",
     "test:eslint": "node scripts/test-eslint-preset.mjs",
     "test:full-stack-template": "node scripts/test-full-stack-template.mjs",
+    "test:queue-templates": "node scripts/test-queue-templates.mjs",
     "test:rust-templates": "node scripts/test-rust-templates.mjs",
     "test:security-template": "node scripts/test-security-template.mjs",
     "test:templates": "node scripts/test-templates.mjs",
