@@ -257,22 +257,6 @@ With two binaries, `cargo run` needs to know which one is the default.
 +pub mod receipts;
 ```
 
-### Change `src/db.rs`
-
-apalis records its migrations in the same table as the project. Without this change, the API does not
-start for the second time.
-
-```diff
--    sqlx::migrate!()
--        .run(&pool)
--        .await
--        .context("apply migrations")?;
-+    let mut migrations = sqlx::migrate!();
-+    // apalis records its own migrations in the same table.
-+    migrations.set_ignore_missing(true);
-+    migrations.run(&pool).await.context("apply migrations")?;
-```
-
 ### Change `src/main.rs`
 
 The API creates the job tables too, because it saves jobs.

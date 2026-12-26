@@ -13,8 +13,12 @@ No existing project has to change.
 
 - **[A manifesto](MANIFESTO.md):** seven principles and their order, for when safety, cost, and speed conflict (`ADR-050`).
 - **[Complete stacks at zero](guides/cost.md#complete-stacks-at-zero):** four common stacks with their total, the first limit of each one, and the next price. An agent that proposes a new stack shows the same table.
-- **[Your own server](targets/own-server.md):** how to publish a Rust API with Docker Compose and Cloudflare Tunnel, and the work that stays with you. The Rust templates have a `compose.yaml`, and CI starts the API with it.
-- **A Worker for React with a Rust API on your own server:** it serves the web app and sends `/api/*` to the tunnel.
+- **[Your own server](targets/own-server.md):** how to publish a Rust API with Docker Compose and Cloudflare Tunnel, and the work that stays with you. The Rust templates have a `compose.yaml`, and CI starts the API with it. With SQLite, CI also starts the worker, makes a backup, and replaces the containers.
+- **A Worker for React with a Rust API on your own server:** it serves the web app and sends `/api/*` to the tunnel. CI proves that it keeps the method, the body, the cookies, and the redirects.
+
+### Fixed
+
+- **Going back to the previous version failed after a new migration:** sqlx refuses a database with a migration that it does not know. The templates for Postgres and SQLite now start, and a test proves it. If you copied one of them, copy the new `connect` in `src/db.rs`.
 
 ### Changed
 

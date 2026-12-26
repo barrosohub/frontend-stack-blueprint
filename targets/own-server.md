@@ -41,8 +41,16 @@ write down that reason.
 
 You need Docker with Compose on the server, and a domain on Cloudflare.
 
-1. In the Cloudflare dashboard, open **Networking > Tunnels** and create a tunnel. Copy its token.
-2. On the server, create `tunnel.env` next to `compose.yaml`. Anyone who has the token can run the tunnel, so
+1. Make Docker start with the system. Debian and Ubuntu already do it; other systems need the command:
+
+   ```sh
+   sudo systemctl enable docker containerd
+   ```
+
+2. Clone the repository on the server, and check out the version to publish. In `compose.yaml`, change the
+   `name`: two projects with the same name replace each other.
+3. In the Cloudflare dashboard, open **Networking > Tunnels** and create a tunnel. Copy its token.
+4. On the server, create `tunnel.env` next to `compose.yaml`. Anyone who has the token can run the tunnel, so
    only you may read the file:
 
    ```sh
@@ -50,17 +58,18 @@ You need Docker with Compose on the server, and a domain on Cloudflare.
    ```
 
    Open it in an editor and write `TUNNEL_TOKEN=<token>`. Typed in the terminal, the token would stay in the
-   history.
+   history. Then run `git check-ignore tunnel.env`, which must print the name. If it does not, add `*.env` to
+   `.gitignore` and `.dockerignore`.
 
-3. Start both containers:
+5. Start the containers:
 
    ```sh
    docker compose up --detach --build
    ```
 
-4. In the tunnel, add a route of the type **Published application**. Use a hostname such as
+6. In the tunnel, add a route of the type **Published application**. Use a hostname such as
    `api.example.com`, and `http://api:8080` as the service.
-5. Open `https://api.example.com/health`.
+7. Open `https://api.example.com/health`. Then restart the server, and open it again.
 
 The server needs no open port for the API. The tunnel connects from the inside, to port 7844 of
 Cloudflare, with the [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange). Close
@@ -70,8 +79,8 @@ every other port in the firewall, except the one that you use to manage the serv
 
 | Work                  | How                                                                                                                                                                                      |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deploy**            | `git pull`, and then `docker compose up --detach --build`. The API stops for a moment, because one container replaces the other                                                          |
-| **Go back**           | Check out the previous tag, and run the same command. The old version must still work with the new tables                                                                                |
+| **Deploy**            | `git fetch --tags`, `git checkout <new tag>`, and `docker compose up --detach --build`. The API stops for about a second, because one container replaces the other                       |
+| **Go back**           | The same, with the previous tag. That version must still work with the new tables, because a migration is never undone                                                                   |
 | **Back up**           | SQLite: `docker compose run --rm --no-deps api backup /data/backups` each day, with [a copy in another place](../templates/rust-sqlite.md#make-a-backup). Restore one before you need it |
 | **Get an alert**      | Create a [Tunnel Health Alert](https://developers.cloudflare.com/tunnel/observability/#notifications). It tells you that the server or the tunnel stopped, not that the API has errors   |
 | **Update the system** | Turn on the automatic security updates of the system, and choose when it restarts                                                                                                        |
@@ -88,5 +97,5 @@ The web app stays on Workers static assets, and its Worker sends `/api/*` to the
 
 ## What we tested
 
-CI starts the API with `compose.yaml` and asks for `/health`. We also stopped and replaced a container by
-hand, and the data stayed. We have not tested the tunnel with a real account.
+CI starts the API with `compose.yaml`. With SQLite, it also starts the worker, makes a backup, replaces the
+containers, and reads the data again. We have not tested the tunnel with a real account.

@@ -119,10 +119,10 @@ pub async fn connect(url: &str) -> anyhow::Result<PgPool> {
         .await
         .context("connect to Postgres")?;
     // sqlx takes a lock, so instances that start together do not collide.
-    sqlx::migrate!()
-        .run(&pool)
-        .await
-        .context("apply migrations")?;
+    let mut migrations = sqlx::migrate!();
+    // After a rollback, the database has a migration that this version does not know.
+    migrations.set_ignore_missing(true);
+    migrations.run(&pool).await.context("apply migrations")?;
     Ok(pool)
 }
 ```
@@ -321,6 +321,16 @@ Remove the lines with `-`, and add the lines with `+`. CI applies these blocks t
 +    let router = api::app(pool);
 ```
 
+### Change `compose.yaml`
+
+On [your own server](../targets/own-server.md), write `DATABASE_URL=<address>` to `api.env`, which only you may
+read. Git and Docker ignore it, like every `*.env` file.
+
+```diff
+       RUST_LOG: info
++    env_file: api.env
+```
+
 ### Change `tests/http.rs`
 
 These tests do not use the database, so their pool never connects.
@@ -342,6 +352,21 @@ These tests do not use the database, so their pool never connects.
 ### `tests/db.rs`
 
 ```rust
+use sqlx::{ConnectOptions, PgPool};
+
+#[sqlx::test]
+async fn the_previous_version_starts_after_a_newer_migration(pool: PgPool) {
+    sqlx::query(
+        "insert into _sqlx_migrations (version, description, success, checksum, execution_time) \
+         values (9999, 'from a newer version', true, '', 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let url = pool.connect_options().to_url_lossy();
+    api::db::connect(url.as_str()).await.unwrap();
+}
+
 #[tokio::test]
 async fn a_remote_database_needs_a_verified_certificate() {
     for parameters in [

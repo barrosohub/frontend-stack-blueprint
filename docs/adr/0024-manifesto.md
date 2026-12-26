@@ -23,7 +23,8 @@ ADR-043 made cost a criterion for each recommendation. Three things were missing
 ## Decision
 
 1. **[`MANIFESTO.md`](../../MANIFESTO.md) holds the principles and their order.** Other documents link to
-   it and do not repeat the list.
+   it and do not repeat the list. The exception is one rule in `agent-contract.json`, because an agent reads
+   the generated guide and not this file.
 2. **The order decides a conflict.** Safety is first, so no saving pays for a security gap.
 3. **The complete stack starts at zero.** The cost guide [adds up](../../guides/cost.md#complete-stacks-at-zero)
    four common stacks, with the first limit of each one and the next price.

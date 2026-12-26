@@ -551,6 +551,9 @@ you have to keep up to date.
 ### `compose.yaml`
 
 ```yaml
+# Names the containers and the volumes. Each project on a server needs its own.
+name: my-app
+
 services:
   # No port is open: only the tunnel reaches the API, at http://api:8080.
   api:

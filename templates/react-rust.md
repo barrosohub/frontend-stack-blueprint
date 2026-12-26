@@ -355,6 +355,10 @@ cd apps/web && npx wrangler@4.173.1 deploy
 
 - Files are free and unlimited. Each request to `/api/*` counts as a request of the Worker.
 - The API also answers at its own address, so it must check the login and the permissions itself.
+- Keep both hostnames in the same Cloudflare zone. Then `CF-Connecting-IP` has the
+  [address of the visitor](https://developers.cloudflare.com/fundamentals/reference/http-headers/), and from another
+  zone, or `workers.dev`, it has the same address for everybody. Do not trust `X-Forwarded-For`: a visitor can
+  write it.
 
 ### `apps/web/wrangler.jsonc`
 
@@ -364,6 +368,7 @@ cd apps/web && npx wrangler@4.173.1 deploy
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-06",
   "observability": { "enabled": true },
+  "routes": [{ "pattern": "app.example.com", "custom_domain": true }],
   "vars": { "API_ORIGIN": "https://api.example.com" },
   "assets": {
     "directory": "./dist",
