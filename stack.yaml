@@ -3,7 +3,7 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.3"
-blueprint_version: "4.2.0"
+blueprint_version: "4.3.0"
 updated: "2026-12-25"
 
 core:
@@ -186,6 +186,13 @@ api_boundaries:
   validation: "Zod"
   lifecycle: "AbortSignal plus finite timeout"
   retry: "bounded, idempotent operations only, normally owned by TanStack Query"
+  contract_generator:
+    status: "capability-gated"
+    min: ">=8.55.0 <9.0.0"
+    current: "8.55.0"
+    evaluated: "2026-12-25"
+    install: "orval"
+    note: "Generates Zod schemas from an OpenAPI file that a Rust API in the same repository commits. The project keeps its own request function."
   note: "Do not add Axios without a concrete requirement that the platform fetch boundary cannot meet."
 
 ui:

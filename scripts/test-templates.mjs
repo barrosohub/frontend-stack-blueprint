@@ -1,67 +1,13 @@
 // Builds a throwaway project from the documented templates and runs the
 // documented scripts, so a template that does not work fails CI.
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { availableParallelism, tmpdir } from "node:os";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import YAML from "yaml";
+import { resolve } from "node:path";
+import { writeFile, writeFrontend } from "./template-project.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const project = mkdtempSync(resolve(tmpdir(), "blueprint-templates-"));
-const stack = YAML.parse(readFileSync(resolve(root, "stack.yaml"), "utf8"));
-
-function template(name) {
-  return readFileSync(resolve(root, "templates", `${name}.md`), "utf8");
-}
-
-function block(name, startsWith) {
-  for (const [, code] of template(name).matchAll(/```\w+\n([\s\S]*?)```/g)) {
-    if (code.trimStart().startsWith(startsWith)) return code;
-  }
-  throw new Error(
-    `templates/${name}.md: no code block starts with ${startsWith}`,
-  );
-}
-
-function section(name, heading) {
-  const code = template(name)
-    .split(`## \`${heading}\``)[1]
-    ?.match(/```\w+\n([\s\S]*?)```/)?.[1];
-  if (!code) throw new Error(`templates/${name}.md: no block for ${heading}`);
-  return code;
-}
-
-function write(path, content) {
-  const target = resolve(project, path);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, content);
-}
-
-// The lowest documented version of each package, for reproducible runs.
-function documentedPackages(names) {
-  const packages = {};
-  for (const name of names) {
-    for (const [, line] of template(name).matchAll(/^pnpm add (.+)$/gm)) {
-      for (const raw of line.split(/\s+/)) {
-        const spec = raw.replaceAll('"', "");
-        if (spec.startsWith("-")) continue;
-        const at = spec.indexOf("@", 1);
-        if (at === -1) {
-          throw new Error(`templates/${name}.md: ${spec} has no version`);
-        }
-        packages[spec.slice(0, at)] = spec.slice(at + 1).replace(/[\^~]/, "");
-      }
-    }
-  }
-  return packages;
-}
+const write = (path, content) => writeFile(project, path, content);
 
 function run(command, args) {
   return new Promise((done) => {
@@ -103,116 +49,7 @@ async function expectResult(name, args, passes, pattern) {
 }
 
 try {
-  const { scripts } = JSON.parse(block("github-actions-ci", "{"));
-  write(
-    "package.json",
-    JSON.stringify({
-      private: true,
-      type: "module",
-      packageManager: `pnpm@${stack.tooling.pnpm.current}`,
-      scripts,
-      dependencies: {
-        react: stack.core.react.current,
-        "react-dom": stack.core.react.current,
-      },
-      devDependencies: {
-        "@types/react": "19.3.4",
-        "@types/react-dom": "19.3.0",
-        "@vitejs/plugin-react": stack.build.vite.plugin_react_current,
-        vite: stack.build.vite.current,
-        ...documentedPackages([
-          "tsconfig.json",
-          "eslint.config",
-          "vitest.config",
-          "tailwind.config",
-          "playwright.config",
-          "cn-utility",
-          "zod-form-example",
-          "loading-skeleton",
-        ]),
-        // This checkout, packed like the release that the template pins.
-        "stack-blueprint": `file:${root}`,
-      },
-    }),
-  );
-
-  for (const name of [
-    "tsconfig.json",
-    "tsconfig.app.json",
-    "tsconfig.node.json",
-  ]) {
-    write(name, section("tsconfig.json", name));
-  }
-  write("eslint.config.js", block("eslint.config", "import js"));
-  write("vite.config.ts", block("vite.config", "import"));
-  write("vitest.config.ts", block("vitest.config", "import react"));
-  write("src/test/setup.ts", block("vitest.config", "// src/test/setup.ts"));
-  write(
-    "playwright.config.ts",
-    block("playwright.config", "// playwright.config.ts"),
-  );
-  write("e2e/accessibility.spec.ts", block("playwright.config", "// e2e/"));
-  write("src/app/app.css", block("tailwind.config", "/* src/app/app.css */"));
-  write("src/shared/utils/cn.ts", block("cn-utility", "import { clsx"));
-  write("src/shared/api/request.ts", block("api-client", "// src/shared/api/"));
-  write("src/config/env.ts", block("env-contract", "// src/config/env.ts"));
-  write(
-    "src/features/contact/ContactForm.tsx",
-    block("zod-form-example", "import { useForm }"),
-  );
-
-  for (const path of [
-    "src/shared/components/ui/skeleton.tsx",
-    "src/features/users/components/UserList.tsx",
-    "src/features/users/components/UserList.test.tsx",
-  ]) {
-    write(path, block("loading-skeleton", `// ${path}`));
-  }
-
-  write(
-    "index.html",
-    '<!doctype html><html lang="en"><head><title>Fixture</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n',
-  );
-  write(
-    "src/App.tsx",
-    `import { ContactForm } from "@/features/contact/ContactForm";
-
-export function App(): React.JSX.Element {
-  return (
-    <main>
-      <ContactForm onSubmitForm={() => Promise.resolve()} />
-    </main>
-  );
-}
-`,
-  );
-  write(
-    "src/main.tsx",
-    `import "@/app/app.css";
-
-import { createRoot } from "react-dom/client";
-
-import { App } from "@/App";
-
-const container = document.getElementById("root");
-if (!container) throw new Error("Missing #root");
-createRoot(container).render(<App />);
-`,
-  );
-  write(
-    "src/App.test.tsx",
-    `import { render, screen } from "@testing-library/react";
-
-import { App } from "@/App";
-
-describe("App", () => {
-  it("renders the contact form", () => {
-    render(<App />);
-    expect(screen.getByRole("button", { name: "Send Message" })).toBeVisible();
-  });
-});
-`,
-  );
+  writeFrontend(project);
 
   write(
     "src/shared/api/request.test.ts",

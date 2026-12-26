@@ -1,6 +1,6 @@
 ---
 title: "Migration Paths"
-version: "4.2.0"
+version: "4.3.0"
 updated: "2026-12-25"
 tier: 2
 ---
@@ -8,6 +8,18 @@ tier: 2
 # Migration Paths
 
 > How to migrate from common legacy setups to the Stack Blueprint.
+
+## Blueprint 4.2 → 4.3
+
+Configurations for 4.0 to 4.2 stay valid, and no default changed.
+
+1. **React and a Rust API in one repository:** follow the [template](../templates/react-rust.md). To move
+   an existing project, start with the generated schemas, and replace the types written by hand one
+   screen at a time.
+2. **Projects that started from the Rust template:** the title and the author in `openapi.json` came
+   from a library. Copy `Document` from [`src/lib.rs`](../templates/rust-api.md) and update the file. The
+   example route now lives under `/api`; you do not have to move yours.
+3. **ESLint:** if you generate schemas, ignore `src/shared/api/generated/`.
 
 ## Blueprint 4.1 → 4.2
 
@@ -36,7 +48,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes github:barrosohub/stack-blueprint#v4.2.0 check --project .`.
+   `npx --yes github:barrosohub/stack-blueprint#v4.3.0 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 

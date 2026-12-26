@@ -1,25 +1,19 @@
 // Builds the Rust project documented in templates/, runs the checker on it with
 // --run, and starts its image, so a template that does not work fails CI.
 // Docker and DATABASE_URL are optional on a workstation and required in CI.
-import {
-  appendFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import YAML from "yaml";
+import { resolve } from "node:path";
+import {
+  root,
+  stack,
+  template,
+  writeDocumentedFiles,
+} from "./template-project.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const project = mkdtempSync(resolve(tmpdir(), "blueprint-rust-"));
-const { blueprint_version } = YAML.parse(
-  readFileSync(resolve(root, "stack.yaml"), "utf8"),
-);
+const { blueprint_version } = stack;
 const image = "blueprint-rust-template";
 const documentation = [];
 
@@ -39,22 +33,9 @@ function run(command, args, options = {}) {
   return result.stdout?.trim();
 }
 
-// Every "### `path`" heading is followed by the content of that file.
-function writeFiles(template) {
-  const source = readFileSync(resolve(root, "templates", template), "utf8");
-  documentation.push(source);
-  let count = 0;
-  for (const section of source.split(/^### `/m).slice(1)) {
-    const path = section.slice(0, section.indexOf("`"));
-    // A block that contains ``` has a longer fence.
-    const code = section.match(/^(`{3,})\w+\n([\s\S]*?)^\1$/m)?.[2];
-    if (!code) throw new Error(`templates/${template}: no block for ${path}`);
-    const target = resolve(project, path);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, code);
-    count += 1;
-  }
-  if (count === 0) throw new Error(`templates/${template}: no files`);
+function writeFiles(name) {
+  documentation.push(template(name));
+  writeDocumentedFiles(name, project);
 }
 
 function available(name, ready) {
@@ -94,7 +75,7 @@ async function testImage() {
   try {
     const address = run("docker", ["port", id, "8080"], { capture: true });
     // The second path also proves that the image has a time zone database.
-    for (const path of ["/health", "/clock/America/Sao_Paulo"]) {
+    for (const path of ["/health", "/api/clock/America/Sao_Paulo"]) {
       const response = await waitFor(`http://${address}${path}`);
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
     }
@@ -116,7 +97,7 @@ async function testImage() {
 }
 
 function testPostgres() {
-  writeFiles("rust-postgres.md");
+  writeFiles("rust-postgres");
   for (const [, args] of documentation[1].matchAll(/^ *cargo (add .+)$/gm)) {
     run("cargo", args.split(" "));
   }
@@ -134,7 +115,7 @@ function testPostgres() {
 }
 
 try {
-  writeFiles("rust-api.md");
+  writeFiles("rust-api");
   writeFileSync(
     resolve(project, "blueprint.config.json"),
     JSON.stringify({ blueprint_version, profiles: ["rust-api"] }),

@@ -1,6 +1,6 @@
 ---
 title: "Rust"
-version: "4.2.0"
+version: "4.3.0"
 updated: "2026-12-25"
 tier: 1
 ---
@@ -52,6 +52,8 @@ tests/         calls the router over HTTP types
 
 - A feature is one module. When it grows, turn `clock.rs` into `clock/mod.rs` with
   private modules inside.
+- With a React app in the same repository, the crate lives in `apps/api`. The
+  [template](../templates/react-rust.md) shows the layout and the shared contract.
 - Create a workspace when a second binary or shared code appears, not before.
 - Put lints, edition, and dependency versions in `[workspace.lints]`,
   `[workspace.package]`, and `[workspace.dependencies]` once a workspace exists.

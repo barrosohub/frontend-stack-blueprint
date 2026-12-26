@@ -8,8 +8,8 @@ tokens: "~3000"
 
 # Stack Blueprint — Complete Manifesto
 
-> This document is the **complete reference** for the frontend stack. The Rust stack
-> has its own page: [Rust](rust.md).
+> This document is the **complete reference** for the frontend stack, with React and
+> TypeScript. Backends and tools in Rust have [their own page](rust.md).
 > It combines all layers into a single document. For individual layers,
 > see the dedicated files in this directory.
 

@@ -1,6 +1,6 @@
 {
   "name": "stack-blueprint",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.29.0",
@@ -35,6 +35,7 @@
     "test:conformance": "node scripts/test-conformance.mjs",
     "test:contracts": "node scripts/test-machine-contracts.mjs",
     "test:eslint": "node scripts/test-eslint-preset.mjs",
+    "test:full-stack-template": "node scripts/test-full-stack-template.mjs",
     "test:rust-templates": "node scripts/test-rust-templates.mjs",
     "test:security-template": "node scripts/test-security-template.mjs",
     "test:templates": "node scripts/test-templates.mjs",

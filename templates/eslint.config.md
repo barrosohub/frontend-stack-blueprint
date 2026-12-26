@@ -1,6 +1,6 @@
 ---
 title: "Template: ESLint Flat Config"
-version: "4.2.0"
+version: "4.3.0"
 updated: "2026-12-24"
 tier: 2
 ---
@@ -8,7 +8,7 @@ tier: 2
 # eslint.config.js Template
 
 ```bash
-pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.2.0"
+pnpm add -D "@typescript/native@npm:typescript@^7.0.2" "typescript@npm:@typescript/typescript6@^6.0.2" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.75.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 "stack-blueprint@github:barrosohub/stack-blueprint#v4.3.0"
 ```
 
 ```javascript
@@ -21,7 +21,12 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig(
   {
-    ignores: ["dist/", "node_modules/", "*.config.*"],
+    ignores: [
+      "dist/",
+      "node_modules/",
+      "*.config.*",
+      "src/shared/api/generated/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -59,7 +64,7 @@ export default defineConfig(
 - `@typescript-eslint/no-explicit-any: "error"` enforces the no-`any` rule
 - `@typescript-eslint/explicit-module-boundary-types` enforces explicit types on exported/public boundaries while allowing clear local inference (aligning with `--max-warnings=0`)
 - `no-misused-promises` allows async JSX handlers such as `onSubmit={handleSubmit(onSubmit)}`; the handler itself must catch and surface its errors
-- `ignores` excludes build output and root config files
+- `ignores` excludes build output, root config files, and [generated schemas](react-rust.md)
 
 ## Stack Blueprint Rules
 

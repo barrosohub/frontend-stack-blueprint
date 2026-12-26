@@ -39,6 +39,8 @@ See [templates/api-client.md](../templates/api-client.md).
   not security.
 - Generate types/clients from OpenAPI only when the upstream specification is canonical,
   versioned, and checked for drift. Generated TypeScript alone does not validate runtime data.
+- With a Rust API in the same repository, generate the Zod schemas with Orval from the
+  `openapi.json` that the API commits. See [React and Rust in one repository](../templates/react-rust.md).
 - Keep transport DTOs separate from domain models when normalization is required.
 - Never silently coerce malformed success payloads into empty domain values.
 

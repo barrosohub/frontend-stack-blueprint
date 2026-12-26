@@ -251,7 +251,7 @@ ${generated.map(([, text]) => text).join("\n")}`,
     `# Stack Blueprint
 
 > Technology decisions, rules, and checks for coding agents. Version ${stack.blueprint_version}
-> (${stack.updated}). It covers a frontend stack and a Rust stack. ${notice}
+> (${stack.updated}). It covers frontends in React, and backends and tools in Rust. ${notice}
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.

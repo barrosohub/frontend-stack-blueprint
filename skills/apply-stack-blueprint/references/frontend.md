@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.2.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -41,6 +41,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.
 - Routing: TanStack Router. Use React Router for teams that already have it or need SSR.
 - State: TanStack Query for server data and Zustand for shared client state.
+- With a Rust API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.
 - Forms with two or more fields: React Hook Form with Zod.
 - UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
 - Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.

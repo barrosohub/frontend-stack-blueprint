@@ -1,10 +1,10 @@
-STACK BLUEPRINT v4.2.0 (2026-12-25)
+STACK BLUEPRINT v4.3.0 (2026-12-25)
 Repository: https://github.com/barrosohub/stack-blueprint
 Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.2.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -43,6 +43,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Package manager: pnpm. Runtime: Node.js 26 LTS (22.22 at minimum). Bun is an alternative runtime, not a package manager default.
 - Routing: TanStack Router. Use React Router for teams that already have it or need SSR.
 - State: TanStack Query for server data and Zustand for shared client state.
+- With a Rust API in the same repository: `apps/web` and `apps/api`, one origin, and Zod schemas that Orval generates from the committed `openapi.json`. Make CI fail when they are stale.
 - Forms with two or more fields: React Hook Form with Zod.
 - UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
 - Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
@@ -132,7 +133,7 @@ scripts. Without it, the score only shows that files, versions, and scripts exis
 
 # Stack Blueprint: Rust Guide
 
-> Rules for projects that use the Stack Blueprint `4.2.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.3.0` (2026-12-25).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -169,6 +170,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Relational data: sqlx with Postgres or SQLite and compile-time checked queries. SeaORM is the alternative when the team wants an ORM.
 - Dates: jiff, with `jiff-sqlx` in queries.
 - API contract: generate OpenAPI from the code with utoipa, commit the file, and make CI fail when it is stale.
+- With a React app in the same repository: `apps/web` and `apps/api`, one origin with the API under `/api`, and one `blueprint.config.json` for each app. Orval turns the committed `openapi.json` into the schemas of the web app.
 - Login: axum-login with tower-sessions, and openidconnect for an external provider. Only when the project has users.
 - Logs: `tracing`, as JSON in production, without secrets or personal data.
 - Hosting: Cloudflare Containers. Workers suits a small API whose crates compile to WebAssembly, and your own server is approved without an exception.
