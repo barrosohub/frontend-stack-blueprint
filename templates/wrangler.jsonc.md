@@ -1,7 +1,7 @@
 ---
 title: "Template: Cloudflare Workers Static Assets (wrangler.jsonc)"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -15,6 +15,8 @@ relying on an unpinned global binary:
 pnpm add -D wrangler@^4.173.1
 ```
 
+Wrangler 4 needs Node.js 22.19 or later.
+
 Add scripts to `package.json` so preview and deploy align with [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json):
 
 ```json
@@ -26,6 +28,9 @@ Add scripts to `package.json` so preview and deploy align with [`profiles/cloudf
 }
 ```
 
+This `preview` creates a remote Preview. To serve the build on your machine, use `pnpm exec vite preview`, as the
+[Playwright template](playwright.config.md) does.
+
 ```jsonc
 // wrangler.jsonc
 {
@@ -36,6 +41,8 @@ Add scripts to `package.json` so preview and deploy align with [`profiles/cloudf
     "directory": "./dist",
     "not_found_handling": "single-page-application",
   },
+  // `wrangler preview` requires this block. Put staging bindings here when the Worker has any.
+  "previews": {},
   // Enable when deploying a Worker entry or requiring edge logs/traces:
   // "observability": {
   //   "enabled": true,

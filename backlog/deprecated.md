@@ -1,13 +1,14 @@
 ---
 title: "Deprecated / Decided Against"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 4
 ---
 
 # Deprecated / Decided Against
 
-Technologies that were evaluated and explicitly rejected from the stack.
+Technologies that were evaluated and explicitly rejected from the stack. The checker reads its list from
+`stack.yaml`, which also has the banned Rust crates.
 
 | Technology            | Reason                                                                     | Use Instead                               |
 | --------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
@@ -25,6 +26,7 @@ Technologies that were evaluated and explicitly rejected from the stack.
 | **Parcel**            | Smaller plugin ecosystem, no shared test pipeline                          | Vite (Rolldown/Oxc)                       |
 | **Create React App**  | Deprecated by the React team                                               | `pnpm create vite`                        |
 | **Next.js**           | Non-Vite meta-framework (Turbopack/webpack)                                | Vite SPA or React Router 8 framework mode |
+| **chrono** (Rust)     | Unmaintained (RUSTSEC-2026-0543)                                           | jiff                                      |
 
 ## Rules
 

@@ -1,7 +1,7 @@
 ---
 title: "Dates & Time"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -35,10 +35,10 @@ tier: 1
 
 ## Rules
 
-- date-fns is the standard — no Moment.js, no Luxon, no Day.js
+- In TypeScript, date-fns is the standard; Rust uses [jiff](rust.md) — no Moment.js, no Luxon, no Day.js
 - Import functions individually: `import { format } from 'date-fns'`
 - For timezones: use `TZDate` from `@date-fns/tz`
-- For UTC-only: use `UTCDateMini` (239 bytes)
+- For UTC-only: use `UTCDateMini` (239 bytes) from `@date-fns/utc`
 
 ## Patterns
 
@@ -68,9 +68,9 @@ const formatted = format(nyDate, "yyyy-MM-dd HH:mm zzz");
 
 ## Future: Temporal API
 
-The TC39 Temporal API has reached **Stage 4** and ships in Chrome, Firefox,
-and Node.js 26, with Safari 27.3 Beta adding support while stable Safari /
-Baseline availability remains pending (`2026-12-06`). Keep `date-fns` +
-`@date-fns/tz` as the cross-browser default until Temporal reaches Baseline and
-an evidence-based migration review completes. See
+The TC39 Temporal API has reached **Stage 4** and ships in Chrome, Edge, Firefox,
+Node.js 26, and, since Safari 27.3 on 2026-12-14, in every major browser. That makes
+it Baseline **Newly** Available. The blueprint supports Baseline **Widely** Available,
+which comes 30 months later, so keep `date-fns` + `@date-fns/tz` as the cross-browser
+default until then and until an evidence-based migration review completes. See
 [backlog/under-evaluation.md](../backlog/under-evaluation.md).

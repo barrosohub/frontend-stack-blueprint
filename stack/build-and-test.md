@@ -1,11 +1,14 @@
 ---
-title: "Build & Test"
-version: "3.3.0"
-updated: "2026-12-24"
+title: "Frontend Build & Test"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Build & Test
+# Frontend Build & Test
+
+> For the checks and tests of a Rust project, see [Rust](rust.md) and the CI in the
+> [API template](../templates/rust-api.md#ci).
 
 ## Vite-First Build Policy (MANDATORY, top priority)
 
@@ -54,7 +57,7 @@ Oxc) and do not reintroduce esbuild as the Vite 8 minifier.
 | Attribute   | Value                                   |
 | ----------- | --------------------------------------- |
 | Role        | Dev server + production build           |
-| Min Version | ≥8.0                                    |
+| Min Version | ≥8.3.7                                  |
 | Requires    | Node.js >=22.22                         |
 | Status      | ⭐ Mandatory (top priority)             |
 | Install     | `pnpm add -D vite @vitejs/plugin-react` |
@@ -264,7 +267,10 @@ pnpm exec lint-staged
 // package.json or .lintstagedrc
 {
   "lint-staged": {
-    "*.{ts,tsx}": ["oxlint --fix", "prettier --write"],
+    "*.{ts,tsx}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "prettier --write",
+    ],
     "*.{json,md,css}": ["prettier --write"],
   },
 }

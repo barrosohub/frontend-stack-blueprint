@@ -1,6 +1,6 @@
 ---
 title: "ADR-047: Post-Quantum Key Exchange"
-version: "4.5.0"
+version: "4.4.1"
 updated: "2026-12-25"
 tier: 3
 ---
@@ -56,5 +56,5 @@ container connected to the same Postgres. CI compiles it in the `linux/amd64` im
 
 ## Versioning
 
-**MINOR (`4.5.0`).** Existing projects keep working. A project that copies the new `deny.toml` has to change
+**PATCH (`4.4.1`).** It corrects the templates of 4.4.0, and the checker does not read it. Existing projects keep working. A project that copies the new `deny.toml` has to change
 the two features first; see the [migration guide](../../guides/migration-paths.md).

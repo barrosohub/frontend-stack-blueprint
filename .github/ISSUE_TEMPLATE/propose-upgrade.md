@@ -1,7 +1,7 @@
 ---
 name: "Propose Version Upgrade"
 about: "Suggest bumping a minimum version requirement"
-labels: ["proposal", "upgrade"]
+labels: ["enhancement"]
 ---
 
 ## Technology

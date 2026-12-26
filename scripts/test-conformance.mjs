@@ -423,7 +423,7 @@ try {
       `no-stack-${id}`,
       withConfig({ profiles: [id] }),
       2,
-      /No stack profile selected; add one of: frontend/,
+      /No stack profile selected; add one of: frontend[^\n]*do not add a profile/,
     );
   }
 
@@ -646,6 +646,17 @@ try {
     /"status": "pass"/,
   );
 
+  // `--run` starts the scripts with pnpm, so a Makefile does not replace them.
+  check(
+    "script-only-in-makefile",
+    all(
+      withConfig({}, (pkg) => delete pkg.scripts.lint),
+      write("Makefile", "lint:\n\toxlint\n"),
+    ),
+    1,
+    finding("frontend.script-lint", "fail"),
+  );
+
   checkRust(
     "toolchain-without-channel",
     write("rust-toolchain.toml", '[toolchain]\nprofile = "minimal"\n'),
@@ -832,6 +843,71 @@ try {
     1,
     finding("production.script-ci", "fail"),
   );
+
+  // A package.json that only pins Wrangler does not hide the recipes.
+  checkRust(
+    "ci-recipe-with-package-json",
+    all(
+      production,
+      write("package.json", '{ "devDependencies": { "wrangler": "4.173.1" } }'),
+    ),
+    1,
+    finding("production.script-ci", "pass"),
+  );
+  const miseTasks = (ci) =>
+    write(
+      "mise.toml",
+      [
+        "[tasks]",
+        'format = "cargo fmt --all --check"',
+        'test = ["cargo nextest run", "cargo test --doc"]',
+        "[tasks.clippy]",
+        'run = "cargo clippy -- -D warnings"',
+        "[tasks.deny]",
+        'run = "cargo deny check"',
+        "[tasks.ci]",
+        ci,
+      ].join("\n"),
+    );
+  checkRust(
+    "mise-tasks",
+    all(remove("justfile"), miseTasks('depends = ["format", "test"]')),
+    0,
+    /"status": "pass"/,
+  );
+  for (const [name, ci, status] of [
+    ["depends", 'depends = ["format", "clippy", "test", "deny"]', "pass"],
+    ["steps", 'run = [{ tasks = ["format", "test"] }]', "pass"],
+    ["placeholder", 'run = "echo ok"', "fail"],
+  ]) {
+    checkRust(
+      `mise-ci-${name}`,
+      all(production, remove("justfile"), miseTasks(ci)),
+      1,
+      finding("production.script-ci", status),
+    );
+  }
+
+  // The crate sits in <name>/apps/api, and nothing declares a workspace.
+  const rootWorkflow = (project) => {
+    const repository = resolve(project, "../..");
+    mkdirSync(resolve(repository, ".git"));
+    renameSync(resolve(project, "justfile"), resolve(repository, "justfile"));
+    write(
+      ".github/workflows/ci.yml",
+      "- run: just format clippy test deny\n",
+    )(repository);
+    write("RELEASE.md", "# Release\n")(repository);
+  };
+  checkRust("root-ci/apps/api", rootWorkflow, 0, /"status": "pass"/);
+  for (const id of ["ci", "release-runbook"]) {
+    checkRust(
+      `root-${id}-production/apps/api`,
+      all(production, rootWorkflow),
+      1,
+      finding(`production.${id}`, "pass"),
+    );
+  }
 
   // A Cargo workspace keeps shared settings, and the lockfile, in its root.
   const toWorkspace = (project) => {

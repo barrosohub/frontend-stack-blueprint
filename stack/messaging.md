@@ -1,7 +1,7 @@
 ---
 title: "Queues and Background Jobs (optional)"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -89,7 +89,7 @@ These hold for every choice:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Temporal                | A server to run or a paid service. Look at it when a long process outside Cloudflare proves the need                                                                                                             |
 | DBOS                    | A candidate for several steps in Postgres. Its Rust crate is below 1.0, and Python comes in 4.6                                                                                                                  |
-| apalis with SQLite      | It passed our trial with a killed worker. Its template comes with the database page, in 4.5                                                                                                                      |
+| apalis with SQLite      | It passed our trial with a killed worker. Its template comes with the database page                                                                                                                              |
 | Graphile Worker, BullMQ | They do the same work as pg-boss. BullMQ also needs Redis                                                                                                                                                        |
 | NATS JetStream          | A good first candidate for a broker. By default it confirms a message before it is safe on disk: [Jepsen lost confirmed messages](https://jepsen.io/analyses/nats-2.12.1). Read its `sync_interval` option first |
 

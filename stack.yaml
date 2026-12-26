@@ -3,8 +3,8 @@
 # This file is the single source of truth for versions.
 
 schema_version: "1.3"
-blueprint_version: "4.4.0"
-updated: "2026-12-25"
+blueprint_version: "4.4.1"
+updated: "2026-12-26"
 
 core:
   typescript:
@@ -26,18 +26,18 @@ core:
       current: "1.171.0"
       install: "@tanstack/react-router @tanstack/react-router-devtools"
     react_router:
-      min: ">=8.0.0 <9.0.0"
+      min: ">=8.5.1 <9.0.0"
       current: "8.5.4"
       install: "react-router"
-      note: "React Router 8 is ESM-only and requires React >=19.2.7 and Node.js >=22.22.0."
+      note: "React Router 8 is ESM-only and requires React >=19.2.7 and Node.js >=22.22.0. 8.5.1 fixes GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj."
 
 build:
   vite:
     status: "mandatory-top-priority"
     priority: 1
-    min: ">=8.0.0 <9.0.0"
+    min: ">=8.3.7 <9.0.0"
     current: "8.4.2"
-    evaluated: "2026-12-11"
+    evaluated: "2026-12-26"
     install: "vite"
     scaffold: "pnpm create vite@9.4.0 <project> --template react-ts"
     plugins: "@vitejs/plugin-react"
@@ -49,16 +49,16 @@ build:
     policy: "Vite-First Build Policy: Vite is the mandatory dev server, build tool, and plugin host for every web UI, desktop renderer (Electron/Tauri), PWA, and Cloudflare Workers frontend; Vitest is the mandatory unit/integration runner on the same Vite pipeline."
     ssr_policy: "SSR/SSG is optional and must stay Vite-based (React Router 8 framework mode today; TanStack Start and Void remain under evaluation). Non-Vite meta-frameworks (Next.js) and other bundlers are banned unless a time-boxed waiver records explicit developer approval."
     performance_policy: "Native-Speed Tooling Policy: prefer GA, Rust/native-compiled tooling (Rolldown, Oxc, Lightning CSS, Tailwind Oxide, pnpm 12) on the build and test critical path; pre-1.0 or beta native tools stay in backlog/under-evaluation.md until they pass the promotion gates."
-    note: "Do not add @vitejs/plugin-react-oxc (deprecated; @vitejs/plugin-react 6 already uses Oxc) or build.minify: 'esbuild' (Vite 8 no longer installs esbuild; use the default Oxc minifier)."
+    note: "8.3.7 fixes GHSA-p4f5-76q4-ffq7 (critical) on the newest affected line. Do not add @vitejs/plugin-react-oxc (deprecated; @vitejs/plugin-react 6 already uses Oxc) or build.minify: 'esbuild' (Vite 8 no longer installs esbuild; use the default Oxc minifier)."
 
 tooling:
   package_manager:
     default: "pnpm"
     alternative: "npm"
-    min: ">=12.0.0 <13.0.0"
+    min: ">=12.10.0 <13.0.0"
     current: "12.29.0"
     package_manifest: "packageManager: pnpm@12.29.0"
-    note: "pnpm 12 is the priority package manager. Pin it in package.json. Corepack is bundled only with Node.js versions below 25; install Corepack explicitly or use pnpm's official installer when it is absent."
+    note: "pnpm 12 is the priority package manager. 12.10.0 fixes GHSA-jg5c-8mvg-5wph (critical). Pin it in package.json. Corepack is bundled only with Node.js versions below 25; install Corepack explicitly or use pnpm's official installer when it is absent."
   runtime:
     default: "node"
     alternative: "bun"
@@ -68,7 +68,7 @@ tooling:
     note: "Node.js 26 entered Active LTS on 2026-10-28 and is the new-project default. Maintained Node.js 24 LTS and 22.22+ LTS lines remain supported while maintained. Node.js 20 is EOL and prohibited for new projects."
   pnpm:
     status: "priority"
-    min: ">=12.0.0 <13.0.0"
+    min: ">=12.10.0 <13.0.0"
     current: "12.29.0"
     provision_bundled_corepack: "corepack use pnpm@12.29.0"
     provision_without_corepack: "npm install --global pnpm@12.29.0"
@@ -237,7 +237,7 @@ ui:
     current: "4.24.1"
     init: "pnpm dlx shadcn@4.24.1 init --base base"
     alternatives: "pnpm dlx shadcn@4.24.1 init --base radix | pnpm dlx shadcn@4.24.1 init --base aria"
-    note: "Copy-paste component distribution, not a runtime npm dependency. Always declare the primitive base explicitly."
+    note: "The components are copied into the project and become its code. They import the npm packages `cn` (class merging) and `shadcn` (base styles), so keep both. Always declare the primitive base explicitly."
   floating_ui:
     current: "0.27.20"
     install: "@floating-ui/react"
@@ -258,7 +258,7 @@ styling:
   clsx:
     current: "2.1.1"
     install: "clsx"
-    note: "Always used with tailwind-merge via cn() helper"
+    note: "Always used with tailwind-merge, through the cn() helper. A project with shadcn/ui uses the npm package `cn` instead of both."
   tailwind_merge:
     current: "3.7.3"
     install: "tailwind-merge"
@@ -287,14 +287,15 @@ forms:
     current: "7.93.0"
     install: "react-hook-form"
   zod:
-    min: ">=4.0.0 <5.0.0"
+    min: ">=4.6.6 <5.0.0"
     current: "4.6.7"
     resolvers_current: "7.0.13"
     install: "zod @hookform/resolvers"
+    note: "4.6.6 fixes GHSA-mrhx-c7xc-m3w5: a large array without a length limit could use all the memory. Give arrays from outside a .max()."
 
 data_access:
   default: "prisma"
-  note: "Prisma 7 is the approved ORM default when server-side or edge data access is needed. Prisma 8 is GA but not yet promoted; Drizzle ORM 1.0 remains a release candidate."
+  note: "For a TypeScript server or Worker; a new backend starts in Rust, with sqlx. Prisma 7 is the approved ORM default when server-side or edge data access is needed. Prisma 8 is GA but not yet promoted; Drizzle ORM 1.0 remains a release candidate."
   prisma:
     status: "recommended-optional"
     min: ">=7.0.0 <8.0.0"
@@ -306,12 +307,12 @@ data_access:
 auth:
   better_auth:
     status: "recommended-optional"
-    min: ">=1.0.0 <2.0.0"
+    min: ">=1.7.16 <2.0.0"
     current: "1.7.30"
     install: "better-auth"
     tooling: "auth"
     tooling_current: "1.7.30"
-    note: "Recommended when a project needs authentication. Requires a server-side runtime/auth handler and is not mandatory for public or static apps without login."
+    note: "For a TypeScript server or Worker; a new backend starts in Rust, with axum-login. 1.7.16 fixes GHSA-965c-763c-88jm (critical) and GHSA-q747-mqgr-4gh7. Recommended when a project needs authentication. Requires a server-side runtime/auth handler and is not mandatory for public or static apps without login."
 
 managed_services:
   neon:
@@ -320,8 +321,8 @@ managed_services:
     engine: "postgres"
     status: "recommended-optional"
     evaluated: "2026-03-09"
-    tooling: "neonctl"
-    note: "Recommended when a project needs managed Postgres. `@neondatabase/serverless` is the preferred JS/edge integration only when the project actually needs direct JS, serverless, or edge access."
+    tooling: "neon"
+    note: "Recommended when a project needs managed Postgres. `@neondatabase/serverless` is for JavaScript outside Cloudflare Workers that cannot keep a connection open. On Workers, use Hyperdrive with `pg`. In Rust, use sqlx."
   cloudflare_d1:
     provider: "Cloudflare D1"
     role: "database"
@@ -343,7 +344,7 @@ managed_services:
     status: "recommended-optional"
     evaluated: "2026-12-06"
     tooling: "wrangler"
-    note: "Recommended for read-heavy, eventually consistent key-value workloads. Includes Workers KV Instant (Quicksilver, sub-2ms p99 reads via the existing KV API); do not use as a relational DB or strongly consistent store (prefer D1 or Durable Objects SQLite)."
+    note: "Recommended for read-heavy, eventually consistent key-value workloads. KV Instant is a separate mode in private beta, so do not plan for it; do not use as a relational DB or strongly consistent store (prefer D1 or Durable Objects SQLite)."
   cloudflare_hyperdrive:
     provider: "Cloudflare Hyperdrive"
     role: "postgres-connection-pooling-and-cache"
@@ -374,7 +375,7 @@ managed_services:
     role: "ai-proxy-caching-routing-and-cost-control"
     status: "recommended-optional"
     evaluated: "2026-12-06"
-    note: "Model-agnostic AI proxy at the BFF/Worker boundary providing Auto Router, caching, rate limits, User Insights, Web Search API, and unified Workers AI/external model observability without exposing provider API keys to the browser."
+    note: "Model-agnostic AI proxy at the BFF/Worker boundary providing caching, rate limits, and unified Workers AI/external model observability without exposing provider API keys to the browser."
   resend:
     provider: "Resend"
     role: "transactional-and-marketing-email"
@@ -436,6 +437,7 @@ content:
     status: "fallback"
     current: "state 1.4.4; view 1.44.1; model 1.25.13"
     install: "prosemirror-state prosemirror-view prosemirror-model"
+    note: "Use prosemirror-view 1.42.3 or later, which fixes GHSA-c8x8-7fp4-3x9w (XSS on paste)."
   shiki:
     current: "4.6.1"
     install: "shiki"
@@ -471,7 +473,8 @@ advanced_capabilities:
     mermaid:
       min: ">=12.0.0 <13.0.0"
       current: "12.4.1"
-      install: "mermaid"
+      install: "mermaid@^12.4.1"
+      note: "Pin major 12: npm mermaid@latest is 13, which removed securityLevel sandbox and treats it as strict."
   code_editor:
     codemirror:
       min: ">=6.0.0 <7.0.0"
@@ -494,15 +497,17 @@ advanced_capabilities:
       install: "yjs"
   pdf:
     pdfjs:
-      min: ">=6.0.0 <7.0.0"
+      min: ">=6.2.108 <7.0.0"
       current: "6.5.438"
       install: "pdfjs-dist"
+      note: "6.2.108 fixes GHSA-hq66-cqwq-w95j, which ran JavaScript from a PDF. Set enableScripting to false too."
 
 i18n:
   formatjs:
     min: ">=12.0.0 <13.0.0"
     current: "12.2.3"
-    install: "react-intl"
+    install: "react-intl@^12.2.3"
+    note: "Pin major 12: npm react-intl@latest is 13, which is under evaluation."
 
 observability:
   sentry:
@@ -556,7 +561,7 @@ targets:
     tooling_current: "4.173.1"
     vite_plugin: "@cloudflare/vite-plugin"
     vite_plugin_current: "1.72.2"
-    note: "Cloudflare-First Deployment Policy: the mandatory #1 default deployment target for every web front-end. Cloudflare Pages is only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (`1.x` GA) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
+    note: "Cloudflare-First Deployment Policy: the mandatory #1 default deployment target for every web front-end. Cloudflare Pages is only for existing projects, and Vercel, Netlify, or any other host only on explicit developer request or a recorded constraint that rules Cloudflare out. Static-only projects need only wrangler.jsonc (`assets`); add `@cloudflare/vite-plugin@^1.72.0` (npm latest is 2.x, which Wrangler 4 cannot deploy) and Worker entry/bindings only when runtime logic is required. Use `wrangler preview` for branch-isolated Worker Previews, Cloudflare Access for private previews, and see `targets/cloudflare-platform-capabilities.md` for Workers-only bindings."
   cloudflare_pages:
     status: "legacy-existing-only"
     type: "cloud-frontend-hosting"
@@ -574,7 +579,7 @@ targets:
       status: "capability-gated"
       evaluated: "2026-12-06"
       tooling: "wrangler"
-      note: "Up to 10 GB SQLite storage per object plus WebSocket Hibernation for real-time Yjs collaboration, presence, chat, and strongly consistent coordination."
+      note: "Up to 10 GB SQLite storage per object on the paid plan and 1 GB on the free plan, plus WebSocket Hibernation for real-time Yjs collaboration, presence, chat, and strongly consistent coordination."
     queues:
       provider: "Cloudflare Queues"
       role: "async-message-queues-and-event-subscriptions"
@@ -643,12 +648,13 @@ targets:
     current: "45.7.0"
     forge_current: "8.0.1"
     updater_current: "6.8.11"
+    updater_note: "Only with electron-builder. It does not read what the makers of Electron Forge publish."
     install: "electron"
     tooling: "@electron-forge/cli"
   tauri:
-    min: ">=2.10.0 <3.0.0"
+    min: ">=2.11.1 <3.0.0"
     current: "2.13.0"
-    note: "Requires Rust toolchain"
+    note: "Requires the Rust toolchain. 2.11.1 fixes GHSA-7gmj-67g7-phm9."
   pwa:
     min: ">=2.0.0 <3.0.0"
     current: "2.0.0"
@@ -733,7 +739,7 @@ rust:
       min: ">=0.7.0 <0.8.0"
       current: "0.7.1"
       evaluated: "2026-12-25"
-      install: "tower-http@0.7"
+      install: "tower-http@0.7 --features limit,timeout,trace"
       pre_1_0: "The middleware set that axum documents; there is no 1.0 equivalent."
     tokio:
       role: "Async runtime"
@@ -741,7 +747,7 @@ rust:
       min: ">=1.54.1 <2.0.0"
       current: "1.55.0"
       evaluated: "2026-12-25"
-      install: "tokio@1"
+      install: "tokio@1 --features macros,net,rt-multi-thread,signal"
       note: "1.54.1 fixes RUSTSEC-2026-0384."
     serde:
       role: "Serialization"
@@ -820,7 +826,7 @@ rust:
       min: ">=1.0.0 <2.0.0"
       current: "1.0.0"
       evaluated: "2026-12-25"
-      install: "jiff-sqlx@1"
+      install: "jiff-sqlx@1 --features postgres"
     utoipa:
       role: "OpenAPI generated from the code"
       status: "default"
@@ -859,7 +865,7 @@ rust:
       min: ">=0.16.0 <0.17.0"
       current: "0.16.0"
       evaluated: "2026-12-25"
-      install: "tower-sessions-sqlx-store@0.16"
+      install: "tower-sessions-sqlx-store@0.16 --features postgres"
       pre_1_0: "The sqlx store for tower-sessions; upgrade both together."
     openidconnect:
       role: "Login with an external provider"
@@ -889,10 +895,11 @@ rust:
     cargo-nextest:
       role: "Test runner; doctests still need cargo test --doc"
       status: "default"
-      min: ">=0.9.0 <0.10.0"
+      min: ">=0.9.150 <0.10.0"
       current: "0.9.154"
-      evaluated: "2026-12-25"
+      evaluated: "2026-12-26"
       install: "cargo-nextest@0.9 --locked"
+      note: "0.9.150 fixes RUSTSEC-2026-0412."
       pre_1_0: "Runs each test in its own process and fails when no test exists."
     cargo-deny:
       role: "Advisories, licenses, banned crates, and sources"

@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Platform Capabilities (optional)"
-version: "4.0.0"
-updated: "2026-12-24"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 scope: "optional-capability-gated"
 ---
@@ -16,8 +16,8 @@ scope: "optional-capability-gated"
 
 Enable capabilities from this document ONLY when:
 
-1. The application deploys a Cloudflare Worker (`targets/cloudflare-workers-static-assets.md`)
-   rather than purely static hosting or a non-Cloudflare runtime.
+1. The project deploys a Cloudflare Worker: with a [web app](cloudflare-workers-static-assets.md), in front of a
+   [Rust API](cloudflare-containers.md), or alone, as a [queue consumer](../templates/cloudflare-queues.md).
 2. An explicit product requirement demands the specific runtime capability.
 3. Access boundaries, quotas, telemetry/privacy rules, and failure recovery are
    documented before provisioning bindings in `wrangler.jsonc`.
@@ -26,17 +26,21 @@ Portable capabilities (Turnstile, Neon + Hyperdrive, Images, Stream, and AI Gate
 also appear in [Managed Services](../stack/managed-services.md). This document
 governs **Workers-native runtime extensions**.
 
+The bindings work in TypeScript and, except Workflows, in Rust with the
+[`worker` crate](https://developers.cloudflare.com/workers/languages/rust/). Where this page names Zod or Prisma, a
+Rust Worker uses serde types and `tokio-postgres`.
+
 ## Storage & State Decision Matrix
 
 Choose the simplest storage primitive that matches the consistency model:
 
-| Requirement                                         | Approved Choice                                   | Why / Guardrail                                                               |
-| --------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Full Postgres SQL, Prisma 7, branching              | **Neon Postgres** (+ **Hyperdrive** from Workers) | Hyperdrive pools and caches Postgres connections across edge locations        |
-| Simple serverless SQL on Cloudflare                 | **Cloudflare D1**                                 | SQLite semantics; do not use when full Postgres features are required         |
-| Strong single-entity consistency, rooms, WebSockets | **Durable Objects (SQLite)**                      | Up to 10 GB SQLite storage per object; replaces incorrect KV locking patterns |
-| Read-heavy globally replicated config/cache         | **Cloudflare KV / KV Instant**                    | Sub-2 ms p99 reads via Quicksilver; eventually consistent only                |
-| User files, assets, blobs                           | **Cloudflare R2**                                 | S3-compatible object storage; optimize images/video via Images or Stream      |
+| Requirement                                         | Approved Choice                                   | Why / Guardrail                                                            |
+| --------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Full Postgres SQL, branching                        | **Neon Postgres** (+ **Hyperdrive** from Workers) | Hyperdrive pools and caches Postgres connections across edge locations     |
+| Simple serverless SQL on Cloudflare                 | **Cloudflare D1**                                 | SQLite semantics; do not use when full Postgres features are required      |
+| Strong single-entity consistency, rooms, WebSockets | **Durable Objects (SQLite)**                      | Up to 10 GB for each object, or 1 GB on the free plan; replaces KV locking |
+| Read-heavy globally replicated config/cache         | **Cloudflare KV**                                 | Eventually consistent only                                                 |
+| User files, assets, blobs                           | **Cloudflare R2**                                 | S3-compatible object storage; optimize images/video via Images or Stream   |
 
 ## GA Edge Capabilities Catalog
 
@@ -46,7 +50,8 @@ Choose the simplest storage primitive that matches the consistency model:
   presence/chat rooms, per-tenant coordination, rate-limiters, or strongly
   consistent state per logical entity.
 - **Boundary:** Never put durable transactional state in Workers KV. Keep WebSocket
-  hibernation handlers typed and validate every client frame with Zod.
+  hibernation handlers typed and validate every client frame at the boundary: Zod in
+  TypeScript, serde types in Rust.
 
 ### 2. Queues & Workflows
 
@@ -57,15 +62,14 @@ Choose with [Queues and Background Jobs](../stack/messaging.md), and start from 
   subscriptions, and decoupling slow work from user-facing HTTP latency.
 - **Workflows — when to use:** Durable multi-step execution with retries, sleep,
   and human-in-the-loop approvals triggered by the UI.
-- **Boundary:** Keep UI state responsive with optimistic/pending status via
-  TanStack Query and idempotency keys on trigger endpoints.
+- **Boundary:** Put idempotency keys on trigger endpoints. When a page starts the work,
+  show its pending status with TanStack Query.
 
 ### 3. AI Gateway + Workers AI + Vectorize + AI Search
 
 - **AI Gateway (recommended proxy):** Place model calls behind AI Gateway on a
-  Worker/BFF to protect provider API keys, enforce rate limits, inspect _User
-  Insights_, enable response caching and _Auto Router_, or attach the _Web
-  Search API_.
+  Worker, or in a Rust API, to protect provider API keys, enforce rate limits, inspect _User
+  Insights_, and enable response caching. _Auto Router_ and the _Web Search API_ are in beta.
 - **Workers AI / Vectorize / AI Search (GA Oct 2026):** Use Workers AI for
   serverless edge inference, Vectorize for custom vector indexes, and AI Search
   (ex-AutoRAG) when the product wants a fully managed index/RAG pipeline over R2
@@ -103,8 +107,9 @@ Choose with [Queues and Background Jobs](../stack/messaging.md), and start from 
 - **Tracked in [Under Evaluation](../backlog/under-evaluation.md) (not GA yet):**
   Cloudflare **Flagship** (Public Beta — OpenFeature edge feature flags vs
   Statsig), **Secrets Store** (Beta + Varlock), **Agents SDK**
-  (`agents@0.34.1`, pre-1.0), **`@cloudflare/vite-plugin@v2` + `cf` CLI** (Beta),
-  and **K2 / Artifacts / Monetization Gateway (x402)** (Beta).
+  (`agents@0.38.1`, pre-1.0), **KV Instant** (private beta), and
+  **K2 / Monetization Gateway (x402)** (Beta).
+- **GA, but still under evaluation here:** **`@cloudflare/vite-plugin@v2` + `cf` CLI** and **Artifacts**.
 - **Supported while in beta:** Cloudflare **Email Sending**, for transactional email only. See
   [Email](../stack/email.md).
 - **Explicitly out of scope for this blueprint:** Cloudflare **Basin**

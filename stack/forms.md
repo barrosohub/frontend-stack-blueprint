@@ -1,7 +1,7 @@
 ---
 title: "Forms & Validation"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -21,7 +21,7 @@ tier: 1
 | Attribute   | Value                                            |
 | ----------- | ------------------------------------------------ |
 | Role        | Schema validation with TypeScript type inference |
-| Min Version | ≥4.0 (`4.6.7`, `@hookform/resolvers 7.0.13`)     |
+| Min Version | ≥4.6.6 (`4.6.7`, `@hookform/resolvers 7.0.13`)   |
 | Status      | ✅ Core                                          |
 | Install     | `pnpm add zod @hookform/resolvers`               |
 
@@ -99,7 +99,12 @@ export function LoginForm({
 
 ## Zod Beyond Forms
 
-Zod is the standard validation library for ALL external data:
+In TypeScript, Zod is the standard validation library for ALL external data. Rust uses
+[types and serde](rust.md). When a Rust API is in the same repository, do not write the schemas of its
+responses by hand: Orval [generates them](api-boundaries.md#runtime-contracts).
+
+Give an array from outside a `.max()`. Zod before 4.6.6 could use all the memory with a large one
+([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)).
 
 ```typescript
 // API response validation

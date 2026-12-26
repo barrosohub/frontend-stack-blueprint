@@ -1,7 +1,7 @@
 ---
 title: "Email (optional)"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -55,7 +55,14 @@ application, or a tool that you do not control, already speaks it.
 | Cloudflare | `smtp.mx.cloudflare.net`, port 465, user name `api_token`                |
 | Brevo      | Shown in the account settings; it needs an SMTP key                      |
 
-Always use TLS. In Rust, use the `lettre` crate for SMTP.
+Always use TLS. In Rust, use the `lettre` crate for SMTP, with the TLS provider of the other templates:
+
+```bash
+cargo add lettre@0.11.26 --no-default-features \
+  --features aws-lc-rs,builder,hostname,pool,smtp-transport,tokio1-rustls,webpki-roots
+```
+
+It needs the `0BSD` license in the `allow` list of `deny.toml`.
 
 ## Rules
 

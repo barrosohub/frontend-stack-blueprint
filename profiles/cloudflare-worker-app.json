@@ -3,11 +3,11 @@
   "schema_version": "1.0",
   "id": "cloudflare-worker-app",
   "title": "Cloudflare Worker application",
-  "description": "Cloudflare Workers Static Assets frontend or Workers-backed edge runtime with explicit Wrangler configuration, deployment scripts, and capability-gated bindings.",
+  "description": "React frontend on Cloudflare Workers, with static assets or an edge runtime, explicit Wrangler configuration, deployment scripts, and capability-gated bindings.",
   "extends": ["frontend"],
   "activation": {
     "mode": "capability-gated",
-    "when": "The product deploys static assets or an edge BFF/runtime to Cloudflare Workers."
+    "when": "A React app deploys static assets or an edge BFF/runtime to Cloudflare Workers."
   },
   "capabilities": [
     "cloudflare-workers",
@@ -30,14 +30,14 @@
         "id": "cf.wrangler",
         "description": "Wrangler CLI is installed locally as a pinned project devDependency.",
         "any_of": ["wrangler"],
-        "min_version": ">=4.0.0 <5.0.0",
+        "min_version": ">=4.59.1 <5.0.0",
         "severity": "error"
       },
       {
         "id": "cf.vite-plugin",
         "description": "Cloudflare Vite plugin is installed when running Vite alongside a Worker entry point.",
         "any_of": ["@cloudflare/vite-plugin"],
-        "min_version": ">=1.0.0 <2.0.0",
+        "min_version": ">=1.6.0 <2.0.0",
         "severity": "warning"
       }
     ],

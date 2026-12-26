@@ -1,15 +1,18 @@
 ---
 title: "API & Network Boundaries"
-version: "1.9.0"
-updated: "2026-07-13"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
-scope: "mandatory when the product consumes network APIs"
+scope: "mandatory when a web interface or a TypeScript server consumes network APIs"
 ---
 
 # API & Network Boundaries
 
 > TypeScript types disappear at runtime. All network data is untrusted until it
 > passes runtime validation.
+
+This page is for the web interface and for TypeScript on a server or Worker. A Rust API follows the
+[limits of the Rust page](rust.md#async): a timeout for each outgoing call, and typed responses.
 
 ## Default
 

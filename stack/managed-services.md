@@ -1,7 +1,7 @@
 ---
 title: "Managed Services (optional)"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -9,17 +9,17 @@ tier: 1
 
 This layer recommends providers only when the project needs the
 capability and already has the required backend, server-side, or edge
-runtime surface. These services are optional and do not make the
-blueprint backend-first.
+runtime surface. These services are optional. They work with a Rust API and with
+TypeScript; where the integration differs, the page says so.
 
 ## Database (optional): Neon Postgres
 
-| Attribute | Value                          |
-| --------- | ------------------------------ |
-| Role      | Managed Postgres database      |
-| Engine    | PostgreSQL                     |
-| Status    | ⭐ Recommended optional        |
-| Tooling   | `pnpm dlx neonctl@2 <command>` |
+| Attribute | Value                       |
+| --------- | --------------------------- |
+| Role      | Managed Postgres database   |
+| Engine    | PostgreSQL                  |
+| Status    | ⭐ Recommended optional     |
+| Tooling   | `pnpm dlx neon@9 <command>` |
 
 ### When to Use
 
@@ -31,12 +31,14 @@ blueprint backend-first.
 
 - Neon is the database provider, not an ORM or app-state solution
 - Keep privileged connection strings server-side
-- If JavaScript, serverless, or edge code must connect directly, `@neondatabase/serverless` is the preferred integration
+- In Rust, connect with [sqlx](../templates/rust-postgres.md) and the direct connection string
+- On Cloudflare Workers, use [Hyperdrive](#postgres-edge-acceleration-optional-cloudflare-workers-cloudflare-hyperdrive) with `pg`
+- In JavaScript on another serverless host, `@neondatabase/serverless` is the preferred integration
 - TanStack Query remains the frontend standard for fetching app data; Neon is the backing database, not a replacement for query/cache patterns
 
 ### Official CLI-First + Impact Preflight
 
-- Neon provides an official CLI via `neonctl`
+- Neon provides an official CLI, `neon` (also published as `neonctl`)
 - Apply Impact Preflight before Neon CLI setup or project-generation flows
 - If impact is non-trivial or uncertain, ask the developer before running the CLI
 
@@ -107,7 +109,7 @@ blueprint backend-first.
 
 ### When to Use
 
-- Use Cloudflare KV when the project needs key-value storage for read-heavy, globally distributed, or eventually consistent workloads (`Workers KV Instant` / Quicksilver delivers sub-2ms p99 reads with the standard KV API)
+- Use Cloudflare KV when the project needs key-value storage for read-heavy, globally distributed, or eventually consistent workloads
 - Prefer it for cache-like data, configuration lookups, flags, or other non-relational key-value access patterns
 - Do NOT use it as a relational database, strongly consistent transactional store (prefer D1 or Durable Objects SQLite), or object storage replacement
 - Do NOT add it to purely static frontend apps with no server-side or edge runtime
@@ -116,6 +118,7 @@ blueprint backend-first.
 
 - KV is key-value storage, not a relational database
 - KV is eventually consistent and optimized for read-heavy patterns
+- KV Instant is a separate mode in [private beta](https://developers.cloudflare.com/kv/platform/limits/#workers-kv-instant); do not plan for it
 - Keep writes, credentials, and privileged operations in trusted backend, worker, or edge code
 - TanStack Query remains the frontend data-fetching standard; KV is the backing store, not a client-state substitute
 
@@ -160,12 +163,12 @@ blueprint backend-first.
 
 ## AI Gateway Proxy (optional): Cloudflare AI Gateway
 
-| Attribute | Value                                                                        |
-| --------- | ---------------------------------------------------------------------------- |
-| Role      | Model-agnostic AI gateway (caching, rate limits, Auto Router, observability) |
-| Status    | ⭐ Recommended optional when the frontend consumes LLMs                      |
+| Attribute | Value                                                           |
+| --------- | --------------------------------------------------------------- |
+| Role      | Model-agnostic AI gateway (caching, rate limits, observability) |
+| Status    | ⭐ Recommended optional when the project calls language models  |
 
-- Place LLM calls behind **AI Gateway** on a trusted BFF/Worker (paired with Workers AI or external providers) so API keys never ship to the browser and cost, caching, _User Insights_, and _Web Search API_ remain centrally controlled.
+- Place LLM calls behind **AI Gateway** on a trusted BFF/Worker (paired with Workers AI or external providers) so API keys never ship to the browser and cost and caching remain centrally controlled. A Rust API calls the gateway over HTTP. Auto Router and the Web Search API are in beta.
 
 ## Email (optional)
 
@@ -175,7 +178,7 @@ Resend is the recommendation. Brevo, SMTP2GO, and Cloudflare Email Sending are s
 ## Rules
 
 - Recommend these providers only when the matching capability is required
-- Do not install provider SDKs by default in every frontend project
+- Do not install provider SDKs by default in every project
 - Keep secrets, service tokens, and privileged operations out of client-side presentation code
 - Cloudflare D1, KV, R2, Hyperdrive, AI Gateway, and Workers-only runtime capabilities ([targets/cloudflare-platform-capabilities.md](../targets/cloudflare-platform-capabilities.md)) should only be added when the project has a Worker, function, or server-side/edge runtime in scope
 

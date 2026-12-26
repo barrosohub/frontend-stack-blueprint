@@ -1,6 +1,6 @@
 {
   "$schema": "../../../../schemas/consumer-config.schema.json",
-  "blueprint_version": "4.4.0",
+  "blueprint_version": "4.4.1",
   "profiles": ["browser-app"],
   "waivers": []
 }

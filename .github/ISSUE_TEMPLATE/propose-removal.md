@@ -1,7 +1,7 @@
 ---
 name: "Propose Removal"
 about: "Suggest removing a technology from the stack"
-labels: ["proposal", "removal"]
+labels: ["enhancement"]
 ---
 
 ## Technology to Remove

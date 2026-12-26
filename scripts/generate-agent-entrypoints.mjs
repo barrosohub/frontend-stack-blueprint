@@ -207,7 +207,7 @@ ${table(
 ## Check the project
 
 \`\`\`sh
-npx --yes github:barrosohub/stack-blueprint#v${stack.blueprint_version} check --project <path>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v${stack.blueprint_version} check --project <path>
 \`\`\`
 
 ${run}
@@ -226,6 +226,50 @@ function titles(directory, skip = []) {
       return `- [${title}](${path})`;
     })
     .join("\n");
+}
+
+// Pages that are not only for a React project. A page that is in neither list is.
+const audiences = {
+  Rust: [
+    "stack/rust.md",
+    "templates/rust-api.md",
+    "templates/rust-jobs.md",
+    "templates/rust-mcp.md",
+    "templates/rust-postgres.md",
+  ],
+  "Every stack": [
+    "stack/email.md",
+    "stack/managed-services.md",
+    "stack/messaging.md",
+    "stack/observability.md",
+    "stack/reliability.md",
+    "stack/security.md",
+    "templates/dependabot.yml.md",
+    "templates/performance-budgets.md",
+    "templates/react-rust.md",
+    "templates/security-review-ci.md",
+    "templates/threat-model.md",
+  ],
+};
+
+function titlesByStack(directory) {
+  const links = titles(directory).split("\n");
+  const listed = Object.entries(audiences).map(([name, paths]) => [
+    name,
+    paths
+      .filter((path) => path.startsWith(`${directory}/`))
+      .map((path) => {
+        const link = links.find((candidate) => candidate.endsWith(`(${path})`));
+        if (!link) throw new Error(`llms.txt lists ${path}, which is missing`);
+        return link;
+      }),
+  ]);
+  const others = links.filter(
+    (link) => !listed.some(([, group]) => group.includes(link)),
+  );
+  return [["React and TypeScript", others], ...listed]
+    .map(([name, group]) => `### ${name}\n\n${group.join("\n")}`)
+    .join("\n\n");
 }
 
 const generated = Object.keys(guides).map((id) => [id, guide(id)]);
@@ -266,7 +310,7 @@ page for the layer you are changing.
 
 ## Stack
 
-${titles("stack")}
+${titlesByStack("stack")}
 
 ## Deployment targets
 
@@ -278,7 +322,7 @@ ${titles("guides")}
 
 ## Templates
 
-${titles("templates")}
+${titlesByStack("templates")}
 
 ## Optional
 

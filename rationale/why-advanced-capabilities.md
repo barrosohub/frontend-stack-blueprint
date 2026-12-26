@@ -1,7 +1,7 @@
 ---
 title: "Why Capability-Gated Advanced Frontend Libraries"
-version: "1.6.0"
-updated: "2026-07-13"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -73,7 +73,7 @@ default after the need is demonstrated.
 ## Evidence
 
 - [react-markdown security guidance](https://github.com/remarkjs/react-markdown#security)
-- [TanStack Table docs](https://tanstack.com/table/latest/docs/introduction)
+- [TanStack Table docs](https://tanstack.com/table/latest/docs/overview)
 - [Recharts docs](https://recharts.github.io/)
 - [Mermaid security configuration](https://mermaid.js.org/config/usage.html)
 - [CodeMirror system guide](https://codemirror.net/docs/guide/)

@@ -1,6 +1,6 @@
 ---
 title: "Why Better Auth"
-updated: "2026-03-09"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -26,15 +26,15 @@ Use Better Auth as the recommended optional authentication layer when a project 
 
 ## Alternatives Considered
 
-| Alternative         | Why Not                                                                 |
-| ------------------- | ----------------------------------------------------------------------- |
-| Build auth manually | Too much security-sensitive boilerplate and too much duplicated logic    |
-| Auth.js             | Less aligned with this blueprint's platform-agnostic baseline           |
-| Clerk / managed SaaS | Adds stronger vendor coupling than the default blueprint should assume |
+| Alternative          | Why Not                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| Build auth manually  | Too much security-sensitive boilerplate and too much duplicated logic                    |
+| Auth.js              | Its maintainers are now the Better Auth team, who recommend Better Auth for new projects |
+| Clerk / managed SaaS | Adds stronger vendor coupling than the default blueprint should assume                   |
 
 ## Rule
 
-If a project needs authentication, recommend Better Auth first. If a project does not need authentication, do not install an auth stack by default.
+If a TypeScript server or a Worker needs authentication, recommend Better Auth first. A Rust API has [its own login](../stack/rust.md#login). If a project does not need authentication, do not install an auth stack by default.
 
 ## Status
 

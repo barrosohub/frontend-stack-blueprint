@@ -1,6 +1,6 @@
 ---
 title: "Why TanStack"
-updated: "2026-12-06"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -26,7 +26,8 @@ Zustand for client state. TanStack Query ≥5.60 for server state.
 | TanStack Store    | Pre-1.0 (`0.11.3`); triggers evidence-based evaluation at v1 GA rather than auto-swap |
 | Redux + RTK Query | Excessive boilerplate, over-engineered for most apps                                  |
 | MobX              | Magic-heavy, harder to debug                                                          |
-| Jotai/Recoil      | Atomic model adds complexity without clear benefit                                    |
+| Jotai             | Atomic model adds complexity without clear benefit                                    |
+| Recoil            | Archived by its maintainers                                                           |
 | SWR               | TanStack Query has more features and better TypeScript                                |
 
 ## Status

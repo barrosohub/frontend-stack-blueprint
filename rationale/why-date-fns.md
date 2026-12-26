@@ -1,6 +1,6 @@
 ---
 title: "Why date-fns"
-updated: "2026-12-06"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -28,9 +28,9 @@ date-fns ≥4.1 for all date manipulation. @date-fns/tz for timezones.
 
 ## Future
 
-Temporal API (TC39 Stage 4; Safari 27.3 Beta adds support while stable
-Safari/Baseline remains pending) will trigger an evidence-based migration review
-once cross-browser Baseline support is complete. See `backlog/under-evaluation.md`.
+The Temporal API is in every major browser since 2026-12-14 (Baseline Newly Available). The browser policy of
+the blueprint is Baseline Widely Available, which comes 30 months later. A project with a narrower list of browsers may use
+Temporal earlier, with a recorded decision. See `backlog/under-evaluation.md`.
 
 ## Status
 

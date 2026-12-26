@@ -1,17 +1,19 @@
 ---
-title: "Core — TypeScript, React, Routing"
-version: "3.0.0"
-updated: "2026-12-24"
+title: "Frontend Core: TypeScript, React, Routing"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Core — TypeScript, React, Routing
+# Frontend Core: TypeScript, React, Routing
+
+> A new backend, worker, command-line tool, or MCP server uses [Rust](rust.md) first.
 
 ## TypeScript ≥7
 
 | Attribute   | Value                                                                |
 | ----------- | -------------------------------------------------------------------- |
-| Role        | Primary language for ALL source code                                 |
+| Role        | Language of the web interface, and of servers already in TypeScript  |
 | Min Version | ≥7.0                                                                 |
 | Status      | ✅ Core                                                              |
 | Install     | See [the TypeScript template](../templates/tsconfig.json.md#install) |
@@ -69,8 +71,8 @@ See [templates/tsconfig.json.md](../templates/tsconfig.json.md) for full config.
 > `react-server-dom-*`, affecting releases through `19.2.8` and `19.3.0`).
 > Client-only SPAs without a server or RSC bundler plugin are unaffected,
 > while RSC applications MUST use at least `19.2.9` on the 19.2 branch or
-> `19.3.1` (pinned in `stack.yaml`). Monitor [react.dev](https://react.dev/blog)
-> security advisories regularly.
+> `19.3.1` (pinned in `stack.yaml`). New advisories appear in the
+> [React repository](https://github.com/facebook/react/security/advisories).
 
 ### Rules
 
@@ -129,10 +131,12 @@ Query/Store, file-based route generation, built-in search params validation.
 | Status    | ✅ Core (alternative)                 |
 | Install   | `pnpm add react-router`               |
 
-React Router 8 is ESM-only and requires Node.js ≥22.22.0 and React ≥19.2.7.
+React Router 8 is ESM-only and requires Node.js ≥22.22.0 and React ≥19.2.7. Use 8.5.1 or later: earlier
+releases have high-severity flaws, such as
+[GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f).
 
 **When to use:** Teams already experienced with React Router, or projects
-requiring SSR via Remix/React Router framework mode.
+requiring SSR via React Router framework mode. Remix 3 is a separate framework.
 
 ### Agent Behavior
 

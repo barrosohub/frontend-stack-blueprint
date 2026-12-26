@@ -1,6 +1,6 @@
 ---
 title: "Choose by Cost"
-updated: "2026-12-25"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -36,17 +36,20 @@ Before you climb, write down which limit you reached, or which requirement needs
 
 ## Free limits that matter here
 
-Read on 2026-12-25. Check the source before you depend on a number.
+Read on 2026-12-26. Check the source before you depend on a number.
 
-| Service                                                                      | Free limit                                           | Good to know                                                      |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
-| [Workers](https://developers.cloudflare.com/workers/platform/limits/)        | 100,000 requests a day, 10 ms of CPU each, 128 MB    | Requests for static files are free and unlimited                  |
-| [Queues](https://developers.cloudflare.com/queues/platform/pricing/)         | 10,000 operations a day, kept for 24 hours           | A message takes about 3 operations, so about 3,300 messages a day |
-| [Workflows](https://developers.cloudflare.com/workflows/reference/pricing/)  | 3,000 steps a day                                    | Uses the request limit of Workers too                             |
-| [D1](https://developers.cloudflare.com/d1/platform/pricing/)                 | 5 GB, 5 million rows read and 100,000 written a day  | SQLite, not Postgres                                              |
-| [R2](https://developers.cloudflare.com/r2/pricing/)                          | 10 GB, 1 million writes and 10 million reads a month | No charge for downloads                                           |
-| [Containers](https://developers.cloudflare.com/containers/platform/pricing/) | None                                                 | Needs Workers Paid                                                |
-| [Neon](https://neon.com/docs/introduction/plans)                             | 100 CU-hours a month and 1 GB for each project       | It pauses after 5 idle minutes; see below                         |
+| Service                                                                      | Free limit                                                                               | Good to know                                                      |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Workers](https://developers.cloudflare.com/workers/platform/limits/)        | 100,000 requests a day, 10 ms of CPU each, 128 MB                                        | Requests for static files are free and unlimited                  |
+| [Queues](https://developers.cloudflare.com/queues/platform/pricing/)         | 10,000 operations a day, kept for 24 hours                                               | A message takes about 3 operations, so about 3,300 messages a day |
+| [Workflows](https://developers.cloudflare.com/workflows/reference/pricing/)  | 3,000 steps a day                                                                        | Uses the request limit of Workers too                             |
+| [D1](https://developers.cloudflare.com/d1/platform/pricing/)                 | 10 databases of up to 500 MB, 5 GB in all; 5 million rows read and 100,000 written a day | SQLite, not Postgres                                              |
+| [R2](https://developers.cloudflare.com/r2/pricing/)                          | 10 GB, 1 million writes and 10 million reads a month                                     | No charge for downloads                                           |
+| [Containers](https://developers.cloudflare.com/containers/platform/pricing/) | None                                                                                     | Needs Workers Paid                                                |
+| [Neon](https://neon.com/docs/introduction/plans)                             | 100 CU-hours a month, 1 GB, and 5 GB of downloads a month for each project               | It pauses after 5 idle minutes; see below                         |
+| [KV](https://developers.cloudflare.com/kv/platform/pricing/)                 | 100,000 reads and 1,000 writes a day, 1 GB                                               | A read can be up to a minute old                                  |
+| [Hyperdrive](https://developers.cloudflare.com/hyperdrive/platform/pricing/) | 100,000 queries a day                                                                    | Only from a Worker                                                |
+| Your own server                                                              | SQLite or Postgres, with no limit but the disk                                           | You make the backups and the updates                              |
 
 **A worker that polls Postgres keeps Neon awake.** At the smallest size, 0.25 CU, a database that never
 pauses uses the 100 hours in about 17 days. On the free plan, use Cloudflare Queues for background work.

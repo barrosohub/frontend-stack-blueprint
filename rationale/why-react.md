@@ -1,6 +1,6 @@
 ---
 title: "Why React"
-updated: "2026-07-30"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -8,7 +8,7 @@ tier: 3
 
 ## Decision
 
-React ≥19.2 as the UI rendering framework for all projects.
+React ≥19.2.9 as the UI rendering framework for every new web interface.
 
 ## Reasons
 

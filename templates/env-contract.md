@@ -1,7 +1,7 @@
 ---
 title: "Template: Typed Environment Contract"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -9,7 +9,8 @@ tier: 2
 
 In Vite, `VITE_*` values are client-visible configuration, never secrets.
 Validate them once and import the typed result instead of reading
-`import.meta.env` throughout features.
+`import.meta.env` throughout features. A Rust API does the same in `src/config.rs`, in the
+[Rust API template](rust-api.md).
 
 ```typescript
 // src/config/env.ts
@@ -39,15 +40,18 @@ export const env = Object.freeze(result.data);
 # .env.example — safe examples only
 VITE_APP_ENV=development
 VITE_APP_RELEASE=local
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_BASE_URL=http://localhost:8080
 ```
 
 Rules:
 
+- When the API has the same origin as the web app, as in [React and Rust](react-rust.md), remove
+  `VITE_API_BASE_URL` and use `window.location.origin`.
 - Keep privileged server/edge variables in a separate server-only schema.
 - Do not use a `VITE_` prefix for secrets, service-role tokens, private keys, or
   unrestricted provider credentials.
-- Fail during startup/build when required configuration is invalid.
+- Fail when the application starts in the browser, before it renders. The build does not run this file, so CI
+  proves it with the browser tests.
 - Avoid logging environment values; validation output should identify fields,
   not disclose credentials.
 - CI, preview, and production each provide an explicit configuration set.

@@ -1,7 +1,7 @@
 ---
 title: "Template: MCP Server in Rust"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -11,7 +11,8 @@ A server for the [Model Context Protocol](https://modelcontextprotocol.io) over 
 tool. An MCP client starts the binary and talks to it through standard input and output.
 
 Copy `.gitignore`, `rust-toolchain.toml`, `clippy.toml`, `deny.toml`, and the CI workflow from the
-[Rust API template](rust-api.md), without its Docker job. CI builds this page with that policy, and
+[Rust API template](rust-api.md), without its Docker job. Run `cargo build` once, and commit the
+`Cargo.lock` that it writes: the checks use `--locked`. CI builds this page with that policy, and
 its test talks to the real binary.
 
 - **Keep `default-features = false`.** The default features of `rmcp` bring chrono, which
@@ -22,6 +23,9 @@ its test talks to the real binary.
   Validate it, and give the server only the access that its tools need.
 - **Ask a person before an effect** that cannot be undone. Set `read_only_hint` or
   `destructive_hint` on each tool, but do not rely on them: the client may ignore a hint.
+
+The server accepts the current protocol, `2026-07-28`, and the ones that start with `initialize`.
+`rmcp` chooses by the first message, and the tests cover both.
 
 For a server that other machines call, use the `transport-streamable-http-server` feature behind the
 login and the limits of the API. This page does not test that transport.
@@ -162,7 +166,8 @@ struct Client {
 }
 
 impl Client {
-    fn start() -> Self {
+    /// Starts the server, without the first message of the protocol.
+    fn spawn() -> Self {
         let mut server = Command::new(env!("CARGO_BIN_EXE_clock-mcp"))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -170,11 +175,16 @@ impl Client {
             .unwrap();
         let input = server.stdin.take().unwrap();
         let output = BufReader::new(server.stdout.take().unwrap());
-        let mut client = Self {
+        Self {
             server,
             input,
             output,
-        };
+        }
+    }
+
+    /// Starts the server as clients did before the protocol of 2026-07-28.
+    fn start() -> Self {
+        let mut client = Self::spawn();
         let info = json!({
             "protocolVersion": "2025-11-25",
             "capabilities": {},
@@ -209,6 +219,22 @@ impl Client {
         drop(self.input);
         assert!(self.server.wait().unwrap().success());
     }
+}
+
+#[test]
+fn accepts_the_current_protocol() {
+    let mut client = Client::spawn();
+    let params = json!({ "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": { "name": "test", "version": "0" },
+        "io.modelcontextprotocol/clientCapabilities": {},
+    } });
+    let result = client.request("server/discover", params.clone());
+    let versions = result["supportedVersions"].as_array().unwrap();
+    assert!(versions.contains(&json!("2026-07-28")), "{result}");
+    let result = client.request("tools/list", params);
+    assert_eq!(result["tools"][0]["name"], "current_time");
+    client.stop();
 }
 
 #[test]

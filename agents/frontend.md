@@ -2,7 +2,7 @@
 
 # Stack Blueprint: Frontend Guide
 
-> Rules for projects that use the Stack Blueprint `4.4.0` (2026-12-25).
+> Rules for projects that use the Stack Blueprint `4.4.1` (2026-12-26).
 > The project's own instructions and the user's requests come first. When they
 > conflict with this guide, follow them and say so.
 
@@ -47,7 +47,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - UI: Base UI through shadcn/ui before a custom component. Radix UI and React Aria are supported alternatives.
 - Styling: Tailwind CSS, with `cn()` for conditional classes. Animation: Motion, imported from `motion/react`.
 - Dates: date-fns, with `@date-fns/tz` for time zones.
-- Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.
+- Relational data: Prisma 7. Login: Better Auth. Both only in a server that is already TypeScript, or in a Worker. A new backend follows the Rust guide.
 - Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend for email. Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options.
 - Quality: Oxlint and Prettier in CI. ESLint with the same rules is approved without an exception. Husky and lint-staged are optional local feedback.
 - React Compiler: opt in gradually after compatibility checks.
@@ -55,7 +55,7 @@ works and suggest recording it as a decision, instead of migrating without being
 ## Never
 
 - Do not install the full catalog by default.
-- Do not place secrets in client-visible environment variables or generated reports.
+- Do not place secrets in the repository, a container image, a log, a generated report, or an environment variable that the client can read.
 - Do not install a third-party agent skill before you scan it and read its instructions and scripts; `stack/security.md` has the command. Install a fixed commit or tag.
 - Do not infer optional profiles from preference alone.
 - Do not publish production source maps by default; upload them privately and remove them from public artifacts when observability requires them.
@@ -66,45 +66,45 @@ works and suggest recording it as a decision, instead of migrating without being
 Install a row only when the project needs it. "Tested" is the version the blueprint
 was verified with, not necessarily the newest one.
 
-| Technology         | Range              | Tested  | When                                | Install                                                                        |
-| ------------------ | ------------------ | ------- | ----------------------------------- | ------------------------------------------------------------------------------ |
-| TypeScript         | `>=7.0.0 <8.0.0`   | 7.0.2   | Always                              | `typescript`                                                                   |
-| React              | `>=19.2.9 <20.0.0` | 19.3.1  | Always                              | `react react-dom`                                                              |
-| Vite               | `>=8.0.0 <9.0.0`   | 8.4.2   | Always                              | `vite`                                                                         |
-| Vitest             | `>=5.0.5 <6.0.0`   | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom` |
-| pnpm               | `>=12.0.0 <13.0.0` | 12.29.0 | Always                              |                                                                                |
-| Oxlint             | `>=1.99.0 <2.0.0`  | 1.99.0  | Always                              | `oxlint oxlint-tsgolint`                                                       |
-| Prettier           | any                | 3.10.2  | Always                              | `prettier`                                                                     |
-| TanStack Router    | `>=1.0.0 <2.0.0`   | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                       |
-| React Router       | `>=8.0.0 <9.0.0`   | 8.5.4   | Routing, or SSR                     | `react-router`                                                                 |
-| Playwright         | `>=1.61.0 <2.0.0`  | 1.66.0  | Deployed UI                         | `@playwright/test`                                                             |
-| axe for Playwright | any                | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                         |
-| TanStack Query     | `>=5.60.0 <6.0.0`  | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                         |
-| Zod                | `>=4.0.0 <5.0.0`   | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                      |
-| MSW                | `>=3.0.0 <4.0.0`   | 3.0.10  | Tests against APIs                  | `msw`                                                                          |
-| Zustand            | `>=5.0.0 <6.0.0`   | 5.1.0   | Shared client state                 | `zustand`                                                                      |
-| React Hook Form    | `>=7.55.0 <8.0.0`  | 7.93.0  | Forms                               | `react-hook-form`                                                              |
-| Base UI            | any                | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                               |
-| Tailwind CSS       | `>=4.0.0 <5.0.0`   | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                |
-| Motion             | `>=15.0.0 <16.0.0` | 15.0.2  | Animation                           | `motion`                                                                       |
-| date-fns           | `>=4.1.0 <5.0.0`   | 4.4.0   | Dates                               | `date-fns`                                                                     |
-| Lucide             | any                | 1.90.0  | Icons, default                      | `lucide-react`                                                                 |
-| react-intl         | `>=12.0.0 <13.0.0` | 12.2.3  | Translation                         | `react-intl`                                                                   |
-| Lexical            | any                | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                       |
-| Prisma             | `>=7.0.0 <8.0.0`   | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                        |
-| Better Auth        | `>=1.0.0 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                  |
-| Sentry             | `>=11.0.0 <12.0.0` | 11.27.0 | Production errors                   | `@sentry/react`                                                                |
-| Storybook          | `>=11.0.0 <12.0.0` | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                        |
-| Electron           | `>=45.0.0 <46.0.0` | 45.7.0  | Desktop app                         | `electron`                                                                     |
-| vite-plugin-pwa    | `>=2.0.0 <3.0.0`   | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                              |
+| Technology         | Range               | Tested  | When                                | Install                                                                        |
+| ------------------ | ------------------- | ------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| TypeScript         | `>=7.0.0 <8.0.0`    | 7.0.2   | Always                              | `typescript`                                                                   |
+| React              | `>=19.2.9 <20.0.0`  | 19.3.1  | Always                              | `react react-dom`                                                              |
+| Vite               | `>=8.3.7 <9.0.0`    | 8.4.2   | Always                              | `vite`                                                                         |
+| Vitest             | `>=5.0.5 <6.0.0`    | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom` |
+| pnpm               | `>=12.10.0 <13.0.0` | 12.29.0 | Always                              |                                                                                |
+| Oxlint             | `>=1.99.0 <2.0.0`   | 1.99.0  | Always                              | `oxlint oxlint-tsgolint`                                                       |
+| Prettier           | any                 | 3.10.2  | Always                              | `prettier`                                                                     |
+| TanStack Router    | `>=1.0.0 <2.0.0`    | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                       |
+| React Router       | `>=8.5.1 <9.0.0`    | 8.5.4   | Routing, or SSR                     | `react-router`                                                                 |
+| Playwright         | `>=1.61.0 <2.0.0`   | 1.66.0  | Deployed UI                         | `@playwright/test`                                                             |
+| axe for Playwright | any                 | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                         |
+| TanStack Query     | `>=5.60.0 <6.0.0`   | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                         |
+| Zod                | `>=4.6.6 <5.0.0`    | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                      |
+| MSW                | `>=3.0.0 <4.0.0`    | 3.0.10  | Tests against APIs                  | `msw`                                                                          |
+| Zustand            | `>=5.0.0 <6.0.0`    | 5.1.0   | Shared client state                 | `zustand`                                                                      |
+| React Hook Form    | `>=7.55.0 <8.0.0`   | 7.93.0  | Forms                               | `react-hook-form`                                                              |
+| Base UI            | any                 | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                               |
+| Tailwind CSS       | `>=4.0.0 <5.0.0`    | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                |
+| Motion             | `>=15.0.0 <16.0.0`  | 15.0.2  | Animation                           | `motion`                                                                       |
+| date-fns           | `>=4.1.0 <5.0.0`    | 4.4.0   | Dates                               | `date-fns`                                                                     |
+| Lucide             | any                 | 1.90.0  | Icons, default                      | `lucide-react`                                                                 |
+| react-intl         | `>=12.0.0 <13.0.0`  | 12.2.3  | Translation                         | `react-intl@^12.2.3`                                                           |
+| Lexical            | any                 | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                       |
+| Prisma             | `>=7.0.0 <8.0.0`    | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                        |
+| Better Auth        | `>=1.7.16 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                  |
+| Sentry             | `>=11.0.0 <12.0.0`  | 11.27.0 | Production errors                   | `@sentry/react`                                                                |
+| Storybook          | `>=11.0.0 <12.0.0`  | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                        |
+| Electron           | `>=45.0.0 <46.0.0`  | 45.7.0  | Desktop app                         | `electron`                                                                     |
+| vite-plugin-pwa    | `>=2.0.0 <3.0.0`    | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                              |
 
 Details and examples for each layer: https://github.com/barrosohub/stack-blueprint/tree/main/stack
 
 ## Profiles
 
 - The core profile applies to every consuming project and holds only language-neutral rules.
-- Every project resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies.
-- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
+- Every project that the blueprint supports resolves to at least one stack profile: `frontend` (TypeScript, React, Vite, Vitest) or `rust`. Every UI profile already extends `frontend`, and `rust-api` extends `rust`; select a stack profile directly only when no such profile applies. If a project uses neither stack, select no profile and follow its own instructions.
+- When a new project names no language, use React with TypeScript for a web UI, and Rust for a backend, worker, command-line tool, or MCP server. TypeScript also fits the thin layer on Cloudflare Workers that serves the site, forwards `/api`, or consumes a queue. Python fits work that depends on its ecosystem, such as machine learning, but the blueprint does not support it yet: say so. Keep the stack of an existing project, including Angular, Vue, or a server in another language, and do not propose a rewrite for preference alone.
 - Add a queue only when the work cannot finish inside the request. On Cloudflare use Queues for one short step and Workflows for several steps or a wait; with Postgres on a server that is always on, use apalis in Rust, or pg-boss in an existing TypeScript server. Do not add a broker without a real case, and keep a queue that the project already has. Write each job so that it can run twice, limit its attempts and its time, send an identifier instead of the data, and alert on jobs that failed for the last time.
 - Browser, networked, production, component-platform, Cloudflare Worker, Electron, Tauri, PWA, design-system, and Rust API profiles are capability-gated.
 - Create or enforce root DESIGN.md only when the product has explicit visual intent or source tokens.
@@ -113,7 +113,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 | Profile                 | Use it when                                                                                                                             |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `browser-app`           | The project renders an interactive user interface in a browser.                                                                         |
-| `cloudflare-worker-app` | The product deploys static assets or an edge BFF/runtime to Cloudflare Workers.                                                         |
+| `cloudflare-worker-app` | A React app deploys static assets or an edge BFF/runtime to Cloudflare Workers.                                                         |
 | `component-platform`    | The repository owns a reusable design system or a large shared component surface.                                                       |
 | `core`                  | Every consuming project.                                                                                                                |
 | `design-system`         | The product activates a root DESIGN.md visual identity and token source.                                                                |
@@ -127,7 +127,7 @@ Details and examples for each layer: https://github.com/barrosohub/stack-bluepri
 ## Check the project
 
 ```sh
-npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project <path>
+npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project <path>
 ```
 
 Add `--run` to also execute the project's typecheck, lint, unit test, and build

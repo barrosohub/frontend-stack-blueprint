@@ -1,6 +1,6 @@
 ---
 title: "Why Lexical over ProseMirror"
-updated: "2026-02-28"
+updated: "2026-12-26"
 tier: 3
 ---
 
@@ -20,7 +20,7 @@ Lexical as primary rich text editor. ProseMirror as fallback for advanced collab
 
 ## When ProseMirror Instead
 
-- Google Docs-level collaborative editing (OT/CRDT)
+- Collaborative editing that Lexical with [Yjs](https://lexical.dev/docs/collaboration/react) cannot cover
 - Complex custom document schemas
 - Existing Tiptap ecosystem integration needed
 - Very advanced editing features beyond Lexical's current scope
@@ -28,7 +28,7 @@ Lexical as primary rich text editor. ProseMirror as fallback for advanced collab
 ## Agent Behavior
 
 - New project → **Lexical first**
-- If collaborative editing is a hard requirement → suggest ProseMirror
+- If collaborative editing is a hard requirement → try Lexical with Yjs, then suggest ProseMirror
 - If unsure → ASK the developer
 
 ## Status

@@ -128,6 +128,7 @@ const versions = {
   minimums: new Map([
     ["React", "19.2.9"],
     ["React Router", "8.0.0"],
+    ["Rust", "1.94.0"],
   ]),
 };
 
@@ -136,6 +137,7 @@ for (const text of [
   "pnpm create vite@9.4.0 app",
   "React ≥19.2.9 and React Router ≥8",
   "React ≥19 or React >= 19.2",
+  "Rust ≥1.94",
   "| Vite | ≥8.0 | 8.4.2 | `vite` |",
   "| Other | 2.0.0 | `pnpm add other` |",
   'axum = "0.8.9"\nchannel = "1.101.0"\nother = "1.2.3"',
@@ -147,6 +149,7 @@ for (const text of [
   "pnpm add -D vite@8.4.1",
   "React ≥19.2.8",
   "React Router ≥7",
+  "Rust ≥1.85",
   "| Vite | ≥8.0 | 8.3.0 | `vite` |",
   'axum = "0.8.8"',
   'axum = { version = "0.8.8", features = ["ws"] }',

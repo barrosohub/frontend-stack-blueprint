@@ -1,7 +1,7 @@
 ---
 title: "Electron Target"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 target: "electron"
 ---
@@ -19,11 +19,11 @@ target: "electron"
 
 ## Stack Addition
 
-| Technology       | Version          | Install                                  |
-| ---------------- | ---------------- | ---------------------------------------- |
-| Electron         | ≥45.0 (`45.7.0`) | `pnpm add -D electron@^45.7.0`           |
-| Electron Forge   | ≥8.0 (`8.0.1`)   | `pnpm add -D @electron-forge/cli@^8.0.1` |
-| electron-updater | `6.8.11`         | `pnpm add electron-updater@^6.8.11`      |
+| Technology       | Version                                                             | Install                                  |
+| ---------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| Electron         | ≥45.0 (`45.7.0`)                                                    | `pnpm add -D electron@^45.7.0`           |
+| Electron Forge   | ≥8.0 (`8.0.1`)                                                      | `pnpm add -D @electron-forge/cli@^8.0.1` |
+| electron-updater | `6.8.11`, only with `electron-builder` ([why](#packaging--release)) | `pnpm add electron-updater@^6.8.11`      |
 
 ## Project Structure
 
@@ -105,7 +105,11 @@ for the chosen Electron release matrix.
 
 - Electron Forge 8 handles platform packaging (`electron-forge release` replaces `publish` in Forge 8).
 - Use `electron-updater` only with signed artifacts and a documented rollback
-  strategy.
+  strategy. **It does not work with the makers of Electron Forge:** it reads files that
+  only `electron-builder` publishes
+  ([electron-builder](https://www.electron.build/docs/features/electron-forge)). With Forge, use the updater of
+  Electron, in one of [these ways](https://www.electronforge.io/advanced/auto-update). The blueprint
+  has not chosen a new default yet: see [Under Evaluation](../backlog/under-evaluation.md).
 - Sign and notarize production builds where the platform supports it.
 - Test install, update, rollback, deep links, protocol handlers, and uninstall on
   every supported OS.

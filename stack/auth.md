@@ -1,22 +1,29 @@
 ---
-title: "Authentication (optional)"
-version: "3.3.0"
-updated: "2026-12-24"
+title: "Authentication in TypeScript (optional)"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
-# Authentication (optional)
+# Authentication in TypeScript (optional)
 
-## Better Auth ≥1
+> This page is for a TypeScript server or Worker. A new backend starts in Rust
+> ([ADR-044](../docs/adr/0018-choose-a-stack.md)), and its login is [in the Rust page](rust.md#login).
+
+## Better Auth ≥1.7.16
 
 | Attribute   | Value                                                            |
 | ----------- | ---------------------------------------------------------------- |
 | Role        | Authentication and session management when a project needs login |
-| Min Version | ≥1.0                                                             |
+| Min Version | ≥1.7.16                                                          |
 | Current     | `1.7.30`                                                         |
 | Status      | ⭐ Recommended optional                                          |
 | Install     | `pnpm add better-auth`                                           |
 | Tooling     | `pnpm dlx auth@1.7.30 <command>`                                 |
+
+Earlier releases have a critical flaw
+([GHSA-965c-763c-88jm](https://github.com/advisories/GHSA-965c-763c-88jm)) and a high one
+([GHSA-q747-mqgr-4gh7](https://github.com/advisories/GHSA-q747-mqgr-4gh7)).
 
 ### When to Use
 
@@ -43,7 +50,7 @@ tier: 1
 
 ### Rules
 
-- If the project needs authentication, Better Auth is the default recommendation
+- If a TypeScript server needs authentication, Better Auth is the default recommendation
 - Keep auth business logic in hooks and auth-specific utilities, never inline in components
 - Keep the client instance in a dedicated shared/auth lib, then consume it from feature hooks/components
 - Keep auth provider configuration, plugins, and secrets outside presentation components

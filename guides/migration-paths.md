@@ -1,7 +1,7 @@
 ---
 title: "Migration Paths"
-version: "4.4.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -9,15 +9,35 @@ tier: 2
 
 > How to migrate from common legacy setups to the Stack Blueprint.
 
-## Blueprint 4.4 → 4.5
+## Blueprint 4.4.0 → 4.4.1
 
-Configurations for 4.0 to 4.4 stay valid, and the checker asks for nothing new.
+Configurations for 4.0 to 4.4.0 stay valid. **The checker now fails projects on versions with a known
+security flaw.** Update them; do not add a waiver:
+
+| Package                              | First version that passes | Fixes                                                                         |
+| ------------------------------------ | ------------------------- | ----------------------------------------------------------------------------- |
+| `vite`                               | `8.3.7`                   | Remote code execution through a development server that the network can reach |
+| `zod`                                | `4.6.6`                   | Memory exhaustion while it validates a very large collection                  |
+| `@tauri-apps/api`, `@tauri-apps/cli` | `2.11.1`                  | A remote page that can call local commands; update the `tauri` crate too      |
+| `wrangler`                           | `4.59.1`                  | Command injection in `wrangler pages deploy`                                  |
+| `@cloudflare/vite-plugin`            | `1.6.0`                   | Secrets served by the development server (a warning)                          |
+
+Vite 8.1.7 and 8.2.5 also have the fix, but the checker accepts only 8.3.7 or later.
+
+The checker does not read these, so check them yourself: `better-auth` ≥1.7.16, `react-router` ≥8.5.1,
+`pnpm` ≥12.10.0, `pdfjs-dist` ≥6.2.108, and `prosemirror-view` ≥1.42.3.
 
 1. **TLS in Rust:** change `tls-rustls` to `tls-rustls-aws-lc-rs` in sqlx, and `tokio-comp` to `tokio` in
    apalis-postgres. For openidconnect, follow [Login](../stack/rust.md#login). Then
    `cargo tree --invert ring` must find nothing, even if `Cargo.lock` still lists it, and you can copy the `ring` ban of the template's
    `deny.toml`. The reason is the
    [post-quantum key exchange](../stack/security.md#post-quantum-key-exchange).
+2. **Rust templates:** new projects follow steps and `diff` blocks that CI applies as written. An existing project
+   has nothing to change. If yours copied the job worker, check that the `Dockerfile` also copies the
+   `worker` binary.
+3. **Lint before a commit:** add `--no-error-on-unmatched-pattern` to `oxlint --fix` in lint-staged. Without
+   it, a commit with only ignored files fails.
+4. **Checker command:** npm 12 needs `--allow-git=root`, as the [guide](agent-consumption.md) shows.
 
 ## Blueprint 4.3 → 4.4
 
@@ -73,7 +93,7 @@ Configurations for 4.0 stay valid.
 2. **Permanent choices:** move waivers that you keep renewing on purpose to `decisions`.
 3. **Placeholder scripts:** replace required scripts such as `echo ok` with real ones.
 4. **CI:** you can drop the clone and run
-   `npx --yes github:barrosohub/stack-blueprint#v4.4.0 check --project .`.
+   `npx --yes --allow-git=root github:barrosohub/stack-blueprint#v4.4.1 check --project .`.
 5. **Lint, optional:** add `stack-blueprint/eslint` from the
    [ESLint template](../templates/eslint.config.md).
 
@@ -182,13 +202,19 @@ Land runtime/config prerequisites first, then tools, then optional capability ch
 ## From Create React App (CRA) → Vite
 
 1. Remove `react-scripts`: `pnpm remove react-scripts`
-2. Install Vite: `pnpm add -D vite @vitejs/plugin-react`
+2. Install Vite: `pnpm add -D vite@^8.4.2 @vitejs/plugin-react`
 3. Create `vite.config.ts` (see [templates/vite.config.md](../templates/vite.config.md))
 4. Move `public/index.html` → `index.html` (root)
 5. Add `<script type="module" src="/src/main.tsx"></script>` to `index.html`
 6. Update `package.json` scripts:
    ```json
-   { "dev": "vite", "build": "vite build", "preview": "vite preview" }
+   {
+     "dev": "vite",
+     "typecheck": "tsc -b",
+     "lint": "oxlint --deny-warnings",
+     "build": "vite build",
+     "preview": "vite preview"
+   }
    ```
 7. Remove CRA-specific env vars (`REACT_APP_` → `VITE_`)
 
@@ -225,7 +251,7 @@ Land runtime/config prerequisites first, then tools, then optional capability ch
 3. Create `vitest.config.ts` (see [templates/vitest.config.md](../templates/vitest.config.md))
 4. Update test files: replace `jest.fn()` → `vi.fn()`, `jest.mock()` → `vi.mock()`
 5. Most `expect` matchers work identically
-6. Update `package.json`: `"test": "vitest"`
+6. Update `package.json`: `"test:unit": "vitest run"`
 
 ## From Redux → Zustand + TanStack Query
 
@@ -254,6 +280,19 @@ Land runtime/config prerequisites first, then tools, then optional capability ch
    - `moment().add(7, 'days')` → `addDays(new Date(), 7)`
 3. For timezones: `pnpm add @date-fns/tz` and use `TZDate`
 4. Remove Moment: `pnpm remove moment`
+
+## From chrono → jiff (Rust)
+
+1. Install: `cargo add jiff@1 --features serde`
+2. Replace the types:
+   - `DateTime<Utc>` → `Timestamp`
+   - `DateTime<Tz>` → `Zoned`
+   - `NaiveDate` and `NaiveDateTime` → `civil::Date` and `civil::DateTime`
+   - `Utc::now()` → `Timestamp::now()`
+3. In sqlx, turn off the `chrono` feature and use the types of `jiff-sqlx`
+4. Remove chrono with `cargo remove chrono`, and check what still brings it with `cargo tree --invert chrono`
+
+A library that has chrono in its public types needs a waiver, with an owner and a date.
 
 ## From Formik → React Hook Form + Zod
 

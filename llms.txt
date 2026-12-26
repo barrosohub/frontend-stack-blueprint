@@ -1,7 +1,7 @@
 # Stack Blueprint
 
-> Technology decisions, rules, and checks for coding agents. Version 4.4.0
-> (2026-12-25). It covers frontends in React, and backends and tools in Rust. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
+> Technology decisions, rules, and checks for coding agents. Version 4.4.1
+> (2026-12-26). It covers frontends in React, and backends and tools in Rust. Generated from stack.yaml, agent-contract.json, and profiles/. Do not edit; run pnpm generate:agents.
 
 Using the blueprint in a project? Read only the guide for its stack first, then open the
 page for the layer you are changing.
@@ -16,31 +16,39 @@ page for the layer you are changing.
 
 ## Stack
 
-- [Stack Blueprint — Complete Manifesto](stack/STACK.md)
+### React and TypeScript
+
+- [Frontend Stack: Complete Reference](stack/STACK.md)
 - [Advanced Capabilities (optional)](stack/advanced-capabilities.md)
 - [API & Network Boundaries](stack/api-boundaries.md)
-- [Architecture Principles](stack/architecture.md)
-- [Authentication (optional)](stack/auth.md)
-- [Build & Test](stack/build-and-test.md)
+- [Frontend Architecture Principles](stack/architecture.md)
+- [Authentication in TypeScript (optional)](stack/auth.md)
+- [Frontend Build & Test](stack/build-and-test.md)
 - [Content & Editing](stack/content.md)
-- [Core — TypeScript, React, Routing](stack/core.md)
-- [Data Access (optional)](stack/data-access.md)
+- [Frontend Core: TypeScript, React, Routing](stack/core.md)
+- [Data Access in TypeScript (optional)](stack/data-access.md)
 - [Dates & Time](stack/dates.md)
 - [DESIGN.md Design Contract](stack/design-system.md)
-- [Email (optional)](stack/email.md)
 - [Forms & Validation](stack/forms.md)
 - [Internationalization](stack/i18n.md)
 - [Icons](stack/icons.md)
+- [State & Data](stack/state-and-data.md)
+- [Styling & Animation](stack/styling.md)
+- [JavaScript and TypeScript Tooling](stack/tooling.md)
+- [UI Components](stack/ui.md)
+
+### Rust
+
+- [Backend and Tools in Rust](stack/rust.md)
+
+### Every stack
+
+- [Email (optional)](stack/email.md)
 - [Managed Services (optional)](stack/managed-services.md)
 - [Queues and Background Jobs (optional)](stack/messaging.md)
 - [Observability](stack/observability.md)
 - [Production Reliability](stack/reliability.md)
-- [Rust](stack/rust.md)
-- [Frontend Security & Supply Chain](stack/security.md)
-- [State & Data](stack/state-and-data.md)
-- [Styling & Animation](stack/styling.md)
-- [Tooling](stack/tooling.md)
-- [UI Components](stack/ui.md)
+- [Security & Supply Chain](stack/security.md)
 
 ## Deployment targets
 
@@ -60,41 +68,49 @@ page for the layer you are changing.
 - [Agent-Native Consumption](guides/agent-consumption.md)
 - [Choose by Cost](guides/cost.md)
 - [Migration Paths](guides/migration-paths.md)
-- [New Project Setup](guides/new-project-setup.md)
+- [New Frontend Project](guides/new-project-setup.md)
 - [Package Versions](guides/package-versions.md)
-- [Project Structure](guides/project-structure.md)
+- [Frontend Project Structure](guides/project-structure.md)
 - [Security Review](guides/security-review.md)
 
 ## Templates
+
+### React and TypeScript
 
 - [Replace With Product Design System](templates/DESIGN.example.md)
 - [Template: Typed Fetch Boundary](templates/api-client.md)
 - [Template: Cloudflare Queues and Workflows](templates/cloudflare-queues.md)
 - [Template: cn() Utility](templates/cn-utility.md)
-- [Template: Dependabot Configuration](templates/dependabot.yml.md)
 - [Template: Typed Environment Contract](templates/env-contract.md)
 - [Template: ESLint Flat Config](templates/eslint.config.md)
-- [Template: GitHub Actions Production CI](templates/github-actions-ci.md)
+- [Template: Frontend CI with GitHub Actions](templates/github-actions-ci.md)
 - [Template: Husky + lint-staged Setup](templates/husky-setup.md)
 - [Template: Loading Skeleton](templates/loading-skeleton.md)
 - [Template: Oxlint Configuration](templates/oxlint.config.md)
-- [Template: Performance Budgets](templates/performance-budgets.md)
 - [Template: Playwright Configuration](templates/playwright.config.md)
 - [Template: Background Jobs in TypeScript](templates/postgres-jobs.md)
-- [Template: Project Structure](templates/project-structure.md)
-- [Template: React and Rust in One Repository](templates/react-rust.md)
-- [Template: Rust API](templates/rust-api.md)
-- [Template: Background Jobs in Rust](templates/rust-jobs.md)
-- [Template: MCP Server in Rust](templates/rust-mcp.md)
-- [Template: Rust with Postgres](templates/rust-postgres.md)
-- [Template: Security Review of Pull Requests](templates/security-review-ci.md)
+- [Template: Frontend Project Structure](templates/project-structure.md)
 - [Template: Tailwind CSS v4](templates/tailwind.config.md)
-- [Template: Threat Model](templates/threat-model.md)
 - [Template: TypeScript 7 project references](templates/tsconfig.json.md)
 - [Template: Vite 8 configuration](templates/vite.config.md)
 - [Template: vitest.config.ts](templates/vitest.config.md)
 - [Template: Cloudflare Workers Static Assets (wrangler.jsonc)](templates/wrangler.jsonc.md)
 - [Template: React Hook Form + Zod Example](templates/zod-form-example.md)
+
+### Rust
+
+- [Template: Rust API](templates/rust-api.md)
+- [Template: Background Jobs in Rust](templates/rust-jobs.md)
+- [Template: MCP Server in Rust](templates/rust-mcp.md)
+- [Template: Rust with Postgres](templates/rust-postgres.md)
+
+### Every stack
+
+- [Template: Dependabot Configuration](templates/dependabot.yml.md)
+- [Template: Performance Budgets](templates/performance-budgets.md)
+- [Template: React and Rust in One Repository](templates/react-rust.md)
+- [Template: Security Review of Pull Requests](templates/security-review-ci.md)
+- [Template: Threat Model](templates/threat-model.md)
 
 ## Optional
 

@@ -1,7 +1,7 @@
 ---
 title: "Template: Performance Budgets"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -10,6 +10,10 @@ tier: 2
 Copy this policy into each production project's documentation and replace every
 `TBD` before launch. Budgets are route- and device-aware; one global Lighthouse
 score is not sufficient.
+
+- **Web interface:** complete [Field Experience SLOs](#field-experience-slos) and
+  [Route Budgets](#route-budgets).
+- **API or another service:** complete only [Service Budgets](#service-budgets).
 
 ## Field Experience SLOs
 
@@ -35,7 +39,26 @@ New projects establish budgets during the first representative production build.
 Existing projects start from measured production values and require no regression
 until an intentional, reviewed budget change is approved.
 
+## Service Budgets
+
+Measure in production, or in a load test on the same instance type. An average hides the slow requests, so use
+percentiles.
+
+| Route or operation | p95 latency | p99 latency | Error rate | Data source |
+| ------------------ | ----------: | ----------: | ---------: | ----------- |
+| Primary read       |      TBD ms |      TBD ms |      TBD % | TBD         |
+| Primary write      |      TBD ms |      TBD ms |      TBD % | TBD         |
+
+| Resource                             | Budget | Why it matters                                  |
+| ------------------------------------ | -----: | ----------------------------------------------- |
+| Memory of one instance               |    TBD | Above the limit, the host stops the process     |
+| Time from start to the first request |    TBD | A visitor waits for it when the service slept   |
+| Size of the image                    |    TBD | A larger image starts later and costs more disk |
+| Database connections, all instances  |    TBD | The sum must stay below the limit of the server |
+
 ## CI Policy
+
+For a web interface:
 
 - Build in production mode and serve the generated artifact.
 - Run laboratory checks multiple times under a documented mobile profile.

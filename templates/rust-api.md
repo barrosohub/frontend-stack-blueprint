@@ -1,7 +1,7 @@
 ---
 title: "Template: Rust API"
-version: "4.5.0"
-updated: "2026-12-25"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
@@ -21,7 +21,9 @@ To use it:
 5. Replace `src/clock.rs` with your first feature.
 
 Need a React app too? Continue with [React and Rust in one repository](react-rust.md).
-Need a database? Add [Rust with Postgres](rust-postgres.md) after this works.
+Need a database? Add [Rust with Postgres](rust-postgres.md) after this works. For updates of the
+crates, the toolchain, and the image, copy the Rust entries of the
+[Dependabot template](dependabot.yml.md).
 
 ## Project
 
@@ -138,7 +140,7 @@ deny:
 
 # Run after you change a route or a schema, and commit the result.
 openapi:
-    UPDATE_OPENAPI=1 cargo test --test openapi --locked
+    UPDATE_OPENAPI=1 cargo test --test openapi
 ```
 
 ### `.gitignore`
@@ -185,7 +187,7 @@ async fn main() -> anyhow::Result<()> {
 
     let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port)).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
-    let (router, _) = api::app();
+    let router = api::app();
     axum::serve(listener, router)
         .with_graceful_shutdown(shutdown)
         .await?;
@@ -206,34 +208,39 @@ use std::time::Duration;
 
 use axum::{Router, http::StatusCode, routing::get};
 use tower_http::{timeout::TimeoutLayer, trace::TraceLayer};
-use utoipa::OpenApi;
+use utoipa::{OpenApi as _, openapi::OpenApi};
 use utoipa_axum::router::OpenApiRouter;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Takes the title and the version from `Cargo.toml`.
-#[derive(OpenApi)]
+#[derive(utoipa::OpenApi)]
 struct Document;
 
-/// Builds the router and the OpenAPI document that describes it.
+fn routes() -> OpenApiRouter {
+    OpenApiRouter::with_openapi(Document::openapi()).nest("/api", clock::router())
+}
+
+/// Describes the routes, without starting anything.
 ///
 /// ```
-/// let (_router, openapi) = api::app();
-/// assert!(openapi.paths.paths.contains_key("/api/clock/{area}/{city}"));
+/// assert!(api::openapi().paths.paths.contains_key("/api/clock/{area}/{city}"));
 /// ```
-pub fn app() -> (Router, utoipa::openapi::OpenApi) {
-    let (router, openapi) = OpenApiRouter::with_openapi(Document::openapi())
-        .nest("/api", clock::router())
-        .split_for_parts();
-    let router = router
+pub fn openapi() -> OpenApi {
+    routes().into_openapi()
+}
+
+/// Builds the router that `main` serves and that tests call.
+pub fn app() -> Router {
+    let (router, _) = routes().split_for_parts();
+    router
         .route("/health", get(|| async { "ok" }))
         // axum already limits request bodies to 2 MB.
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             REQUEST_TIMEOUT,
         ))
-        .layer(TraceLayer::new_for_http());
-    (router, openapi)
+        .layer(TraceLayer::new_for_http())
 }
 ````
 
@@ -388,7 +395,7 @@ use tower::ServiceExt;
 
 async fn get(path: &str) -> (StatusCode, Vec<u8>) {
     let request = Request::get(path).body(Body::empty()).unwrap();
-    let response = api::app().0.oneshot(request).await.unwrap();
+    let response = api::app().oneshot(request).await.unwrap();
     let status = response.status();
     let body = response.into_body().collect().await.unwrap().to_bytes();
     (status, body.to_vec())
@@ -427,7 +434,7 @@ const PATH: &str = "openapi.json";
 
 #[test]
 fn committed_document_is_current() {
-    let current = api::app().1.to_pretty_json().unwrap() + "\n";
+    let current = api::openapi().to_pretty_json().unwrap() + "\n";
     if env::var_os("UPDATE_OPENAPI").is_some() {
         fs::write(PATH, &current).unwrap();
     }
@@ -541,7 +548,8 @@ Read [Cloudflare Containers](../targets/cloudflare-containers.md) first: it has 
 the cost, and the beta status of the scheduling policy used here. Skip these two files
 when the API runs on your own server.
 
-Deploy with `npx wrangler@4.173.1 deploy`. It needs Docker and the Workers Paid plan.
+Deploy with `npx wrangler@4.173.1 deploy`. It needs Docker, Node.js 22.19 or
+later, and the Workers Paid plan.
 
 ### `wrangler.jsonc`
 

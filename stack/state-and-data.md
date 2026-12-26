@@ -1,7 +1,7 @@
 ---
 title: "State & Data"
-version: "3.3.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 ---
 
@@ -96,7 +96,13 @@ function ThemeToggle(): React.JSX.Element {
 ### Pattern
 
 ```typescript
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  type UseMutationResult,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 
 // Custom hook wrapping a query
 export function useUsers(): UseQueryResult<User[]> {

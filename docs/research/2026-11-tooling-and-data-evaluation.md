@@ -7,6 +7,9 @@ tier: 3
 
 # Tooling and Data Evaluation Protocol
 
+> **Updated by [ADR-042](../adr/0016-oxlint-default-linter.md):** Oxlint is the default linter since 4.4.0. The text below is
+> the original protocol.
+
 ## Decision and scope
 
 The candidates below are **under evaluation**, not approved dependencies or

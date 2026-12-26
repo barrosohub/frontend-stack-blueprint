@@ -1,7 +1,7 @@
 ---
 title: "Tauri Target"
-version: "3.0.0"
-updated: "2026-12-06"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 target: "tauri"
 ---
@@ -20,11 +20,11 @@ target: "tauri"
 
 ## Stack Addition
 
-| Technology    | Version          | Notes                              |
-| ------------- | ---------------- | ---------------------------------- |
-| Tauri         | ≥2.10 (`2.13.0`) | Core framework (`@tauri-apps/cli`) |
-| Rust          | stable           | Required for Tauri backend (cargo) |
-| Tauri plugins | as needed        | File system, shell, dialog, etc.   |
+| Technology    | Version                                | Notes                                                        |
+| ------------- | -------------------------------------- | ------------------------------------------------------------ |
+| Tauri         | ≥2.11.1 (`2.13.0`)                     | Core framework (`@tauri-apps/cli`)                           |
+| Rust          | exact version in `rust-toolchain.toml` | Required for the Tauri backend; see [Rust](../stack/rust.md) |
+| Tauri plugins | as needed                              | File system, shell, dialog, etc.                             |
 
 ## Prerequisites
 
@@ -32,7 +32,8 @@ target: "tauri"
 - Platform-specific build tools:
   - **macOS:** Xcode Command Line Tools
   - **Windows:** Visual Studio Build Tools + WebView2
-  - **Linux:** `webkit2gtk` + `libappindicator`
+  - **Linux:** `webkit2gtk-4.1` and the other packages in the
+    [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ## Project Structure
 
@@ -57,6 +58,9 @@ src-tauri/               # Tauri/Rust backend
   project. Stack core applies fully.
 - **Tauri commands:** Backend logic in Rust, invoked from frontend via
   `invoke('command_name', { args })`
+- **Rust code:** `src-tauri/` follows [the Rust rules](../agents/rust.md): the same `[lints]`, `clippy.toml`,
+  `deny.toml`, and checks as the [API template](../templates/rust-api.md#project). The `tauri-app` profile
+  does not check them, so add them to CI yourself
 - **Security model:** Restrictive by default — explicitly allowlist APIs
   in `src-tauri/capabilities/` and `tauri.conf.json`
 - **Plugin ecosystem:** Plugins for file system, shell, clipboard,

@@ -1,13 +1,15 @@
 ---
-title: "Project Structure"
-version: "3.0.0"
-updated: "2026-12-06"
+title: "Frontend Project Structure"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 ---
 
-# Project Structure
+# Frontend Project Structure
 
-> Feature-based structure reference. This is the ONLY accepted pattern.
+> Feature-based structure reference. This is the ONLY accepted pattern for a React app. A Rust project follows
+> [its own layout](../stack/rust.md#structure), and both together follow the
+> [combined template](../templates/react-rust.md).
 
 ## Full Structure
 
@@ -68,7 +70,7 @@ my-project/
 │   │   │   ├── useMediaQuery.ts
 │   │   │   └── useDebounce.ts
 │   │   ├── utils/
-│   │   │   └── cn.ts               # ⭐ cn() utility (required)
+│   │   │   └── cn.ts               # ⭐ cn() utility (with Tailwind)
 │   │   └── types/
 │   │       └── common.ts
 │   │
@@ -94,12 +96,17 @@ my-project/
 ├── .env.example                     # Safe names/examples, never secrets
 ├── .nvmrc                           # Maintained Node release used by CI
 ├── playwright.config.ts
-├── tsconfig.json
+├── tsconfig.json              # Only references to the next two
+├── tsconfig.app.json
+├── tsconfig.node.json
 ├── vite.config.ts
 ├── vitest.config.ts
 ├── oxlint.config.ts
 ├── .prettierrc
 ├── package.json
+├── pnpm-lock.yaml
+├── blueprint.config.json      # Profiles that this project follows
+├── wrangler.jsonc             # Only on Cloudflare Workers
 └── README.md
 ```
 

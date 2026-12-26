@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Workers Static Assets Target"
-version: "3.4.0"
-updated: "2026-12-11"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 2
 target: "cloudflare-workers-static-assets"
 ---
@@ -24,8 +24,10 @@ target: "cloudflare-workers-static-assets"
 | Wrangler                  | Required deployment CLI (`4.173.1`) | Build, preview, deploy, and manage bindings                          |
 | `@cloudflare/vite-plugin` | Optional GA (`^1.72.0`, `1.x` line) | Run Vite 8 + Worker runtime, bindings, and local OTel traces unified |
 
-> Note: `@cloudflare/vite-plugin@v2` and the new `cf` CLI remain Beta/early as
-> of `2026-12-06` and are tracked in `backlog/under-evaluation.md`.
+> Note: version 2 of the plugin and the `cf` CLI are GA since `2026-12-08`, and npm
+> `latest` is 2.x. The blueprint stays on Wrangler 4 with plugin 1.x while it
+> [evaluates the move](../backlog/under-evaluation.md), and Wrangler cannot deploy what plugin 2 builds.
+> Always write the version: `@cloudflare/vite-plugin@^1.72.0`.
 
 ## Baseline Configuration
 
@@ -40,6 +42,8 @@ Create `wrangler.jsonc` from [templates/wrangler.jsonc.md](../templates/wrangler
     "directory": "./dist",
     "not_found_handling": "single-page-application",
   },
+  // `wrangler preview` requires this block.
+  "previews": {},
 }
 ```
 
@@ -53,6 +57,8 @@ and configure it in `vite.config.ts`.
 - **Worker Previews & Version URLs:** Use `pnpm exec wrangler preview` for
   branch-isolated environments (separate URL, config, bindings, and telemetry)
   or Version URLs for immutable pre-release smoke tests and fast rollback.
+  A Version URL uses the **production** bindings, and Cloudflare deletes old
+  versions [after 30 days](https://developers.cloudflare.com/changelog/post/2026-11-19-workers-pages-version-retention/).
 - **Private Preview Protection:** Gate staging or private preview URLs behind
   **Cloudflare Access** before sharing sensitive pre-release builds.
 - **Protected Quick Tunnels:** For ephemeral local dev sharing without configuring
@@ -71,7 +77,8 @@ and configure it in `vite.config.ts`.
   never implicit defaults; see [Cloudflare Platform Capabilities](cloudflare-platform-capabilities.md)
 - Keep environment-specific names, routes, and bindings out of shared baseline config
 - Enable [`profiles/cloudflare-worker-app.json`](../profiles/cloudflare-worker-app.json)
-  in `blueprint.config.json` when deploying to Cloudflare Workers
+  in `blueprint.config.json` when a **React app** deploys to Cloudflare Workers.
+  The profile requires React and Vite, so a backend uses `rust-api` or `rust`
 
 ## Migration from Pages
 

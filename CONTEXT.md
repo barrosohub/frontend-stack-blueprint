@@ -2,7 +2,7 @@
 
 ## Current State
 
-Stack Blueprint 4.0 (formerly Frontend Stack Blueprint) is a
+Stack Blueprint 4.x (formerly Frontend Stack Blueprint) is a
 documentation-and-contract repository, not an application starter. It covers
 frontends in React, and backends, tools, and libraries in Rust. `stack.yaml` and
 `agent-contract.json` are canonical machine surfaces; the generated agent files must remain
@@ -11,13 +11,13 @@ synchronized.
 ## Active Decisions
 
 - Profiles (ADR-032): `core` is language-neutral; a **stack profile** holds the
-  technology baseline of one stack (`frontend` or `rust`) and every project must resolve
+  technology baseline of one stack (`frontend` or `rust`) and every supported project must resolve
   to at least one; the remaining profiles are capability-gated.
 - Node.js 26 LTS is the new-project default; Node.js 24 LTS and Node.js 22.22+
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
-  and Oxlint form the baseline toolchain. ESLint 10 is the approved alternative (ADR-042).
-- Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
+  and Oxlint form the baseline toolchain of the frontend. ESLint 10 is the approved alternative (ADR-042).
+- Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guides, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
 - Cost (ADR-043): **lowest total cost, starting at zero** is a required criterion for new
   recommendations, and never fails an existing project. See `guides/cost.md`.
 - Stack choice (ADR-044): React for the web, Rust first for the backend, and Python when the
@@ -39,8 +39,8 @@ synchronized.
   React Aria are supported explicit alternatives.
 - Zustand remains the client-state default. TanStack Store v1 will trigger a
   review rather than an automatic replacement.
-- Prisma 7 (`prisma@^7.10.1`) remains the optional ORM default until Prisma 8 or
-  Drizzle 1.0 reach GA.
+- Prisma 7 (`prisma@^7.10.1`) remains the optional ORM default in TypeScript servers until the
+  evaluation of Prisma 8, which is already GA, or of Drizzle 1.0 says otherwise. Rust uses sqlx.
 - Workers Static Assets (`@cloudflare/vite-plugin@^1.72.0` when a Worker runtime
   applies) is the mandatory #1 deployment target for every web frontend (Cloudflare-First Deployment Policy, ADR-031); Hyperdrive,
   Turnstile, Images, Stream, AI Gateway, Web Analytics, and Workers-only
@@ -53,7 +53,7 @@ synchronized.
 - Keep human documentation, schemas, profiles, fixtures, generated agent files,
   and version markers synchronized.
 - Do not expose production source maps publicly.
-- Do not add backend, observability, UI, or managed-service capabilities unless
+- Do not add a capability, such as a database, a queue, monitoring, or a managed service, unless
   project evidence activates them.
 - Historical changelog entries retain the versions and language of their release.
 
@@ -64,6 +64,6 @@ generated agent files, fixtures, conformance scenarios, evals, versions,
 terminology, banned lists, frontmatter, stale references, required files, and
 internal links.
 
-Run `pnpm test:templates` after changing a template or a documented version. It
-needs network access: it installs a throwaway project built from the templates and
-runs its typecheck, lint, unit tests, and build.
+After you change a template or a documented version, also run the test of its group. The table in
+[`AGENTS.md`](AGENTS.md#sources-of-truth) names it. Each one needs the network, and builds a throwaway
+project from the templates.

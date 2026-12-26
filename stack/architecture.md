@@ -1,16 +1,16 @@
 ---
-title: "Architecture Principles"
-version: "1.9.0"
-updated: "2026-11-10"
+title: "Frontend Architecture Principles"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 scope: "mandatory"
 ---
 
-# Architecture Principles
+# Frontend Architecture Principles
 
 > These principles are **rules**, not suggestions. Every agent that
-> generates code from this blueprint MUST apply them. Code that violates
-> these principles is **wrong**.
+> generates frontend code from this blueprint MUST apply them. Code that violates
+> these principles is **wrong**. A Rust project follows [its own guide](../agents/rust.md).
 
 ## 1. Modular by Feature
 

@@ -1,37 +1,43 @@
 ---
-title: "Frontend Security & Supply Chain"
-version: "4.5.0"
-updated: "2026-12-25"
+title: "Security & Supply Chain"
+version: "4.4.1"
+updated: "2026-12-26"
 tier: 1
 scope: "mandatory"
 ---
 
-# Frontend Security & Supply Chain
+# Security & Supply Chain
 
-> Browser code is public code. Treat every client-delivered value as observable
+> For the web interface and for the backend. Browser code is public code. Treat every client-delivered value as observable
 > and every external response as untrusted.
 
 ## Environment Contract
 
-- Validate public configuration once in `src/config/env.ts` and export a typed object.
+- In the web interface, validate public configuration once in `src/config/env.ts` and export a typed object.
 - Fail at startup/build when required configuration is absent or malformed.
 - In Vite, every `VITE_*` value can be exposed in the client bundle. It MUST NOT
   contain secrets, private keys, service-role tokens, or privileged credentials.
-- Keep server/edge configuration in a separate server-only module and validate it there.
+- Keep server/edge configuration in a separate server-only module and validate it there. In Rust, that is
+  `src/config.rs` in the [API template](../templates/rust-api.md).
+- Keep server secrets in the secret store of the host: `wrangler secret put` on Cloudflare, or the
+  environment of the service on your own server. Never put them in the image or in the repository.
 - Never read ad hoc environment variables throughout features.
 - Maintain `.env.example` with names and safe example values only.
 
-Use [templates/env-contract.md](../templates/env-contract.md) as the baseline.
+Use [templates/env-contract.md](../templates/env-contract.md) as the baseline for `VITE_*` values.
 
 ## Dependency and Build Integrity
 
 Every maintained production repository MUST:
 
 1. Commit exactly one package-manager lockfile.
-2. Install with `pnpm install --frozen-lockfile` in CI.
+2. Install from the lockfile in CI: `pnpm install --frozen-lockfile`, or `--locked` in each cargo command.
 3. Enable the dependency graph, Dependabot alerts and scheduled version updates.
-4. Run Dependency Review on pull requests that change dependencies.
-5. Enable CodeQL. On a private repository without GitHub Code Security, run
+4. Check the dependencies in pull requests. In Rust, run `cargo deny check`. In npm, run Dependency Review,
+   which needs a public repository or
+   [GitHub Code Security](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-dependency-review),
+   or `pnpm audit` when you have neither.
+5. Enable CodeQL, which also covers Rust. On a private repository without GitHub Code Security, run
    [Semgrep](#code-scanning-without-codeql) instead.
 6. Run [Betterleaks](https://github.com/betterleaks/betterleaks) in CI on the code and the whole history, and
    enable GitHub secret scanning and push protection where the plan supports them.
@@ -48,7 +54,8 @@ Do not auto-merge major upgrades or security-sensitive runtime packages without 
 
 ### Secrets in the Repository
 
-The [CI template](../templates/github-actions-ci.md) has the Betterleaks job. Betterleaks is the
+The CI templates for [frontend](../templates/github-actions-ci.md), [Rust](../templates/rust-api.md#ci), and
+[both](../templates/react-rust.md) have the Betterleaks job. Betterleaks is the
 successor of Gitleaks, by the same author. A project that already runs Gitleaks can keep it.
 
 To check before a push, run the same image in the project:
