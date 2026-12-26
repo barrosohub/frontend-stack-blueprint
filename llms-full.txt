@@ -50,7 +50,7 @@ works and suggest recording it as a decision, instead of migrating without being
 - Dates: date-fns, with `@date-fns/tz` for time zones.
 - Relational data: Prisma 7. Login: Better Auth. Both only when the project needs a server side.
 - Managed services, only when needed: Neon Postgres, Cloudflare (D1, R2, KV, Hyperdrive, Turnstile, Images, Stream, AI Gateway), and Resend for email. Brevo, SMTP2GO, and Cloudflare Email Sending (beta) are supported options.
-- Quality: ESLint and Prettier in CI. Husky and lint-staged are optional local feedback.
+- Quality: Oxlint and Prettier in CI. ESLint with the same rules is approved without an exception. Husky and lint-staged are optional local feedback.
 - React Compiler: opt in gradually after compatibility checks.
 
 ## Never
@@ -66,37 +66,37 @@ works and suggest recording it as a decision, instead of migrating without being
 Install a row only when the project needs it. "Tested" is the version the blueprint
 was verified with, not necessarily the newest one.
 
-| Technology         | Range              | Tested  | When                                | Install                                                                                     |
-| ------------------ | ------------------ | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
-| TypeScript         | `>=7.0.0 <8.0.0`   | 7.0.2   | Always                              | `@typescript/native@npm:typescript@^7.0.2 typescript@npm:@typescript/typescript6@^6.0.2`    |
-| React              | `>=19.2.9 <20.0.0` | 19.3.1  | Always                              | `react react-dom`                                                                           |
-| Vite               | `>=8.0.0 <9.0.0`   | 8.4.2   | Always                              | `vite`                                                                                      |
-| Vitest             | `>=5.0.5 <6.0.0`   | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom`              |
-| pnpm               | `>=12.0.0 <13.0.0` | 12.29.0 | Always                              |                                                                                             |
-| ESLint             | `>=10.0.0 <11.0.0` | 10.17.0 | Always                              | `eslint @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-react-refresh` |
-| Prettier           | any                | 3.10.2  | Always                              | `prettier`                                                                                  |
-| TanStack Router    | `>=1.0.0 <2.0.0`   | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                                    |
-| React Router       | `>=8.0.0 <9.0.0`   | 8.5.4   | Routing, or SSR                     | `react-router`                                                                              |
-| Playwright         | `>=1.61.0 <2.0.0`  | 1.66.0  | Deployed UI                         | `@playwright/test`                                                                          |
-| axe for Playwright | any                | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                                      |
-| TanStack Query     | `>=5.60.0 <6.0.0`  | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                                      |
-| Zod                | `>=4.0.0 <5.0.0`   | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                                   |
-| MSW                | `>=3.0.0 <4.0.0`   | 3.0.10  | Tests against APIs                  | `msw`                                                                                       |
-| Zustand            | `>=5.0.0 <6.0.0`   | 5.1.0   | Shared client state                 | `zustand`                                                                                   |
-| React Hook Form    | `>=7.55.0 <8.0.0`  | 7.93.0  | Forms                               | `react-hook-form`                                                                           |
-| Base UI            | any                | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                                            |
-| Tailwind CSS       | `>=4.0.0 <5.0.0`   | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                             |
-| Motion             | `>=15.0.0 <16.0.0` | 15.0.2  | Animation                           | `motion`                                                                                    |
-| date-fns           | `>=4.1.0 <5.0.0`   | 4.4.0   | Dates                               | `date-fns`                                                                                  |
-| Lucide             | any                | 1.90.0  | Icons, default                      | `lucide-react`                                                                              |
-| react-intl         | `>=12.0.0 <13.0.0` | 12.2.3  | Translation                         | `react-intl`                                                                                |
-| Lexical            | any                | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                                    |
-| Prisma             | `>=7.0.0 <8.0.0`   | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                                     |
-| Better Auth        | `>=1.0.0 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                               |
-| Sentry             | `>=11.0.0 <12.0.0` | 11.27.0 | Production errors                   | `@sentry/react`                                                                             |
-| Storybook          | `>=11.0.0 <12.0.0` | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                                     |
-| Electron           | `>=45.0.0 <46.0.0` | 45.7.0  | Desktop app                         | `electron`                                                                                  |
-| vite-plugin-pwa    | `>=2.0.0 <3.0.0`   | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                                           |
+| Technology         | Range              | Tested  | When                                | Install                                                                        |
+| ------------------ | ------------------ | ------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| TypeScript         | `>=7.0.0 <8.0.0`   | 7.0.2   | Always                              | `typescript`                                                                   |
+| React              | `>=19.2.9 <20.0.0` | 19.3.1  | Always                              | `react react-dom`                                                              |
+| Vite               | `>=8.0.0 <9.0.0`   | 8.4.2   | Always                              | `vite`                                                                         |
+| Vitest             | `>=5.0.5 <6.0.0`   | 5.1.2   | Always                              | `vitest @testing-library/react @testing-library/dom @testing-library/jest-dom` |
+| pnpm               | `>=12.0.0 <13.0.0` | 12.29.0 | Always                              |                                                                                |
+| Oxlint             | `>=1.99.0 <2.0.0`  | 1.99.0  | Always                              | `oxlint oxlint-tsgolint`                                                       |
+| Prettier           | any                | 3.10.2  | Always                              | `prettier`                                                                     |
+| TanStack Router    | `>=1.0.0 <2.0.0`   | 1.171.0 | Routing, default                    | `@tanstack/react-router @tanstack/react-router-devtools`                       |
+| React Router       | `>=8.0.0 <9.0.0`   | 8.5.4   | Routing, or SSR                     | `react-router`                                                                 |
+| Playwright         | `>=1.61.0 <2.0.0`  | 1.66.0  | Deployed UI                         | `@playwright/test`                                                             |
+| axe for Playwright | any                | 4.14.1  | Deployed UI                         | `@axe-core/playwright`                                                         |
+| TanStack Query     | `>=5.60.0 <6.0.0`  | 5.108.7 | Server state                        | `@tanstack/react-query @tanstack/react-query-devtools`                         |
+| Zod                | `>=4.0.0 <5.0.0`   | 4.6.7   | Forms and external data             | `zod @hookform/resolvers`                                                      |
+| MSW                | `>=3.0.0 <4.0.0`   | 3.0.10  | Tests against APIs                  | `msw`                                                                          |
+| Zustand            | `>=5.0.0 <6.0.0`   | 5.1.0   | Shared client state                 | `zustand`                                                                      |
+| React Hook Form    | `>=7.55.0 <8.0.0`  | 7.93.0  | Forms                               | `react-hook-form`                                                              |
+| Base UI            | any                | 1.9.0   | UI primitives, default              | `@base-ui/react`                                                               |
+| Tailwind CSS       | `>=4.0.0 <5.0.0`   | 4.3.5   | Styling                             | `tailwindcss @tailwindcss/vite`                                                |
+| Motion             | `>=15.0.0 <16.0.0` | 15.0.2  | Animation                           | `motion`                                                                       |
+| date-fns           | `>=4.1.0 <5.0.0`   | 4.4.0   | Dates                               | `date-fns`                                                                     |
+| Lucide             | any                | 1.90.0  | Icons, default                      | `lucide-react`                                                                 |
+| react-intl         | `>=12.0.0 <13.0.0` | 12.2.3  | Translation                         | `react-intl`                                                                   |
+| Lexical            | any                | 0.54.0  | Rich text                           | `lexical @lexical/react`                                                       |
+| Prisma             | `>=7.0.0 <8.0.0`   | 7.10.1  | Relational data on a server or edge | `prisma@^7.10.1 @prisma/client@^7.10.1`                                        |
+| Better Auth        | `>=1.0.0 <2.0.0`   | 1.7.30  | Login                               | `better-auth`                                                                  |
+| Sentry             | `>=11.0.0 <12.0.0` | 11.27.0 | Production errors                   | `@sentry/react`                                                                |
+| Storybook          | `>=11.0.0 <12.0.0` | 11.0.5  | Shared components                   | `storybook @storybook/react-vite @storybook/addon-a11y`                        |
+| Electron           | `>=45.0.0 <46.0.0` | 45.7.0  | Desktop app                         | `electron`                                                                     |
+| vite-plugin-pwa    | `>=2.0.0 <3.0.0`   | 2.0.0   | Installable or offline app          | `vite-plugin-pwa`                                                              |
 
 Details and examples for each layer: https://github.com/barrosohub/stack-blueprint/tree/main/stack
 

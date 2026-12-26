@@ -121,7 +121,7 @@ Expected `package.json` scripts:
 {
   "scripts": {
     "typecheck": "tsc -b",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "oxlint --deny-warnings",
     "test:unit": "vitest run",
     "build": "vite build",
     "test:e2e": "playwright test",

@@ -9,6 +9,16 @@ tier: 2
 
 > How to migrate from common legacy setups to the Stack Blueprint.
 
+## Blueprint 4.3 → 4.4
+
+Configurations for 4.0 to 4.3 stay valid, and the checker asks for nothing new.
+
+1. **Linter:** Oxlint is the new default. A project on ESLint may stay there. To move, follow the
+   [steps in the template](../templates/oxlint.config.md#move-from-eslint).
+2. **Cloudflare compatibility date:** if you copied `wrangler.jsonc` from the Rust templates of 4.2 or
+   4.3, change `compatibility_date` from `2026-12-24` to `2026-12-06`. The pinned Wrangler cannot start
+   with the old one.
+
 ## Blueprint 4.2 → 4.3
 
 Configurations for 4.0 to 4.2 stay valid, and no default changed.

@@ -41,7 +41,7 @@ const frontendTechnologies = [
   ["Vite", "build.vite", "Always"],
   ["Vitest", "test.vitest", "Always"],
   ["pnpm", "tooling.pnpm", "Always"],
-  ["ESLint", "quality.eslint", "Always"],
+  ["Oxlint", "quality.oxlint", "Always"],
   ["Prettier", "quality.prettier", "Always"],
   ["TanStack Router", "core.routing.tanstack_router", "Routing, default"],
   ["React Router", "core.routing.react_router", "Routing, or SSR"],

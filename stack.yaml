@@ -10,8 +10,8 @@ core:
   typescript:
     min: ">=7.0.0 <8.0.0"
     current: "7.0.2"
-    install: "@typescript/native@npm:typescript@^7.0.2 typescript@npm:@typescript/typescript6@^6.0.2"
-    note: "tsc comes from TypeScript 7. The typescript name is aliased to the official TypeScript 6 compatibility package because typescript-eslint does not support TypeScript 7 yet; drop the aliases when its peer range does. Type-check with tsc -b."
+    install: "typescript"
+    note: "Type-check with tsc -b. A project on ESLint aliases the typescript name to the official TypeScript 6 compatibility package, because typescript-eslint does not support TypeScript 7 yet; see templates/tsconfig.json.md."
   react:
     min: ">=19.2.9 <20.0.0"
     current: "19.3.1"
@@ -122,7 +122,16 @@ quality:
   lint_staged:
     current: "17.7.0"
     install: "lint-staged"
+  oxlint:
+    status: "default"
+    min: ">=1.99.0 <2.0.0"
+    current: "1.99.0"
+    tsgolint_current: "7.1.2000"
+    evaluated: "2026-12-25"
+    install: "oxlint oxlint-tsgolint"
+    note: "Default linter, with the shared configuration stack-blueprint/oxlint. The blueprint's own rules run as a JS plugin, which is alpha in Oxlint."
   eslint:
+    status: "approved-alternative"
     min: ">=10.0.0 <11.0.0"
     current: "10.17.0"
     eslint_js_current: "10.0.1"

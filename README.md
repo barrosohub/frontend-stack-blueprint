@@ -153,7 +153,7 @@ See [the Rust stack](stack/rust.md), or start from [a complete API](templates/ru
 
 The guides are generated from the same data that the checker reads, so they cannot disagree. We also [test the blueprint in real agents](evals/README.md#results) and publish the answers, including the ones that went wrong.
 
-For code rules that a linter can prove, the [ESLint preset](templates/eslint.config.md) rejects banned packages, deep relative imports, class components, and environment variables that nobody validated.
+For code rules that a linter can prove, the [Oxlint configuration](templates/oxlint.config.md) rejects banned packages, deep relative imports, class components, and environment variables that nobody validated.
 
 ## Profiles
 

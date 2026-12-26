@@ -16,7 +16,7 @@ synchronized.
 - Node.js 26 LTS is the new-project default; Node.js 24 LTS and Node.js 22.22+
   remain supported while maintained.
 - TypeScript 7, React ≥19.2.9 (`19.3.1`), Vite 8, Vitest 5 (`>=5.0.5`), pnpm 12,
-  and ESLint 10 form the baseline toolchain.
+  and Oxlint form the baseline toolchain. ESLint 10 is the approved alternative (ADR-042).
 - Agent files (ADR-033): `agents/<stack>.md` is the **project guide**, for projects that use the blueprint; the root `AGENTS.md` is the **maintainer guide**. The project guide, `llms.txt`, and `llms-full.txt` are generated from `stack.yaml`, `agent-contract.json`, and `profiles/`.
 - Rust (ADR-035): crates below 1.0 are allowed only as **accepted pre-1.0**, with a
   reason in `stack.yaml` and a range inside one minor. Cloudflare Containers is the
